@@ -1,0 +1,185 @@
+import { useStore } from 'zustand'
+import { create } from 'zustand'
+import { temporal, type TemporalState } from 'zundo'
+import {
+  DEFAULT_ADJUSTMENTS,
+  type Adjustments
+} from '@/features/adjustments/types'
+import { DEFAULT_BACKGROUND, type BackgroundState } from '@/features/background/types'
+import {
+  DEFAULT_BRUSH,
+  DEFAULT_CUTOUT,
+  type BrushState,
+  type CutoutState,
+  type MaskSnapshot
+} from '@/features/cutout/types'
+import {
+  DEFAULT_CROP,
+  MAX_SCALE,
+  MIN_SCALE,
+  type AspectRatio,
+  type CropState,
+  type MaskShape
+} from '@/features/editor/transform'
+import { DEFAULT_EXPORT_SETTINGS, type ExportSettings } from '@/features/export/presets'
+import type { LoadedImage } from '@/features/import/imageFile'
+
+interface EditorState {
+  source: LoadedImage | null
+  crop: CropState
+  mask: MaskSnapshot | null
+  cutout: CutoutState
+  background: BackgroundState
+  brush: BrushState
+  adjustments: Adjustments
+  filterId: string | null
+  exportSettings: ExportSettings
+  setSource: (source: LoadedImage) => void
+  setAspect: (aspect: AspectRatio) => void
+  setScale: (scale: number) => void
+  setOffset: (offsetX: number, offsetY: number) => void
+  setRotation: (rotation: number) => void
+  rotateQuarter: () => void
+  flipH: () => void
+  flipV: () => void
+  resetCrop: () => void
+  setMaskShape: (shape: MaskShape) => void
+  setMask: (mask: MaskSnapshot | null) => void
+  setCutout: (partial: Partial<CutoutState>) => void
+  setBackground: (partial: Partial<BackgroundState>) => void
+  setBackgroundImage: (image: ImageBitmap | null) => void
+  setBrush: (partial: Partial<BrushState>) => void
+  setAdjustment: (key: keyof Adjustments, value: number) => void
+  resetAdjustments: () => void
+  setFilter: (filterId: string | null) => void
+  setExportSettings: (settings: Partial<ExportSettings>) => void
+}
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value))
+
+type TrackedState = {
+  crop: CropState
+  mask: MaskSnapshot | null
+  adjustments: Adjustments
+  filterId: string | null
+}
+
+export const useEditorStore = create<EditorState>()(
+  temporal(
+    (set, get) => ({
+      source: null,
+      crop: DEFAULT_CROP,
+      mask: null,
+      cutout: DEFAULT_CUTOUT,
+      background: DEFAULT_BACKGROUND,
+      brush: DEFAULT_BRUSH,
+      adjustments: DEFAULT_ADJUSTMENTS,
+      filterId: null,
+      exportSettings: DEFAULT_EXPORT_SETTINGS,
+
+      setSource: (source) => {
+        const previous = get()
+        previous.source?.bitmap.close()
+        previous.background.image?.close()
+        set({
+          source,
+          crop: DEFAULT_CROP,
+          mask: null,
+          cutout: DEFAULT_CUTOUT,
+          background: DEFAULT_BACKGROUND,
+          brush: DEFAULT_BRUSH,
+          adjustments: DEFAULT_ADJUSTMENTS,
+          filterId: null
+        })
+      },
+
+      setAspect: (aspect) => set((state) => ({ crop: { ...state.crop, aspect } })),
+
+      setScale: (scale) =>
+        set((state) => ({
+          crop: { ...state.crop, scale: clamp(scale, MIN_SCALE, MAX_SCALE) }
+        })),
+
+      setOffset: (offsetX, offsetY) =>
+        set((state) => ({
+          crop: {
+            ...state.crop,
+            offsetX: clamp(offsetX, -2, 2),
+            offsetY: clamp(offsetY, -2, 2)
+          }
+        })),
+
+      setRotation: (rotation) =>
+        set((state) => ({
+          crop: { ...state.crop, rotation: clamp(rotation, -45, 45) }
+        })),
+
+      rotateQuarter: () =>
+        set((state) => ({
+          crop: { ...state.crop, quarterTurns: (state.crop.quarterTurns + 1) % 4 }
+        })),
+
+      flipH: () => set((state) => ({ crop: { ...state.crop, flipH: !state.crop.flipH } })),
+
+      flipV: () => set((state) => ({ crop: { ...state.crop, flipV: !state.crop.flipV } })),
+
+      resetCrop: () =>
+        set((state) => ({
+          crop: {
+            ...DEFAULT_CROP,
+            aspect: state.crop.aspect,
+            maskShape: state.crop.maskShape
+          }
+        })),
+
+      setMaskShape: (maskShape) => set((state) => ({ crop: { ...state.crop, maskShape } })),
+
+      setMask: (mask) => set({ mask }),
+
+      setCutout: (partial) =>
+        set((state) => ({ cutout: { ...state.cutout, ...partial } })),
+
+      setBackground: (partial) =>
+        set((state) => ({ background: { ...state.background, ...partial } })),
+
+      setBackgroundImage: (image) => {
+        get().background.image?.close()
+        set((state) => ({ background: { ...state.background, image } }))
+      },
+
+      setBrush: (partial) => set((state) => ({ brush: { ...state.brush, ...partial } })),
+
+      setAdjustment: (key, value) =>
+        set((state) => ({ adjustments: { ...state.adjustments, [key]: value } })),
+
+      resetAdjustments: () => set({ adjustments: DEFAULT_ADJUSTMENTS, filterId: null }),
+
+      setFilter: (filterId) => set({ filterId }),
+
+      setExportSettings: (settings) =>
+        set((state) => ({ exportSettings: { ...state.exportSettings, ...settings } }))
+    }),
+    {
+      limit: 20,
+      partialize: (state) => ({
+        crop: state.crop,
+        mask: state.mask,
+        adjustments: state.adjustments,
+        filterId: state.filterId
+      })
+    }
+  )
+)
+
+export function useTemporalState<T>(selector: (state: TemporalState<TrackedState>) => T): T {
+  return useStore(useEditorStore.temporal, selector)
+}
+
+export function pauseHistory(): void {
+  useEditorStore.temporal.getState().pause()
+}
+
+export function resumeHistory(): void {
+  useEditorStore.temporal.getState().resume()
+}

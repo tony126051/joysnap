@@ -1,0 +1,91 @@
+import { useTranslation } from 'react-i18next'
+import { RotateCcw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Slider } from '@/components/ui/slider'
+import { pauseHistory, resumeHistory, useEditorStore } from '@/stores/editorStore'
+import { FILTER_PRESETS, type Adjustments } from './types'
+
+interface AdjustmentRow {
+  key: keyof Adjustments
+  min: number
+  max: number
+}
+
+const ROWS: AdjustmentRow[] = [
+  { key: 'brightness', min: -100, max: 100 },
+  { key: 'contrast', min: -100, max: 100 },
+  { key: 'saturation', min: -100, max: 100 },
+  { key: 'temperature', min: -100, max: 100 },
+  { key: 'sharpen', min: 0, max: 100 },
+  { key: 'smooth', min: 0, max: 100 }
+]
+
+export function AdjustmentsPanel() {
+  const { t } = useTranslation()
+  const adjustments = useEditorStore((state) => state.adjustments)
+  const filterId = useEditorStore((state) => state.filterId)
+  const setAdjustment = useEditorStore((state) => state.setAdjustment)
+  const setFilter = useEditorStore((state) => state.setFilter)
+  const resetAdjustments = useEditorStore((state) => state.resetAdjustments)
+  const activeFilter = filterId ?? 'original'
+
+  return (
+    <div className="space-y-5">
+      <div className="space-y-2">
+        <p className="text-xs font-medium">{t('adjust.filter')}</p>
+        <div className="grid grid-cols-3 gap-1">
+          {FILTER_PRESETS.map((preset) => (
+            <Button
+              key={preset.id}
+              size="sm"
+              variant={activeFilter === preset.id ? 'default' : 'outline'}
+              onClick={() => setFilter(preset.id === 'original' ? null : preset.id)}
+            >
+              {t(`adjust.filters.${preset.id}`)}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        {ROWS.map(({ key, min, max }) => {
+          const label = t(`adjust.${key}`)
+          return (
+            <div
+              key={key}
+              className="space-y-1.5"
+              title={t('adjust.hint')}
+              onDoubleClick={() => setAdjustment(key, 0)}
+            >
+              <div className="flex items-center justify-between text-xs">
+                <span>{label}</span>
+                <span className="text-muted-foreground">
+                  {adjustments[key] > 0 ? `+${adjustments[key]}` : adjustments[key]}
+                </span>
+              </div>
+              <Slider
+                value={[adjustments[key]]}
+                min={min}
+                max={max}
+                step={1}
+                aria-label={label}
+                valueText={String(adjustments[key])}
+                onPointerDown={pauseHistory}
+                onPointerUp={resumeHistory}
+                onPointerCancel={resumeHistory}
+                onValueChange={(values) => setAdjustment(key, values[0] ?? 0)}
+              />
+            </div>
+          )
+        })}
+      </div>
+
+      <Button variant="outline" size="sm" className="w-full" onClick={resetAdjustments}>
+        <RotateCcw aria-hidden="true" />
+        {t('adjust.resetAll')}
+      </Button>
+
+      <p className="text-[11px] leading-relaxed text-muted-foreground">{t('adjust.hint')}</p>
+    </div>
+  )
+}

@@ -1,0 +1,87 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { DEFAULT_CROP } from '@/features/editor/transform'
+import { DEFAULT_EXPORT_SETTINGS } from '@/features/export/presets'
+import { useEditorStore } from './editorStore'
+
+beforeEach(() => {
+  useEditorStore.setState({
+    source: null,
+    crop: DEFAULT_CROP,
+    exportSettings: DEFAULT_EXPORT_SETTINGS
+  })
+  useEditorStore.temporal.getState().clear()
+})
+
+describe('editorStore', () => {
+  it('clamps scale and rotation to the allowed range', () => {
+    const store = useEditorStore.getState()
+    store.setScale(10)
+    expect(useEditorStore.getState().crop.scale).toBe(3)
+
+    store.setRotation(-90)
+    expect(useEditorStore.getState().crop.rotation).toBe(-45)
+  })
+
+  it('toggles flips and rotates by quarter turns', () => {
+    const store = useEditorStore.getState()
+    store.flipH()
+    store.flipV()
+    store.rotateQuarter()
+
+    expect(useEditorStore.getState().crop).toMatchObject({
+      flipH: true,
+      flipV: true,
+      quarterTurns: 1
+    })
+  })
+
+  it('supports undo and redo for crop changes', () => {
+    const store = useEditorStore.getState()
+    store.setAspect('4:5')
+    store.flipH()
+
+    expect(useEditorStore.getState().crop).toMatchObject({ aspect: '4:5', flipH: true })
+
+    useEditorStore.temporal.getState().undo()
+    expect(useEditorStore.getState().crop).toMatchObject({ aspect: '4:5', flipH: false })
+
+    useEditorStore.temporal.getState().undo()
+    expect(useEditorStore.getState().crop.aspect).toBe('1:1')
+
+    useEditorStore.temporal.getState().redo()
+    expect(useEditorStore.getState().crop.aspect).toBe('4:5')
+  })
+
+  it('resets the transform but keeps aspect and mask', () => {
+    const store = useEditorStore.getState()
+    store.setAspect('16:9')
+    store.setMaskShape('circle')
+    store.setScale(2)
+    store.setOffset(0.1, 0.2)
+    store.setRotation(10)
+    store.resetCrop()
+
+    expect(useEditorStore.getState().crop).toMatchObject({
+      aspect: '16:9',
+      maskShape: 'circle',
+      scale: 1,
+      offsetX: 0,
+      offsetY: 0,
+      rotation: 0
+    })
+  })
+
+  it('tracks mask edits in the undo history', () => {
+    const store = useEditorStore.getState()
+    const first = { dataUrl: 'data:image/png;base64,AAA', width: 10, height: 10 }
+    const second = { dataUrl: 'data:image/png;base64,BBB', width: 10, height: 10 }
+    store.setMask(first)
+    store.setMask(second)
+
+    useEditorStore.temporal.getState().undo()
+    expect(useEditorStore.getState().mask).toEqual(first)
+
+    useEditorStore.temporal.getState().redo()
+    expect(useEditorStore.getState().mask).toEqual(second)
+  })
+})

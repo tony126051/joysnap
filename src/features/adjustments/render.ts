@@ -1,0 +1,96 @@
+import { createCanvas } from '@/lib/canvas'
+import { isDefaultAdjustments, type Adjustments } from './types'
+
+export function buildFilterString(adjustments: Adjustments): string {
+  const brightness = Math.max(0, 1 + adjustments.brightness / 100)
+  const contrast = Math.max(0, 1 + adjustments.contrast / 100)
+  const saturation = Math.max(0, 1 + adjustments.saturation / 100)
+  return `brightness(${brightness.toFixed(3)}) contrast(${contrast.toFixed(3)}) saturate(${saturation.toFixed(3)})`
+}
+
+function applySharpen(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  amount: number
+): void {
+  const imageData = context.getImageData(0, 0, width, height)
+  const data = imageData.data
+  const source = new Uint8ClampedArray(data)
+  const strength = amount * 1.5
+
+  for (let y = 1; y < height - 1; y += 1) {
+    for (let x = 1; x < width - 1; x += 1) {
+      const index = (y * width + x) * 4
+      for (let channel = 0; channel < 3; channel += 1) {
+        const value = source[index + channel] ?? 0
+        const neighbors =
+          (source[index - 4 + channel] ?? 0) +
+          (source[index + 4 + channel] ?? 0) +
+          (source[index - width * 4 + channel] ?? 0) +
+          (source[index + width * 4 + channel] ?? 0)
+        data[index + channel] = Math.min(
+          255,
+          Math.max(0, value + strength * (4 * value - neighbors))
+        )
+      }
+    }
+  }
+  context.putImageData(imageData, 0, 0)
+}
+
+/** 就地套用色彩調整、色溫、柔化與銳化 */
+export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustments): void {
+  if (isDefaultAdjustments(adjustments)) {
+    return
+  }
+  const context = canvas.getContext('2d')
+  if (!context) {
+    return
+  }
+
+  const { width, height } = canvas
+  const working = createCanvas(width, height)
+  const workingContext = working.getContext('2d')
+  if (!workingContext) {
+    return
+  }
+
+  workingContext.filter = buildFilterString(adjustments)
+  workingContext.drawImage(canvas, 0, 0)
+  workingContext.filter = 'none'
+
+  if (adjustments.temperature !== 0) {
+    const strength = (Math.abs(adjustments.temperature) / 100) * 0.35
+    workingContext.globalCompositeOperation = 'soft-light'
+    workingContext.fillStyle =
+      adjustments.temperature > 0
+        ? `rgba(255, 146, 64, ${strength})`
+        : `rgba(64, 146, 255, ${strength})`
+    workingContext.fillRect(0, 0, width, height)
+    workingContext.globalCompositeOperation = 'source-over'
+  }
+
+  if (adjustments.smooth > 0) {
+    const blurred = createCanvas(width, height)
+    const blurredContext = blurred.getContext('2d')
+    if (blurredContext) {
+      const radius = Math.max(
+        0.5,
+        (adjustments.smooth / 100) * Math.max(width, height) * 0.008
+      )
+      blurredContext.filter = `blur(${radius.toFixed(2)}px)`
+      blurredContext.drawImage(working, 0, 0)
+      workingContext.globalAlpha = (adjustments.smooth / 100) * 0.75
+      workingContext.drawImage(blurred, 0, 0)
+      workingContext.globalAlpha = 1
+    }
+  }
+
+  if (adjustments.sharpen > 0) {
+    applySharpen(workingContext, width, height, adjustments.sharpen / 100)
+  }
+
+  context.clearRect(0, 0, width, height)
+  context.drawImage(working, 0, 0)
+}

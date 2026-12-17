@@ -1,0 +1,445 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import axe from 'axe-core'
+import {
+  _electron as electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Page
+} from '@playwright/test'
+
+async function launchApp(
+  extraArgs: string[] = []
+): Promise<{ app: ElectronApplication; appWindow: Page }> {
+  const app = await electron.launch({ args: [...extraArgs, '.'] })
+  const appWindow = await app.firstWindow()
+  return { app, appWindow }
+}
+
+async function mockSaveDialog(app: ElectronApplication, filePath: string): Promise<void> {
+  await app.evaluate(async ({ dialog }, path) => {
+    dialog.showSaveDialog = (async () => ({ canceled: false, filePath: path })) as typeof dialog.showSaveDialog
+  }, filePath)
+}
+
+async function exportOnce(appWindow: Page): Promise<void> {
+  await appWindow.getByRole('button', { name: /匯出/ }).click()
+  await appWindow.getByRole('button', { name: '儲存檔案' }).click()
+  await expect(appWindow.getByRole('dialog')).toBeHidden()
+}
+
+async function readAverageColor(
+  app: ElectronApplication,
+  filePath: string
+): Promise<{ r: number; g: number; b: number; a: number }> {
+  return app.evaluate(({ nativeImage }, path) => {
+    const image = nativeImage.createFromPath(path)
+    const { width, height } = image.getSize()
+    const bitmap = image.toBitmap()
+    const region = 20
+    const startX = Math.floor(width / 2) - region / 2
+    const startY = Math.floor(height / 2) - region / 2
+    let r = 0
+    let g = 0
+    let b = 0
+    let a = 0
+    let count = 0
+    for (let y = startY; y < startY + region; y += 1) {
+      for (let x = startX; x < startX + region; x += 1) {
+        const index = (y * width + x) * 4
+        b += bitmap[index] ?? 0
+        g += bitmap[index + 1] ?? 0
+        r += bitmap[index + 2] ?? 0
+        a += bitmap[index + 3] ?? 0
+        count += 1
+      }
+    }
+    return { r: r / count, g: g / count, b: b / count, a: a / count }
+  }, filePath)
+}
+
+// 需先執行 `npm run build`（Playwright 啟動 out/main/index.js）
+test('launches the desktop shell and completes the IPC handshake', async () => {
+  const { app, appWindow } = await launchApp()
+
+  await expect(
+    appWindow.getByRole('heading', { name: '拍一張好看的大頭貼' })
+  ).toBeVisible()
+  await expect(appWindow.getByText('IPC 連線正常')).toBeVisible()
+
+  await app.close()
+})
+
+test('imports a HEIC photo through the file picker', async () => {
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/example.heic')
+
+  await expect(appWindow.getByText('example.heic').first()).toBeVisible()
+  await expect(appWindow.getByText(/image\/png/)).toBeVisible()
+
+  await app.close()
+})
+
+test('applies EXIF orientation when importing JPEG', async () => {
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/landscape-6.jpg')
+
+  // 原始檔為 1200×1800（orientation 6），轉正後應為 1800×1200
+  await expect(appWindow.getByText(/1800 × 1200/)).toBeVisible()
+
+  await app.close()
+})
+
+test('captures a photo from the fake camera', async () => {
+  const { app, appWindow } = await launchApp([
+    '--use-fake-ui-for-media-stream',
+    '--use-fake-device-for-media-stream',
+    '--autoplay-policy=no-user-gesture-required'
+  ])
+
+  await appWindow.getByRole('button', { name: /使用相機拍攝/ }).click()
+  await expect(appWindow.getByRole('heading', { name: '相機拍攝' })).toBeVisible()
+
+  await appWindow.waitForFunction(() => {
+    const video = document.querySelector('video')
+    return video instanceof HTMLVideoElement && video.videoWidth > 0
+  })
+
+  const shutter = appWindow.getByRole('button', { name: '拍照' })
+  await expect(shutter).toBeEnabled()
+  await shutter.click()
+
+  // 回歸：重拍後相機預覽必須恢復（video 不可被卸載）
+  await appWindow.getByRole('button', { name: '重拍' }).click()
+  await appWindow.waitForFunction(() => {
+    const video = document.querySelector('video')
+    return video instanceof HTMLVideoElement && video.videoWidth > 0
+  })
+  await appWindow.getByRole('button', { name: '拍照' }).click()
+
+  await appWindow.getByRole('button', { name: '使用這張' }).click()
+  await expect(appWindow.getByText(/camera-\d+\.png/).first()).toBeVisible()
+
+  await app.close()
+})
+
+test('exports an 800×800 PNG through the native save dialog', async () => {
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/landscape-6.jpg')
+  await expect(appWindow.getByText(/1800 × 1200/)).toBeVisible()
+
+  const savePath = join('/tmp/opencode', `joysnap-e2e-${Date.now()}.png`)
+  await app.evaluate(async ({ dialog }, filePath) => {
+    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
+  }, savePath)
+
+  await appWindow.getByRole('button', { name: /匯出/ }).click()
+  await expect(appWindow.getByRole('dialog')).toBeVisible()
+  await appWindow.getByRole('button', { name: '儲存檔案' }).click()
+  await expect(appWindow.getByRole('dialog')).toBeHidden()
+
+  const data = readFileSync(savePath)
+  expect(data.subarray(1, 4).toString()).toBe('PNG')
+  expect(data.readUInt32BE(16)).toBe(800)
+  expect(data.readUInt32BE(20)).toBe(800)
+
+  // 圓形輸出：角落應透明、中心應不透明
+  const circularPath = join('/tmp/opencode', `joysnap-e2e-circular-${Date.now()}.png`)
+  await app.evaluate(async ({ dialog }, filePath) => {
+    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
+  }, circularPath)
+
+  await appWindow.getByRole('button', { name: /匯出/ }).click()
+  await appWindow.getByLabel('圓形輸出（透明 PNG）').check()
+  await appWindow.getByRole('button', { name: '儲存檔案' }).click()
+  await expect(appWindow.getByRole('dialog')).toBeHidden()
+
+  const alpha = await app.evaluate(({ nativeImage }, filePath) => {
+    const image = nativeImage.createFromPath(filePath)
+    const { width, height } = image.getSize()
+    const bitmap = image.toBitmap()
+    const alphaAt = (x: number, y: number): number => bitmap[(y * width + x) * 4 + 3] ?? -1
+    return {
+      width,
+      height,
+      corner: alphaAt(0, 0),
+      center: alphaAt(Math.floor(width / 2), Math.floor(height / 2))
+    }
+  }, circularPath)
+
+  expect(alpha.width).toBe(800)
+  expect(alpha.height).toBe(800)
+  expect(alpha.corner).toBe(0)
+  expect(alpha.center).toBeGreaterThan(0)
+
+  // JPEG 匯出（含品質設定）
+  const jpegPath = join('/tmp/opencode', `joysnap-e2e-${Date.now()}.jpg`)
+  await app.evaluate(async ({ dialog }, filePath) => {
+    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
+  }, jpegPath)
+
+  await appWindow.getByRole('button', { name: /匯出/ }).click()
+  await appWindow.getByLabel('圓形輸出（透明 PNG）').uncheck()
+  await appWindow.getByRole('tab', { name: 'JPEG' }).click()
+  await appWindow.getByRole('button', { name: '儲存檔案' }).click()
+  await expect(appWindow.getByRole('dialog')).toBeHidden()
+
+  const jpeg = readFileSync(jpegPath)
+  expect(jpeg[0]).toBe(0xff)
+  expect(jpeg[1]).toBe(0xd8)
+  expect(jpeg.readUInt16BE(2)).toBe(0xffe0)
+
+  await app.close()
+})
+
+test('removes the background and exports transparent and solid variants', async () => {
+  test.setTimeout(240_000)
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await appWindow.getByRole('tab', { name: '去背' }).click()
+  await appWindow.getByRole('button', { name: '一鍵去背' }).click()
+
+  // 首次執行需下載並快取模型
+  await expect(appWindow.getByText(/遮罩 \d+ × \d+/)).toBeVisible({ timeout: 180_000 })
+
+  const readAlpha = async (filePath: string) =>
+    app.evaluate(({ nativeImage }, path) => {
+      const image = nativeImage.createFromPath(path)
+      const { width, height } = image.getSize()
+      const bitmap = image.toBitmap()
+      const alphaAt = (x: number, y: number): number => bitmap[(y * width + x) * 4 + 3] ?? -1
+      return {
+        width,
+        height,
+        corner: alphaAt(0, 0),
+        center: alphaAt(Math.floor(width / 2), Math.floor(height / 2))
+      }
+    }, filePath)
+
+  const transparentPath = join('/tmp/opencode', `joysnap-cutout-${Date.now()}.png`)
+  await app.evaluate(async ({ dialog }, filePath) => {
+    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
+  }, transparentPath)
+  await appWindow.getByRole('button', { name: /匯出/ }).click()
+  await appWindow.getByRole('button', { name: '儲存檔案' }).click()
+  await expect(appWindow.getByRole('dialog')).toBeHidden()
+
+  const transparent = await readAlpha(transparentPath)
+  expect(transparent.corner).toBe(0)
+  expect(transparent.center).toBeGreaterThan(0)
+
+  const solidPath = join('/tmp/opencode', `joysnap-solid-${Date.now()}.png`)
+  await app.evaluate(async ({ dialog }, filePath) => {
+    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
+  }, solidPath)
+  await appWindow.getByRole('button', { name: '純色' }).click()
+  await appWindow.getByRole('button', { name: /匯出/ }).click()
+  await appWindow.getByRole('button', { name: '儲存檔案' }).click()
+  await expect(appWindow.getByRole('dialog')).toBeHidden()
+
+  const solid = await readAlpha(solidPath)
+  expect(solid.corner).toBe(255)
+  expect(solid.center).toBe(255)
+
+  // 筆刷：移除中心 → 匯出應透明；Undo 後應還原
+  await appWindow.getByRole('button', { name: '透明' }).click()
+  await appWindow.getByRole('button', { name: '移除' }).click()
+
+  const overlay = appWindow.locator('.cursor-crosshair')
+  const box = await overlay.boundingBox()
+  if (!box) {
+    throw new Error('找不到筆刷畫布')
+  }
+  const centerX = box.x + box.width / 2
+  const centerY = box.y + box.height / 2
+  await appWindow.mouse.move(centerX, centerY)
+  await appWindow.mouse.down()
+  await appWindow.mouse.move(centerX + 20, centerY, { steps: 4 })
+  await appWindow.mouse.up()
+
+  const erasedPath = join('/tmp/opencode', `joysnap-erased-${Date.now()}.png`)
+  await app.evaluate(async ({ dialog }, filePath) => {
+    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
+  }, erasedPath)
+  await appWindow.getByRole('button', { name: /匯出/ }).click()
+  await appWindow.getByRole('button', { name: '儲存檔案' }).click()
+  await expect(appWindow.getByRole('dialog')).toBeHidden()
+  expect((await readAlpha(erasedPath)).center).toBe(0)
+
+  await appWindow.getByRole('button', { name: '復原' }).click()
+
+  const restoredPath = join('/tmp/opencode', `joysnap-restored-${Date.now()}.png`)
+  await app.evaluate(async ({ dialog }, filePath) => {
+    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
+  }, restoredPath)
+  await appWindow.getByRole('button', { name: /匯出/ }).click()
+  await appWindow.getByRole('button', { name: '儲存檔案' }).click()
+  await expect(appWindow.getByRole('dialog')).toBeHidden()
+  expect((await readAlpha(restoredPath)).center).toBeGreaterThan(0)
+
+  await app.close()
+})
+
+test('applies filter presets and reset on export', async () => {
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await expect(appWindow.getByRole('button', { name: /匯出/ })).toBeEnabled()
+
+  await appWindow.getByRole('tab', { name: '調整' }).click()
+  await appWindow.getByRole('button', { name: '黑白' }).click()
+
+  const monoPath = join('/tmp/opencode', `joysnap-mono-${Date.now()}.png`)
+  await mockSaveDialog(app, monoPath)
+  await exportOnce(appWindow)
+
+  const mono = await readAverageColor(app, monoPath)
+  expect(Math.abs(mono.r - mono.g)).toBeLessThan(0.5)
+  expect(Math.abs(mono.g - mono.b)).toBeLessThan(0.5)
+
+  await appWindow.getByRole('button', { name: '重設全部' }).click()
+
+  const resetPath = join('/tmp/opencode', `joysnap-reset-${Date.now()}.png`)
+  await mockSaveDialog(app, resetPath)
+  await exportOnce(appWindow)
+
+  const reset = await readAverageColor(app, resetPath)
+  const difference =
+    Math.abs(mono.r - reset.r) + Math.abs(mono.g - reset.g) + Math.abs(mono.b - reset.b)
+  expect(difference).toBeGreaterThan(3)
+
+  await app.close()
+})
+
+async function injectAxe(appWindow: Page): Promise<void> {
+  // 以 CDP init script 注入（不受頁面 CSP 限制），再重新載入
+  await appWindow.addInitScript({ content: axe.source })
+  await appWindow.reload()
+}
+
+async function analyzeAccessibility(
+  appWindow: Page
+): Promise<{ id: string; impact: string | null; targets: string[][] }[]> {
+  return appWindow.evaluate(async () => {
+    const axeGlobal = (
+      window as unknown as {
+        axe: {
+          run: (context: Document) => Promise<{
+            violations: Array<{
+              id: string
+              impact: string | null
+              nodes: Array<{ target: string[]; html: string }>
+            }>
+          }>
+        }
+      }
+    ).axe
+    const results = await axeGlobal.run(document)
+    return results.violations.map(({ id, impact, nodes }) => ({
+      id,
+      impact,
+      targets: nodes.map((node) => node.target)
+    }))
+  })
+}
+
+async function clearDraftStore(appWindow: Page): Promise<void> {
+  await appWindow.evaluate(async () => {
+    await new Promise<void>((resolve) => {
+      const request = indexedDB.open('joysnap', 1)
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore('drafts')
+      }
+      request.onsuccess = () => {
+        const database = request.result
+        const transaction = database.transaction('drafts', 'readwrite')
+        transaction.objectStore('drafts').clear()
+        transaction.oncomplete = () => {
+          database.close()
+          resolve()
+        }
+        transaction.onerror = () => {
+          database.close()
+          resolve()
+        }
+      }
+      request.onerror = () => resolve()
+    })
+  })
+}
+
+test('autosaves a draft and restores it after relaunch', async () => {
+  test.setTimeout(60_000)
+  const first = await launchApp()
+  await clearDraftStore(first.appWindow)
+  await first.appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await expect(first.appWindow.getByRole('button', { name: /匯出/ })).toBeEnabled()
+  await first.appWindow.waitForTimeout(2500)
+  await first.app.close()
+
+  const second = await launchApp()
+  await expect(second.appWindow.getByText('已自動儲存上次的編輯')).toBeVisible({
+    timeout: 10_000
+  })
+  await second.appWindow.getByRole('button', { name: '繼續編輯' }).click()
+  await expect(second.appWindow.getByText('portrait.jpg').first()).toBeVisible()
+  await clearDraftStore(second.appWindow)
+  await second.app.close()
+})
+
+test('has no critical accessibility violations', async () => {
+  const { app, appWindow } = await launchApp()
+  await injectAxe(appWindow)
+
+  const home = await analyzeAccessibility(appWindow)
+  expect(
+    home.filter((violation) => violation.impact === 'critical' || violation.impact === 'serious')
+  ).toEqual([])
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await expect(appWindow.getByRole('button', { name: /匯出/ })).toBeEnabled()
+
+  const editor = await analyzeAccessibility(appWindow)
+  expect(
+    editor.filter((violation) => violation.impact === 'critical' || violation.impact === 'serious')
+  ).toEqual([])
+
+  // 滑桿可用鍵盤操作
+  const zoom = appWindow.getByRole('slider', { name: '縮放' })
+  await zoom.focus()
+  const before = await zoom.getAttribute('aria-valuenow')
+  await zoom.press('ArrowRight')
+  expect(await zoom.getAttribute('aria-valuenow')).not.toBe(before)
+
+  await app.close()
+})
+
+test('switches between zh-TW and English', async () => {
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByRole('button', { name: '切換語言' }).click()
+  await expect(
+    appWindow.getByRole('heading', { name: 'Take a great profile photo' })
+  ).toBeVisible()
+
+  await appWindow.getByRole('button', { name: 'Switch language' }).click()
+  await expect(appWindow.getByRole('heading', { name: '拍一張好看的大頭貼' })).toBeVisible()
+
+  await app.close()
+})
+
+test('activates the keyboard skip link', async () => {
+  const { app, appWindow } = await launchApp()
+
+  const skipLink = appWindow.getByRole('link', { name: '跳至主要內容' })
+  await skipLink.focus()
+  await appWindow.keyboard.press('Enter')
+  await expect(appWindow.locator('#main-content')).toBeFocused()
+
+  await app.close()
+})

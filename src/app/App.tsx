@@ -1,0 +1,259 @@
+import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Loader2 } from 'lucide-react'
+import { Header } from '../components/layout/Header'
+import { ToastProvider, useToast } from '../components/ui/toast'
+import { CameraView } from '../features/capture/CameraView'
+import { DraftBanner } from '../features/drafts/DraftBanner'
+import {
+  clearDraft,
+  loadDraft,
+  materializeDraft,
+  type DraftRecord
+} from '../features/drafts/draft'
+import { useDraftAutosave } from '../features/drafts/useDraftAutosave'
+import { ImageLoadError, loadImageSource, type LoadedImage } from '../features/import/imageFile'
+import { useEditorStore } from '../stores/editorStore'
+import { EditorView } from './views/EditorView'
+import { ExportDialog } from './views/ExportDialog'
+import { HomeView } from './views/HomeView'
+
+type View = 'home' | 'capture' | 'editor'
+
+function AppContent() {
+  const { t } = useTranslation()
+  const [view, setView] = useState<View>('home')
+  const [exportOpen, setExportOpen] = useState(false)
+  const [importing, setImporting] = useState(false)
+  const [pendingDraft, setPendingDraft] = useState<DraftRecord | null>(null)
+  const [restoringDraft, setRestoringDraft] = useState(false)
+  const setSource = useEditorStore((state) => state.setSource)
+  const { toast } = useToast()
+  const mainRef = useRef<HTMLElement>(null)
+  const firstRender = useRef(true)
+
+  useDraftAutosave()
+
+  useEffect(() => {
+    let cancelled = false
+    loadDraft()
+      .then((draft) => {
+        if (!cancelled && draft) {
+          setPendingDraft(draft)
+        }
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    mainRef.current?.focus()
+  }, [view])
+
+  const showSource = useCallback(
+    (loaded: LoadedImage) => {
+      setSource(loaded)
+      useEditorStore.temporal.getState().clear()
+      setPendingDraft(null)
+      setView('editor')
+      toast(t('toast.photoLoaded'), loaded.name)
+    },
+    [setSource, t, toast]
+  )
+
+  const handleFile = useCallback(
+    async (file: File) => {
+      setImporting(true)
+      try {
+        const loaded = await loadImageSource(file)
+        showSource(loaded)
+      } catch (error) {
+        const message =
+          error instanceof ImageLoadError
+            ? t(`errors.${error.code}`)
+            : t('toast.unknownError')
+        toast(t('toast.photoLoadFailed'), message)
+      } finally {
+        setImporting(false)
+      }
+    },
+    [showSource, t, toast]
+  )
+
+  const handleNativeImport = useCallback(async () => {
+    try {
+      const opened = await window.joysnap.openImageDialog()
+      if (!opened) {
+        return
+      }
+      const file = new File([Uint8Array.from(opened.data)], opened.name, {
+        type: opened.mimeType
+      })
+      await handleFile(file)
+    } catch {
+      toast(t('toast.fileOpenFailed'), t('toast.fileReadError'))
+    }
+  }, [handleFile, t, toast])
+
+  const continueDraft = useCallback(async () => {
+    if (!pendingDraft) {
+      return
+    }
+    setRestoringDraft(true)
+    try {
+      const { source, backgroundImage } = await materializeDraft(pendingDraft)
+      const current = useEditorStore.getState()
+      current.source?.bitmap.close()
+      current.background.image?.close()
+      useEditorStore.setState({
+        source,
+        crop: pendingDraft.crop,
+        mask: pendingDraft.mask,
+        cutout: {
+          ...pendingDraft.cutout,
+          status: pendingDraft.mask ? 'ready' : 'idle',
+          progress: 0,
+          error: null
+        },
+        background: { ...pendingDraft.background, image: backgroundImage },
+        brush: pendingDraft.brush,
+        adjustments: pendingDraft.adjustments,
+        filterId: pendingDraft.filterId,
+        exportSettings: pendingDraft.exportSettings
+      })
+      useEditorStore.temporal.getState().clear()
+      setPendingDraft(null)
+      setView('editor')
+    } catch {
+      toast(t('toast.photoLoadFailed'), t('toast.unknownError'))
+    } finally {
+      setRestoringDraft(false)
+    }
+  }, [pendingDraft, t, toast])
+
+  const discardDraft = useCallback(async () => {
+    await clearDraft().catch(() => undefined)
+    setPendingDraft(null)
+  }, [])
+
+  const clearLocalData = useCallback(async () => {
+    if (!window.confirm(t('draft.clearConfirm'))) {
+      return
+    }
+    await clearDraft().catch(() => undefined)
+    localStorage.removeItem('joysnap-guide-dismissed')
+    setPendingDraft(null)
+    toast(t('draft.cleared'))
+  }, [t, toast])
+
+  useEffect(() => {
+    return window.joysnap.onMenuAction((action) => {
+      if (action === 'open-image') {
+        void handleNativeImport()
+      }
+      if (action === 'save-image') {
+        setExportOpen(true)
+      }
+    })
+  }, [handleNativeImport])
+
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent): void => {
+      const item = Array.from(event.clipboardData?.items ?? []).find((entry) =>
+        entry.type.startsWith('image/')
+      )
+      const file = item?.getAsFile()
+      if (file) {
+        void handleFile(file)
+      }
+    }
+    window.addEventListener('paste', onPaste)
+    return () => window.removeEventListener('paste', onPaste)
+  }, [handleFile])
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>): void => {
+    event.preventDefault()
+  }
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>): void => {
+    event.preventDefault()
+    const file = event.dataTransfer.files[0]
+    if (file) {
+      void handleFile(file)
+    }
+  }
+
+  return (
+    <div className="flex min-h-full flex-col" onDragOver={handleDragOver} onDrop={handleDrop}>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:shadow"
+      >
+        {t('a11y.skipToContent')}
+      </a>
+      <Header />
+      <main id="main-content" ref={mainRef} tabIndex={-1} className="flex-1 outline-none">
+        {view === 'home' ? (
+          <>
+            {pendingDraft ? (
+              <DraftBanner
+                busy={restoringDraft}
+                onContinue={() => void continueDraft()}
+                onDiscard={() => void discardDraft()}
+              />
+            ) : null}
+            <HomeView
+              onOpenCamera={() => setView('capture')}
+              onImport={handleNativeImport}
+              onSelectFile={handleFile}
+              onClearLocalData={() => void clearLocalData()}
+            />
+          </>
+        ) : null}
+        {view === 'capture' ? (
+          <CameraView
+            onBack={() => setView('home')}
+            onImport={handleNativeImport}
+            onUseFile={handleFile}
+          />
+        ) : null}
+        {view === 'editor' ? (
+          <EditorView
+            onBack={() => setView('home')}
+            onImport={handleNativeImport}
+            onExport={() => setExportOpen(true)}
+          />
+        ) : null}
+      </main>
+
+      {importing ? (
+        <div
+          className="fixed inset-0 z-[90] grid place-items-center bg-background/60 backdrop-blur-sm"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <div className="flex items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm shadow-lg">
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            {t('toast.importStarted')}
+          </div>
+        </div>
+      ) : null}
+
+      <ExportDialog open={exportOpen} onOpenChange={setExportOpen} />
+    </div>
+  )
+}
+
+export function App() {
+  return (
+    <ToastProvider>
+      <AppContent />
+    </ToastProvider>
+  )
+}

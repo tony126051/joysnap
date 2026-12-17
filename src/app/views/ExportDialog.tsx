@@ -1,0 +1,293 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Loader2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog'
+import { Slider } from '@/components/ui/slider'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useToast } from '@/components/ui/toast'
+import { resolveAdjustments } from '@/features/adjustments/types'
+import { buildExportFileName, renderExportImage } from '@/features/export/exportImage'
+import {
+  EXPORT_PRESETS,
+  EXTENSION_BY_MIME,
+  type ExportFormat,
+  type ExportSettings
+} from '@/features/export/presets'
+import { useEditorStore } from '@/stores/editorStore'
+import type { ImageMimeType } from '@/types/ipc'
+
+interface ExportDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) {
+    return `${bytes} B`
+  }
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
+
+export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
+  const { t } = useTranslation()
+  const source = useEditorStore((state) => state.source)
+  const crop = useEditorStore((state) => state.crop)
+  const mask = useEditorStore((state) => state.mask)
+  const cutout = useEditorStore((state) => state.cutout)
+  const background = useEditorStore((state) => state.background)
+  const adjustments = useEditorStore((state) => state.adjustments)
+  const filterId = useEditorStore((state) => state.filterId)
+  const settings = useEditorStore((state) => state.exportSettings)
+  const setExportSettings = useEditorStore((state) => state.setExportSettings)
+  const { toast } = useToast()
+  const [saving, setSaving] = useState(false)
+  const [estimating, setEstimating] = useState(false)
+  const [estimatedSize, setEstimatedSize] = useState<number | null>(null)
+
+  const updateSettings = (partial: Partial<ExportSettings>): void => {
+    setEstimatedSize(null)
+    setExportSettings(partial)
+  }
+
+  const sizeValid =
+    Number.isInteger(settings.width) &&
+    Number.isInteger(settings.height) &&
+    settings.width >= 64 &&
+    settings.height >= 64 &&
+    settings.width <= 4096 &&
+    settings.height <= 4096
+
+  const exportInput = source
+    ? {
+        source,
+        crop,
+        mask,
+        cutout,
+        background,
+        adjustments: resolveAdjustments(filterId, adjustments)
+      }
+    : null
+
+  const handleSave = async (): Promise<void> => {
+    if (!exportInput || saving || !sizeValid) {
+      return
+    }
+    setSaving(true)
+    try {
+      const blob = await renderExportImage(exportInput, settings)
+      const mimeType = blob.type as ImageMimeType
+      const extension = EXTENSION_BY_MIME[mimeType] ?? 'png'
+      const data = new Uint8Array(await blob.arrayBuffer())
+      const savedPath = await window.joysnap.saveImageDialog({
+        defaultName: buildExportFileName(new Date(), extension),
+        mimeType,
+        data
+      })
+      if (savedPath) {
+        toast(t('export.saved'), savedPath)
+        onOpenChange(false)
+      }
+    } catch (error) {
+      toast(t('export.failed'), error instanceof Error ? error.message : t('toast.unknownError'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleEstimate = async (): Promise<void> => {
+    if (!exportInput || estimating || !sizeValid) {
+      return
+    }
+    setEstimating(true)
+    try {
+      const blob = await renderExportImage(exportInput, settings)
+      setEstimatedSize(blob.size)
+    } catch {
+      setEstimatedSize(null)
+    } finally {
+      setEstimating(false)
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t('export.title')}</DialogTitle>
+          <DialogDescription>
+            {t('export.description', { width: settings.width, height: settings.height })}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-2">
+            {EXPORT_PRESETS.map((preset) => (
+              <Button
+                key={preset.id}
+                type="button"
+                variant={settings.presetId === preset.id ? 'default' : 'outline'}
+                className="h-auto flex-col items-start gap-0.5 px-3 py-2"
+                onClick={() =>
+                  updateSettings({
+                    presetId: preset.id,
+                    width: preset.width,
+                    height: preset.height
+                  })
+                }
+              >
+                <span className="text-xs font-medium">
+                  {t(`export.presets.${preset.id}`)}
+                </span>
+                <span className="text-[10px] opacity-70">
+                  {preset.width} × {preset.height}
+                </span>
+              </Button>
+            ))}
+          </div>
+
+          <div className="space-y-1.5">
+            <p className="text-xs font-medium">{t('export.customSize')}</p>
+            <div className="flex items-center gap-2">
+              <label className="flex flex-1 items-center gap-2 text-xs">
+                {t('export.width')}
+                <input
+                  type="number"
+                  min={64}
+                  max={4096}
+                  aria-label={t('export.width')}
+                  value={settings.width}
+                  onChange={(event) =>
+                    updateSettings({
+                      presetId: 'custom',
+                      width: Number(event.target.value)
+                    })
+                  }
+                  className="h-8 w-full rounded-md border bg-background px-2 text-xs"
+                />
+              </label>
+              <label className="flex flex-1 items-center gap-2 text-xs">
+                {t('export.height')}
+                <input
+                  type="number"
+                  min={64}
+                  max={4096}
+                  aria-label={t('export.height')}
+                  value={settings.height}
+                  onChange={(event) =>
+                    updateSettings({
+                      presetId: 'custom',
+                      height: Number(event.target.value)
+                    })
+                  }
+                  className="h-8 w-full rounded-md border bg-background px-2 text-xs"
+                />
+              </label>
+            </div>
+            {!sizeValid ? (
+              <p className="text-[11px] text-destructive">64–4096 px</p>
+            ) : null}
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-xs font-medium">{t('export.format')}</p>
+            <Tabs
+              value={settings.format}
+              onValueChange={(value) => updateSettings({ format: value as ExportFormat })}
+            >
+              <TabsList className="w-full">
+                <TabsTrigger value="png" className="flex-1">
+                  PNG
+                </TabsTrigger>
+                <TabsTrigger value="jpeg" className="flex-1">
+                  JPEG
+                </TabsTrigger>
+                <TabsTrigger value="webp" className="flex-1">
+                  WebP
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            {settings.circular ? (
+              <p className="text-[11px] text-muted-foreground">{t('export.circularHint')}</p>
+            ) : null}
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span>{t('export.quality')}</span>
+              <span className="text-muted-foreground">{settings.quality.toFixed(2)}</span>
+            </div>
+            <Slider
+              value={[settings.quality * 100]}
+              min={50}
+              max={100}
+              step={1}
+              aria-label={t('export.quality')}
+              valueText={settings.quality.toFixed(2)}
+              disabled={settings.format === 'png' || settings.circular}
+              onValueChange={(values) =>
+                updateSettings({ quality: (values[0] ?? 90) / 100 })
+              }
+            />
+          </div>
+
+          <label className="flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              className="accent-primary"
+              checked={settings.circular}
+              onChange={(event) =>
+                updateSettings({
+                  circular: event.target.checked,
+                  ...(event.target.checked ? { format: 'png' as const } : {})
+                })
+              }
+            />
+            {t('export.circular')}
+          </label>
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleEstimate()}
+              disabled={!exportInput || !sizeValid || estimating}
+            >
+              {estimating ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+              {t('export.estimate')}
+            </Button>
+            {estimatedSize !== null ? (
+              <span className="text-[11px] text-muted-foreground">
+                {t('export.estimated', { size: formatBytes(estimatedSize) })}
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            {t('common.cancel')}
+          </Button>
+          <Button
+            onClick={() => void handleSave()}
+            disabled={!exportInput || saving || !sizeValid}
+          >
+            {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            {saving ? t('export.saving') : t('export.save')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

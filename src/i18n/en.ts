@@ -1,0 +1,204 @@
+import type { TranslationResources } from './zh-TW'
+
+const en: TranslationResources = {
+  common: {
+    appName: 'JoySnap',
+    tagline: 'Avatar photo editor',
+    close: 'Close',
+    cancel: 'Cancel',
+    backHome: 'Back to home',
+    import: 'Import',
+    export: 'Export',
+    undo: 'Undo',
+    redo: 'Redo',
+    reset: 'Reset',
+    loading: 'Working…'
+  },
+  ipc: {
+    checking: 'Checking…',
+    ok: 'IPC connected',
+    error: 'IPC unavailable'
+  },
+  theme: {
+    toDark: 'Switch to dark mode',
+    toLight: 'Switch to light mode'
+  },
+  language: {
+    switchTo: 'Switch language',
+    zhTW: '繁體中文',
+    en: 'English'
+  },
+  home: {
+    title: 'Take a great profile photo',
+    subtitle:
+      'Capture or import a photo, then remove the background, swap it, and fine-tune it in one place.',
+    camera: 'Use camera',
+    cameraHint: 'Countdown, mirrored preview, safe-area guides',
+    import: 'Import photo',
+    importHint: 'JPG, PNG, WebP and HEIC supported',
+    pickFile: 'Or choose a file…',
+    fileInputLabel: 'Import a photo from file',
+    privacy: 'Everything is processed on your computer. Nothing is uploaded.'
+  },
+  camera: {
+    title: 'Camera',
+    subtitle: 'Center yourself in the safe area and keep the lighting even.',
+    starting: 'Starting camera…',
+    shoot: 'Take photo',
+    retake: 'Retake',
+    use: 'Use this photo',
+    mirrorOn: 'Mirror: on',
+    mirrorOff: 'Mirror: off',
+    device: 'Camera device',
+    defaultDevice: 'Default camera',
+    deviceN: 'Camera {{n}}',
+    switchToImport: 'Import a photo instead',
+    countdown: 'Countdown',
+    off: 'Off',
+    seconds: '{{n}}s',
+    preview: 'Camera preview',
+    capturedPreview: 'Captured photo preview',
+    errors: {
+      denied: 'Camera permission was denied. Import a photo instead.',
+      unavailable: 'No camera was found. Import a photo instead.',
+      busy: 'The camera is being used by another app. Close it and try again.',
+      unsupported: 'This environment does not support a camera. Import a photo instead.',
+      unknown: 'The camera failed to start. Import a photo instead.'
+    }
+  },
+  editor: {
+    untitled: 'Untitled photo',
+    desktopEditor: 'Desktop editor',
+    crop: 'Crop',
+    cutout: 'Cutout',
+    adjust: 'Adjust',
+    aspect: 'Aspect ratio',
+    zoom: 'Zoom',
+    rotate: 'Rotate',
+    flipH: 'Flip horizontally',
+    flipV: 'Flip vertically',
+    rotate90: 'Rotate 90°',
+    mask: 'Mask',
+    square: 'Square',
+    circle: 'Circle',
+    compareHint: 'Hold Space to compare · Scroll to zoom · Drag to move',
+    loadingPreview: 'Loading preview…',
+    noPhoto: 'No photo loaded',
+    photoPreview: 'Photo preview: {{name}}'
+  },
+  cutout: {
+    title: 'AI cutout',
+    enable: 'Enable',
+    running: 'Working… {{percent}}% (the model downloads on first use)',
+    cancel: 'Cancel',
+    run: 'Remove background',
+    rerun: 'Run again',
+    maskSize: 'Mask {{width}} × {{height}}',
+    failed: 'Background removal failed',
+    brush: 'Brush refinement',
+    brushOff: 'Off',
+    brushRestore: 'Restore',
+    brushErase: 'Erase',
+    brushSize: 'Brush size',
+    brushHardness: 'Brush hardness',
+    feather: 'Edge feather',
+    edgeShift: 'Edge shift',
+    background: 'Background',
+    backgrounds: {
+      transparent: 'Transparent',
+      solid: 'Solid',
+      gradient: 'Gradient',
+      blur: 'Blur',
+      original: 'Original',
+      image: 'Image'
+    },
+    backgroundColor: 'Background color',
+    gradientFrom: 'Start color',
+    gradientTo: 'End color',
+    angle: 'Angle',
+    blurAmount: 'Blur amount',
+    chooseImage: 'Choose background image'
+  },
+  adjust: {
+    filter: 'Filter',
+    filters: {
+      original: 'Original',
+      bright: 'Bright',
+      soft: 'Soft',
+      warm: 'Warm',
+      cool: 'Cool',
+      mono: 'Mono'
+    },
+    brightness: 'Brightness',
+    contrast: 'Contrast',
+    saturation: 'Saturation',
+    temperature: 'Temperature',
+    sharpen: 'Sharpen',
+    smooth: 'Smooth',
+    resetAll: 'Reset all',
+    hint: 'Filters are the base; sliders add on top. Double-click a slider to reset it.'
+  },
+  export: {
+    title: 'Export avatar',
+    description: 'Choose a size and format. Output: {{width}} × {{height}} px.',
+    format: 'Format',
+    quality: 'Quality',
+    circular: 'Circular output (transparent PNG)',
+    circularHint: 'Circular output always uses transparent PNG.',
+    save: 'Save file',
+    saving: 'Saving…',
+    estimate: 'Estimate file size',
+    estimated: 'Estimate: {{size}}',
+    customSize: 'Custom size',
+    width: 'Width',
+    height: 'Height',
+    presets: {
+      social: 'Social',
+      resume: 'Resume / LinkedIn',
+      hires: 'High resolution',
+      idPhoto: '2-inch ID photo'
+    },
+    saved: 'Avatar saved',
+    failed: 'Export failed'
+  },
+  toast: {
+    photoLoaded: 'Photo loaded',
+    photoLoadFailed: 'Could not load photo',
+    fileOpenFailed: 'Could not open file',
+    fileReadError: 'Something went wrong while reading the file.',
+    backgroundLoadFailed: 'Could not load background image',
+    backgroundLoadFailedHint: 'Please check that the file is a valid image.',
+    unknownError: 'Something went wrong. Please try again.',
+    importStarted: 'Loading photo…'
+  },
+  errors: {
+    EMPTY_FILE: 'The file is empty. Choose another photo.',
+    FILE_TOO_LARGE: 'The file is larger than 25MB. Compress it and try again.',
+    UNSUPPORTED_TYPE: 'Unsupported file format. Use JPG, PNG, WebP or HEIC.',
+    DECODE_FAILED: 'Could not read the photo. The file may be corrupted.',
+    HEIC_DECODE_FAILED:
+      'Could not decode the HEIC photo. The file may be corrupted or unsupported.',
+    ENCODE_FAILED: 'Image processing failed. Please try again.'
+  },
+  draft: {
+    saved: 'Your last edit was saved automatically',
+    continue: 'Continue editing',
+    restart: 'Start over',
+    clear: 'Clear local data',
+    cleared: 'Local data cleared',
+    clearConfirm: 'Clear the local draft and settings?'
+  },
+  guide: {
+    title: 'Three steps to your avatar',
+    step1: 'Capture or import a photo',
+    step2: 'Crop, remove the background, pick a background',
+    step3: 'Choose a size and export',
+    dismiss: 'Got it'
+  },
+  a11y: {
+    notificationClose: 'Close notification',
+    skipToContent: 'Skip to main content'
+  }
+}
+
+export default en
