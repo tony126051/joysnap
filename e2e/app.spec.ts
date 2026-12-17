@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import axe from 'axe-core'
 import {
@@ -8,6 +9,13 @@ import {
   type ElectronApplication,
   type Page
 } from '@playwright/test'
+
+const OUTPUT_DIR = join(tmpdir(), 'joysnap-e2e')
+mkdirSync(OUTPUT_DIR, { recursive: true })
+
+function outputPath(name: string): string {
+  return join(OUTPUT_DIR, name)
+}
 
 async function launchApp(
   extraArgs: string[] = []
@@ -132,7 +140,7 @@ test('exports an 800×800 PNG through the native save dialog', async () => {
   await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/landscape-6.jpg')
   await expect(appWindow.getByText(/1800 × 1200/)).toBeVisible()
 
-  const savePath = join('/tmp/opencode', `joysnap-e2e-${Date.now()}.png`)
+  const savePath = outputPath(`joysnap-e2e-${Date.now()}.png`)
   await app.evaluate(async ({ dialog }, filePath) => {
     dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
   }, savePath)
@@ -148,7 +156,7 @@ test('exports an 800×800 PNG through the native save dialog', async () => {
   expect(data.readUInt32BE(20)).toBe(800)
 
   // 圓形輸出：角落應透明、中心應不透明
-  const circularPath = join('/tmp/opencode', `joysnap-e2e-circular-${Date.now()}.png`)
+  const circularPath = outputPath(`joysnap-e2e-circular-${Date.now()}.png`)
   await app.evaluate(async ({ dialog }, filePath) => {
     dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
   }, circularPath)
@@ -177,7 +185,7 @@ test('exports an 800×800 PNG through the native save dialog', async () => {
   expect(alpha.center).toBeGreaterThan(0)
 
   // JPEG 匯出（含品質設定）
-  const jpegPath = join('/tmp/opencode', `joysnap-e2e-${Date.now()}.jpg`)
+  const jpegPath = outputPath(`joysnap-e2e-${Date.now()}.jpg`)
   await app.evaluate(async ({ dialog }, filePath) => {
     dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
   }, jpegPath)
@@ -221,7 +229,7 @@ test('removes the background and exports transparent and solid variants', async 
       }
     }, filePath)
 
-  const transparentPath = join('/tmp/opencode', `joysnap-cutout-${Date.now()}.png`)
+  const transparentPath = outputPath(`joysnap-cutout-${Date.now()}.png`)
   await app.evaluate(async ({ dialog }, filePath) => {
     dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
   }, transparentPath)
@@ -233,7 +241,7 @@ test('removes the background and exports transparent and solid variants', async 
   expect(transparent.corner).toBe(0)
   expect(transparent.center).toBeGreaterThan(0)
 
-  const solidPath = join('/tmp/opencode', `joysnap-solid-${Date.now()}.png`)
+  const solidPath = outputPath(`joysnap-solid-${Date.now()}.png`)
   await app.evaluate(async ({ dialog }, filePath) => {
     dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
   }, solidPath)
@@ -262,7 +270,7 @@ test('removes the background and exports transparent and solid variants', async 
   await appWindow.mouse.move(centerX + 20, centerY, { steps: 4 })
   await appWindow.mouse.up()
 
-  const erasedPath = join('/tmp/opencode', `joysnap-erased-${Date.now()}.png`)
+  const erasedPath = outputPath(`joysnap-erased-${Date.now()}.png`)
   await app.evaluate(async ({ dialog }, filePath) => {
     dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
   }, erasedPath)
@@ -273,7 +281,7 @@ test('removes the background and exports transparent and solid variants', async 
 
   await appWindow.getByRole('button', { name: '復原' }).click()
 
-  const restoredPath = join('/tmp/opencode', `joysnap-restored-${Date.now()}.png`)
+  const restoredPath = outputPath(`joysnap-restored-${Date.now()}.png`)
   await app.evaluate(async ({ dialog }, filePath) => {
     dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
   }, restoredPath)
@@ -294,7 +302,7 @@ test('applies filter presets and reset on export', async () => {
   await appWindow.getByRole('tab', { name: '調整' }).click()
   await appWindow.getByRole('button', { name: '黑白' }).click()
 
-  const monoPath = join('/tmp/opencode', `joysnap-mono-${Date.now()}.png`)
+  const monoPath = outputPath(`joysnap-mono-${Date.now()}.png`)
   await mockSaveDialog(app, monoPath)
   await exportOnce(appWindow)
 
@@ -304,7 +312,7 @@ test('applies filter presets and reset on export', async () => {
 
   await appWindow.getByRole('button', { name: '重設全部' }).click()
 
-  const resetPath = join('/tmp/opencode', `joysnap-reset-${Date.now()}.png`)
+  const resetPath = outputPath(`joysnap-reset-${Date.now()}.png`)
   await mockSaveDialog(app, resetPath)
   await exportOnce(appWindow)
 
