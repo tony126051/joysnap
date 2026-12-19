@@ -24,6 +24,7 @@ export function HomeView({
     let cancelled = false
     const mediaDevices = navigator.mediaDevices
     if (!mediaDevices?.enumerateDevices) {
+      setHasCamera(false)
       return
     }
     void mediaDevices

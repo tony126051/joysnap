@@ -53,14 +53,11 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: '拍一張好看的大頭貼' })).toBeInTheDocument()
   })
 
-  it('opens the camera view and falls back when no camera is available', async () => {
-    const user = userEvent.setup()
+  it('hides the camera entry when media devices are unavailable', async () => {
     render(<App />)
-
-    await user.click(screen.getByRole('button', { name: /使用相機拍攝/ }))
-
-    expect(screen.getByRole('heading', { name: '相機拍攝' })).toBeInTheDocument()
-    expect(await screen.findByText(/不支援相機/)).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /使用相機拍攝/ })).not.toBeInTheDocument()
+    )
   })
 
   it('offers import as a fallback when camera permission is denied', async () => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { createCanvas } from '@/lib/canvas'
+import { createCanvas, canvasToBlob } from '@/lib/canvas'
 
 export type CameraStatus = 'idle' | 'requesting' | 'ready' | 'denied' | 'unavailable' | 'error'
 
@@ -129,31 +129,18 @@ export function useCamera(active: boolean): UseCameraResult {
       return null
     }
 
-    context.drawImage(video, 0, 0, canvas.width, canvas.height)
     if (mirror) {
-      const flipped = createCanvas(canvas.width, canvas.height)
-      const flippedContext = flipped.getContext('2d')
-      if (flippedContext) {
-        flippedContext.translate(canvas.width, 0)
-        flippedContext.scale(-1, 1)
-        flippedContext.drawImage(canvas, 0, 0)
-        const blob = await new Promise<Blob | null>((resolve) => {
-          flipped.toBlob(resolve, 'image/png')
-        })
-        if (!blob) {
-          return null
-        }
-        return new File([blob], `camera-${Date.now()}.png`, { type: 'image/png' })
-      }
+      context.translate(canvas.width, 0)
+      context.scale(-1, 1)
     }
-    const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, 'image/png')
-    })
-    if (!blob) {
+    context.drawImage(video, 0, 0, canvas.width, canvas.height)
+
+    try {
+      const blob = await canvasToBlob(canvas, 'image/png')
+      return new File([blob], `camera-${Date.now()}.png`, { type: 'image/png' })
+    } catch {
       return null
     }
-
-    return new File([blob], `camera-${Date.now()}.png`, { type: 'image/png' })
   }, [mirror])
 
   return {

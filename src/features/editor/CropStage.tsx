@@ -13,7 +13,11 @@ import { drawBackground, drawForeground } from '@/features/background/render'
 import { loadMaskCanvas, processMask } from '@/features/cutout/mask'
 import { createCanvas } from '@/lib/canvas'
 import { useTranslation } from 'react-i18next'
-import { useEditorStore, pauseHistory, resumeHistory } from '@/stores/editorStore'
+import {
+  useEditorStore,
+  beginHistoryTransaction,
+  endHistoryTransaction
+} from '@/stores/editorStore'
 import { BrushOverlay } from './BrushOverlay'
 import { computeFrameSize, computePlacement, DEFAULT_CROP } from './transform'
 import { useElementSize } from './useElementSize'
@@ -181,14 +185,16 @@ export function CropStage({ compare }: CropStageProps) {
     if (compare) {
       return
     }
-    pauseHistory()
+    if (wheelTimer.current === null) {
+      beginHistoryTransaction()
+    }
     const factor = event.deltaY > 0 ? 0.96 : 1.04
     setScale(crop.scale * factor)
     if (wheelTimer.current !== null) {
       window.clearTimeout(wheelTimer.current)
     }
     wheelTimer.current = window.setTimeout(() => {
-      resumeHistory()
+      endHistoryTransaction()
       wheelTimer.current = null
     }, 300)
   }
@@ -213,7 +219,7 @@ export function CropStage({ compare }: CropStageProps) {
                 canvas={foregroundCanvas}
                 draggable={!compare && brush.mode === 'off'}
                 onDragStart={() => {
-                  pauseHistory()
+                  beginHistoryTransaction()
                 }}
                 onDragEnd={(event: Konva.KonvaEventObject<DragEvent>) => {
                   const node = event.target
@@ -222,7 +228,7 @@ export function CropStage({ compare }: CropStageProps) {
                     crop.offsetY + node.y() / frameHeight
                   )
                   node.position({ x: 0, y: 0 })
-                  resumeHistory()
+                  endHistoryTransaction()
                 }}
               />
             </Layer>

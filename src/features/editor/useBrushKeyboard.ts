@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { clamp } from '@/lib/math'
 
 export interface BrushCursorPoint {
   x: number
@@ -11,15 +12,14 @@ export function clampToFrame(
   height: number
 ): BrushCursorPoint {
   return {
-    x: Math.min(Math.max(point.x, 0), width),
-    y: Math.min(Math.max(point.y, 0), height)
+    x: clamp(point.x, 0, width),
+    y: clamp(point.y, 0, height)
   }
 }
 
 interface UseBrushKeyboardOptions {
   frameWidth: number
   frameHeight: number
-  enabled: boolean
   onStamp: (point: BrushCursorPoint) => void
   onSizeChange: (delta: number) => void
 }
@@ -32,11 +32,16 @@ interface UseBrushKeyboardResult {
 
 const STEP = 5
 const FAST_STEP = 20
+const DELTAS: Record<string, BrushCursorPoint> = {
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 }
+}
 
 export function useBrushKeyboard({
   frameWidth,
   frameHeight,
-  enabled,
   onStamp,
   onSizeChange
 }: UseBrushKeyboardOptions): UseBrushKeyboardResult {
@@ -46,10 +51,8 @@ export function useBrushKeyboard({
   })
 
   useEffect(() => {
-    if (enabled) {
-      setCursorState({ x: frameWidth / 2, y: frameHeight / 2 })
-    }
-  }, [enabled, frameWidth, frameHeight])
+    setCursorState({ x: frameWidth / 2, y: frameHeight / 2 })
+  }, [frameWidth, frameHeight])
 
   const setCursor = useCallback(
     (point: BrushCursorPoint) => {
@@ -60,35 +63,21 @@ export function useBrushKeyboard({
 
   const handleKeyDown = useCallback(
     (event: ReactKeyboardEvent<HTMLElement>) => {
-      if (!enabled) {
+      const step = event.shiftKey ? FAST_STEP : STEP
+      const delta = DELTAS[event.key]
+      if (delta) {
+        event.preventDefault()
+        setCursorState((current) =>
+          clampToFrame(
+            { x: current.x + delta.x * step, y: current.y + delta.y * step },
+            frameWidth,
+            frameHeight
+          )
+        )
         return
       }
-      const step = event.shiftKey ? FAST_STEP : STEP
+
       switch (event.key) {
-        case 'ArrowLeft':
-          event.preventDefault()
-          setCursorState((current) =>
-            clampToFrame({ x: current.x - step, y: current.y }, frameWidth, frameHeight)
-          )
-          break
-        case 'ArrowRight':
-          event.preventDefault()
-          setCursorState((current) =>
-            clampToFrame({ x: current.x + step, y: current.y }, frameWidth, frameHeight)
-          )
-          break
-        case 'ArrowUp':
-          event.preventDefault()
-          setCursorState((current) =>
-            clampToFrame({ x: current.x, y: current.y - step }, frameWidth, frameHeight)
-          )
-          break
-        case 'ArrowDown':
-          event.preventDefault()
-          setCursorState((current) =>
-            clampToFrame({ x: current.x, y: current.y + step }, frameWidth, frameHeight)
-          )
-          break
         case 'Enter':
         case ' ':
           event.preventDefault()
@@ -106,7 +95,7 @@ export function useBrushKeyboard({
           break
       }
     },
-    [enabled, cursor, frameWidth, frameHeight, onStamp, onSizeChange]
+    [cursor, frameWidth, frameHeight, onStamp, onSizeChange]
   )
 
   return { cursor, setCursor, handleKeyDown }

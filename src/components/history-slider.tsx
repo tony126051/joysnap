@@ -1,10 +1,10 @@
 import type { ComponentProps } from 'react'
 import { Slider } from '@/components/ui/slider'
-import { pauseHistory, resumeHistory } from '@/stores/editorStore'
+import { beginHistoryTransaction, endHistoryTransaction } from '@/stores/editorStore'
 
 type HistorySliderProps = ComponentProps<typeof Slider>
 
-/** 拖曳期間暫停 undo 記錄，放開後恢復，避免每次像素變更都進歷史 */
+/** 一次拖曳合併為單一 undo 步驟 */
 export function HistorySlider({
   onPointerDown,
   onPointerUp,
@@ -15,15 +15,15 @@ export function HistorySlider({
     <Slider
       {...props}
       onPointerDown={(event) => {
-        pauseHistory()
+        beginHistoryTransaction()
         onPointerDown?.(event)
       }}
       onPointerUp={(event) => {
-        resumeHistory()
+        endHistoryTransaction()
         onPointerUp?.(event)
       }}
       onPointerCancel={(event) => {
-        resumeHistory()
+        endHistoryTransaction()
         onPointerCancel?.(event)
       }}
     />

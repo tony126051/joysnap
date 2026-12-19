@@ -94,6 +94,20 @@ describe('computePlacement', () => {
     expect(placement.height).toBeCloseTo(300)
   })
 
+  it('covers the frame at a diagonal rotation', () => {
+    const placement = computePlacement({
+      imageWidth: 200,
+      imageHeight: 100,
+      frameWidth: 300,
+      frameHeight: 100,
+      crop: { ...DEFAULT_CROP, rotation: 45 }
+    })
+
+    // max((300·cos45 + 100·sin45)/200, (300·sin45 + 100·cos45)/100) = 2√2
+    expect(placement.width).toBeCloseTo(200 * 2 * Math.SQRT2)
+    expect(placement.height).toBeCloseTo(100 * 2 * Math.SQRT2)
+  })
+
   it('scales with the user zoom factor', () => {
     const placement = computePlacement({
       imageWidth: 400,

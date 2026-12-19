@@ -90,7 +90,6 @@ export function BrushOverlay({
   const { cursor, setCursor, handleKeyDown } = useBrushKeyboard({
     frameWidth,
     frameHeight,
-    enabled: true,
     onStamp: stamp,
     onSizeChange
   })
@@ -105,7 +104,7 @@ export function BrushOverlay({
       role="application"
       tabIndex={0}
       aria-label={t('editor.brushCanvas')}
-      className="absolute inset-0 cursor-crosshair touch-none focus-visible:ring-2 focus-visible:ring-ring focus:outline-none"
+      className="absolute inset-0 cursor-crosshair touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       onKeyDown={handleKeyDown}
       onPointerDown={(event) => {
         const framePoint = pointFromPointer(event)

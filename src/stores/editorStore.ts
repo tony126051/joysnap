@@ -197,12 +197,21 @@ export function useTemporalState<T>(selector: (state: TemporalState<TrackedState
   return useStore(useEditorStore.temporal, selector)
 }
 
-export function pauseHistory(): void {
-  useEditorStore.temporal.getState().pause()
+let historyTransactionDepth: number | null = null
+
+/** 開始一次互動（拖曳／滾輪）：期間的變更在結束時合併為單一 undo 步驟 */
+export function beginHistoryTransaction(): void {
+  historyTransactionDepth = useEditorStore.temporal.getState().pastStates.length
 }
 
-export function resumeHistory(): void {
-  useEditorStore.temporal.getState().resume()
+export function endHistoryTransaction(): void {
+  if (historyTransactionDepth === null) {
+    return
+  }
+  const temporal = useEditorStore.temporal.getState()
+  const pastStates = temporal.pastStates.slice(0, historyTransactionDepth + 1)
+  useEditorStore.temporal.setState({ pastStates, futureStates: [] })
+  historyTransactionDepth = null
 }
 
 export function undoHistory(): void {

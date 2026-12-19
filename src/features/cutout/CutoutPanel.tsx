@@ -158,12 +158,7 @@ export function CutoutPanel() {
         )}
 
         {cutout.status === 'error' ? (
-          <>
-            <p className="text-[11px] text-destructive">{t('cutout.failed')}</p>
-            {cutout.error ? (
-              <p className="text-[10px] break-all text-muted-foreground">{cutout.error}</p>
-            ) : null}
-          </>
+          <p className="text-[11px] text-destructive">{t('cutout.failed')}</p>
         ) : null}
         {cutout.status === 'ready' && mask ? (
           <p className="text-[11px] text-muted-foreground">
