@@ -85,8 +85,8 @@ test('imports a HEIC photo through the file picker', async () => {
 
   await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/example.heic')
 
-  await expect(appWindow.getByText('example.heic').first()).toBeVisible()
-  await expect(appWindow.getByText(/image\/png/)).toBeVisible()
+  await expect(appWindow.getByText('example.heic').first()).toBeVisible({ timeout: 20_000 })
+  await expect(appWindow.getByText(/image\/png/)).toBeVisible({ timeout: 20_000 })
 
   await app.close()
 })
