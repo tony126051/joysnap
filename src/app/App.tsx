@@ -114,7 +114,7 @@ function AppContent() {
           ...pendingDraft.cutout,
           status: pendingDraft.mask ? 'ready' : 'idle',
           progress: 0,
-          error: null
+          errorCode: null
         },
         background: pendingDraft.background,
         backgroundImage,

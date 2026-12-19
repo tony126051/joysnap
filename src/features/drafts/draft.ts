@@ -68,8 +68,8 @@ export function serializeDraft(state: DraftableState): DraftRecord | null {
   }
 
   const cutout: CutoutState = state.mask
-    ? { ...state.cutout, status: 'ready', progress: 0, error: null }
-    : { ...state.cutout, status: 'idle', progress: 0, error: null, enabled: false }
+    ? { ...state.cutout, status: 'ready', progress: 0, errorCode: null }
+    : { ...state.cutout, status: 'idle', progress: 0, errorCode: null, enabled: false }
 
   return {
     version: DRAFT_VERSION,

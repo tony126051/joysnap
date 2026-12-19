@@ -1,5 +1,11 @@
-import { describe, expect, it } from 'vitest'
-import { computeFrameSize, computePlacement, DEFAULT_CROP, frameToImagePoint } from './transform'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  computeFrameSize,
+  computePlacement,
+  DEFAULT_CROP,
+  drawCrop,
+  frameToImagePoint
+} from './transform'
 
 describe('computeFrameSize', () => {
   it('fits a square frame inside the container', () => {
@@ -158,5 +164,23 @@ describe('frameToImagePoint', () => {
     const center = frameToImagePoint({ x: placement.x, y: placement.y }, placement, 100, 100)
     expect(center.x).toBeCloseTo(50)
     expect(center.y).toBeCloseTo(50)
+  })
+})
+
+describe('drawCrop', () => {
+  it('draws the image with the placement transform', () => {
+    const context = {
+      save: vi.fn(),
+      restore: vi.fn(),
+      translate: vi.fn(),
+      rotate: vi.fn(),
+      scale: vi.fn(),
+      drawImage: vi.fn()
+    } as unknown as CanvasRenderingContext2D
+
+    drawCrop(context, { width: 100, height: 100 } as ImageBitmap, DEFAULT_CROP, 200, 200)
+
+    expect(context.translate).toHaveBeenCalled()
+    expect(context.drawImage).toHaveBeenCalled()
   })
 })

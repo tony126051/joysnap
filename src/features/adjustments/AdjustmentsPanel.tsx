@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { HistorySlider } from '@/components/history-slider'
-import { useEditorStore } from '@/stores/editorStore'
+import { useEditorStore, historyTransactionHandlers } from '@/stores/editorStore'
 import { FILTER_PRESETS, type Adjustments } from './types'
 
 interface AdjustmentRow {
@@ -64,6 +64,7 @@ export function AdjustmentsPanel() {
                 </span>
               </div>
               <HistorySlider
+                {...historyTransactionHandlers}
                 value={[adjustments[key]]}
                 min={min}
                 max={max}

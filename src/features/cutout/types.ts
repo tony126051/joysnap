@@ -6,11 +6,13 @@ export interface MaskSnapshot {
 
 export type CutoutStatus = 'idle' | 'loading' | 'ready' | 'error'
 
+export type CutoutErrorCode = 'worker' | 'unknown'
+
 export interface CutoutState {
   enabled: boolean
   status: CutoutStatus
   progress: number
-  error: string | null
+  errorCode: CutoutErrorCode | null
   feather: number
   edgeShift: number
 }
@@ -27,7 +29,7 @@ export const DEFAULT_CUTOUT: CutoutState = {
   enabled: false,
   status: 'idle',
   progress: 0,
-  error: null,
+  errorCode: null,
   feather: 0,
   edgeShift: 0
 }

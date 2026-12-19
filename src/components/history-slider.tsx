@@ -1,11 +1,15 @@
 import type { ComponentProps } from 'react'
 import { Slider } from '@/components/ui/slider'
-import { beginHistoryTransaction, endHistoryTransaction } from '@/stores/editorStore'
 
-type HistorySliderProps = ComponentProps<typeof Slider>
+interface HistorySliderProps extends ComponentProps<typeof Slider> {
+  onInteractionStart?: () => void
+  onInteractionEnd?: () => void
+}
 
-/** 一次拖曳合併為單一 undo 步驟 */
+/** 滑桿的一次拖曳可在外層合併為單一 undo 步驟（由呼叫端注入 history 行為） */
 export function HistorySlider({
+  onInteractionStart,
+  onInteractionEnd,
   onPointerDown,
   onPointerUp,
   onPointerCancel,
@@ -15,15 +19,15 @@ export function HistorySlider({
     <Slider
       {...props}
       onPointerDown={(event) => {
-        beginHistoryTransaction()
+        onInteractionStart?.()
         onPointerDown?.(event)
       }}
       onPointerUp={(event) => {
-        endHistoryTransaction()
+        onInteractionEnd?.()
         onPointerUp?.(event)
       }}
       onPointerCancel={(event) => {
-        endHistoryTransaction()
+        onInteractionEnd?.()
         onPointerCancel?.(event)
       }}
     />

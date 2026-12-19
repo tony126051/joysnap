@@ -22,7 +22,13 @@ import { CutoutPanel } from '@/features/cutout/CutoutPanel'
 import { AdjustmentsPanel } from '@/features/adjustments/AdjustmentsPanel'
 import { HistorySlider } from '@/components/history-slider'
 import { ASPECT_RATIOS } from '@/features/editor/transform'
-import { useEditorStore, useTemporalState, undoHistory, redoHistory } from '@/stores/editorStore'
+import {
+  historyTransactionHandlers,
+  useEditorStore,
+  useTemporalState,
+  undoHistory,
+  redoHistory
+} from '@/stores/editorStore'
 
 // Konva 體積較大，切成獨立 chunk，避免拖慢初始載入
 const CropStage = lazy(() =>
@@ -226,6 +232,7 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
                   <span className="text-muted-foreground">{Math.round(crop.scale * 100)}%</span>
                 </div>
                 <HistorySlider
+                  {...historyTransactionHandlers}
                   value={[crop.scale]}
                   min={0.5}
                   max={3}
@@ -242,6 +249,7 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
                   <span className="text-muted-foreground">{crop.rotation}°</span>
                 </div>
                 <HistorySlider
+                  {...historyTransactionHandlers}
                   value={[crop.rotation]}
                   min={-45}
                   max={45}

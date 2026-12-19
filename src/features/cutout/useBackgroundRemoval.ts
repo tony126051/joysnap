@@ -4,6 +4,7 @@ import { SegmentationCancelledError, SegmentationWorkerError } from './errors'
 import { createMaskFromCutout } from './mask'
 import { prepareSegmentationSource } from './prepareSource'
 import { runSegmentation, type SegmentationProgress } from './segmentationClient'
+import type { CutoutErrorCode } from './types'
 
 export function useBackgroundRemoval() {
   const source = useEditorStore((state) => state.source)
@@ -15,7 +16,7 @@ export function useBackgroundRemoval() {
     if (!source || running) {
       return
     }
-    setCutout({ status: 'loading', progress: 0, error: null })
+    setCutout({ status: 'loading', progress: 0, errorCode: null })
     try {
       const prepared = await prepareSegmentationSource(source.blob)
       const onProgress = ({ progress }: SegmentationProgress): void => {
@@ -33,17 +34,15 @@ export function useBackgroundRemoval() {
       const mask = await createMaskFromCutout(bitmap)
       bitmap.close()
       setMask(mask)
-      setCutout({ status: 'ready', enabled: true, progress: 1, error: null })
+      setCutout({ status: 'ready', enabled: true, progress: 1, errorCode: null })
     } catch (error) {
       console.warn('Background removal failed', error)
       if (error instanceof SegmentationCancelledError) {
-        setCutout({ status: 'idle', progress: 0, error: null })
+        setCutout({ status: 'idle', progress: 0, errorCode: null })
       } else {
-        setCutout({
-          status: 'error',
-          progress: 0,
-          error: error instanceof Error ? error.message : null
-        })
+        const errorCode: CutoutErrorCode =
+          error instanceof SegmentationWorkerError ? 'worker' : 'unknown'
+        setCutout({ status: 'error', progress: 0, errorCode })
       }
     }
   }, [source, running, setCutout, setMask])
