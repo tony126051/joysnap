@@ -1,10 +1,7 @@
 import { useStore } from 'zustand'
 import { create } from 'zustand'
 import { temporal, type TemporalState } from 'zundo'
-import {
-  DEFAULT_ADJUSTMENTS,
-  type Adjustments
-} from '@/features/adjustments/types'
+import { DEFAULT_ADJUSTMENTS, type Adjustments, type FilterId } from '@/features/adjustments/types'
 import { DEFAULT_BACKGROUND, type BackgroundState } from '@/features/background/types'
 import {
   DEFAULT_BRUSH,
@@ -21,6 +18,7 @@ import {
   type CropState,
   type MaskShape
 } from '@/features/editor/transform'
+import { clamp } from '@/lib/math'
 import { DEFAULT_EXPORT_SETTINGS, type ExportSettings } from '@/features/export/presets'
 import type { LoadedImage } from '@/features/import/imageFile'
 
@@ -32,7 +30,7 @@ interface EditorState {
   background: BackgroundState
   brush: BrushState
   adjustments: Adjustments
-  filterId: string | null
+  filterId: FilterId | null
   exportSettings: ExportSettings
   setSource: (source: LoadedImage) => void
   setAspect: (aspect: AspectRatio) => void
@@ -51,18 +49,15 @@ interface EditorState {
   setBrush: (partial: Partial<BrushState>) => void
   setAdjustment: (key: keyof Adjustments, value: number) => void
   resetAdjustments: () => void
-  setFilter: (filterId: string | null) => void
+  setFilter: (filterId: FilterId | null) => void
   setExportSettings: (settings: Partial<ExportSettings>) => void
 }
-
-const clamp = (value: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, value))
 
 type TrackedState = {
   crop: CropState
   mask: MaskSnapshot | null
   adjustments: Adjustments
-  filterId: string | null
+  filterId: FilterId | null
 }
 
 export const useEditorStore = create<EditorState>()(
@@ -137,8 +132,7 @@ export const useEditorStore = create<EditorState>()(
 
       setMask: (mask) => set({ mask }),
 
-      setCutout: (partial) =>
-        set((state) => ({ cutout: { ...state.cutout, ...partial } })),
+      setCutout: (partial) => set((state) => ({ cutout: { ...state.cutout, ...partial } })),
 
       setBackground: (partial) =>
         set((state) => ({ background: { ...state.background, ...partial } })),
@@ -182,4 +176,16 @@ export function pauseHistory(): void {
 
 export function resumeHistory(): void {
   useEditorStore.temporal.getState().resume()
+}
+
+export function undoHistory(): void {
+  useEditorStore.temporal.getState().undo()
+}
+
+export function redoHistory(): void {
+  useEditorStore.temporal.getState().redo()
+}
+
+export function clearHistory(): void {
+  useEditorStore.temporal.getState().clear()
 }

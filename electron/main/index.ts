@@ -8,6 +8,14 @@ const hasSingleInstanceLock = app.requestSingleInstanceLock()
 
 let mainWindow: BrowserWindow | null = null
 
+function originOf(url: string): string | null {
+  try {
+    return new URL(url).origin
+  } catch {
+    return null
+  }
+}
+
 async function logCrash(message: string): Promise<void> {
   const line = `[${new Date().toISOString()}] ${message}`
   console.error(line)
@@ -69,15 +77,18 @@ function createWindow(): void {
     mainWindow = null
   })
 
-  // 不允許開啟新視窗或導航到外部／遠端內容
+  // 不允許開啟新視窗；只把 http(s) 連結交給系統瀏覽器
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    void shell.openExternal(url)
+    if (url.startsWith('https://') || url.startsWith('http://')) {
+      void shell.openExternal(url)
+    }
     return { action: 'deny' }
   })
 
   mainWindow.webContents.on('will-navigate', (event, url) => {
     const devServerUrl = process.env['ELECTRON_RENDERER_URL']
-    if (!devServerUrl || !url.startsWith(devServerUrl)) {
+    const allowedOrigin = devServerUrl ? originOf(devServerUrl) : null
+    if (!allowedOrigin || originOf(url) !== allowedOrigin) {
       event.preventDefault()
     }
   })

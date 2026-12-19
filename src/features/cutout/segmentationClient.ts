@@ -1,15 +1,9 @@
-import {
-  type SegmentationResponse,
-  type SegmentationRunRequest
-} from './segmentationMessages'
+import { SegmentationCancelledError, SegmentationWorkerError } from './errors'
+import { type SegmentationResponse, type SegmentationRunRequest } from './segmentationMessages'
 
 export interface SegmentationProgress {
   progress: number
   label: string
-}
-
-export interface SegmentationProvider {
-  run: (source: Blob, onProgress: (update: SegmentationProgress) => void) => Promise<Blob>
 }
 
 let worker: Worker | null = null
@@ -31,7 +25,7 @@ export function cancelSegmentation(): void {
     worker = null
   }
   for (const reject of pendingRejections.values()) {
-    reject(new Error('已取消去背'))
+    reject(new SegmentationCancelledError())
   }
   pendingRejections.clear()
 }
@@ -53,9 +47,9 @@ export function runSegmentation(
     function handleError(event: ErrorEvent): void {
       worker?.terminate()
       worker = null
-      const message = event.message || '去背 worker 發生錯誤'
+      const message = event.message || 'Segmentation worker error'
       for (const rejectPending of pendingRejections.values()) {
-        rejectPending(new Error(message))
+        rejectPending(new SegmentationWorkerError(message))
       }
       pendingRejections.clear()
     }
@@ -82,8 +76,4 @@ export function runSegmentation(
     const request: SegmentationRunRequest = { type: 'run', requestId, source }
     instance.postMessage(request)
   })
-}
-
-export const imglySegmentationProvider: SegmentationProvider = {
-  run: runSegmentation
 }

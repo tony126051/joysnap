@@ -7,6 +7,7 @@ import {
   Check,
   FlipHorizontal2,
   ImagePlus,
+  RefreshCw,
   RotateCcw
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -105,6 +106,12 @@ export function CameraView({ onBack, onImport, onUseFile }: CameraViewProps) {
           <CameraOff className="size-10 text-muted-foreground" aria-hidden="true" />
           <p className="max-w-sm text-sm text-muted-foreground">{errorMessage}</p>
           <div className="flex gap-2">
+            {camera.errorCode === 'busy' || camera.errorCode === 'unknown' ? (
+              <Button variant="outline" onClick={camera.retry}>
+                <RefreshCw aria-hidden="true" />
+                {t('camera.retry')}
+              </Button>
+            ) : null}
             <Button onClick={onImport}>
               <ImagePlus aria-hidden="true" />
               {t('home.import')}

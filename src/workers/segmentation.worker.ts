@@ -39,7 +39,7 @@ async function handleRun(request: SegmentationRunRequest): Promise<void> {
     scope.postMessage({
       type: 'error',
       requestId: request.requestId,
-      message: error instanceof Error ? error.message : '去背失敗'
+      message: error instanceof Error ? error.message : 'Background removal failed'
     })
   }
 }

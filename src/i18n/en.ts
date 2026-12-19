@@ -53,6 +53,7 @@ const en: TranslationResources = {
     defaultDevice: 'Default camera',
     deviceN: 'Camera {{n}}',
     switchToImport: 'Import a photo instead',
+    retry: 'Try again',
     countdown: 'Countdown',
     off: 'Off',
     seconds: '{{n}}s',
@@ -152,6 +153,7 @@ const en: TranslationResources = {
     customSize: 'Custom size',
     width: 'Width',
     height: 'Height',
+    sizeHint: 'Size must be between {{min}}–{{max}} px',
     presets: {
       social: 'Social',
       resume: 'Resume / LinkedIn',

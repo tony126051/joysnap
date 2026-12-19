@@ -11,6 +11,12 @@ export function getStoredLanguage(): AppLanguage {
   return localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'zh-TW'
 }
 
+function applyDocumentLanguage(language: AppLanguage): void {
+  document.documentElement.lang = language === 'en' ? 'en' : 'zh-Hant'
+}
+
+applyDocumentLanguage(getStoredLanguage())
+
 void i18n.use(initReactI18next).init({
   resources: {
     'zh-TW': { translation: zhTW },
@@ -24,6 +30,7 @@ void i18n.use(initReactI18next).init({
 
 export function setLanguage(language: AppLanguage): void {
   localStorage.setItem(STORAGE_KEY, language)
+  applyDocumentLanguage(language)
   void i18n.changeLanguage(language)
   window.joysnap?.setLanguage?.(language)
 }

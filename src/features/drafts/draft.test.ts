@@ -35,6 +35,7 @@ describe('serializeDraft', () => {
 
   it('serializes the source and editor state', () => {
     const draft = serializeDraft(createState({ filterId: 'mono' }))
+    expect(draft?.version).toBe(1)
     expect(draft?.source.name).toBe('portrait.jpg')
     expect(draft?.filterId).toBe('mono')
     expect(draft?.backgroundImageDataUrl).toBeNull()

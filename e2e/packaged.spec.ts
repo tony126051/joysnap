@@ -2,8 +2,8 @@ import { existsSync } from 'node:fs'
 import { _electron as electron, expect, test } from '@playwright/test'
 
 test.skip(
-  !existsSync('release/linux-unpacked/joysnap'),
-  '找不到打包後的 Linux 執行檔（請先執行 npm run dist:linux）'
+  !process.env.JOYSNAP_PACKAGED_E2E || !existsSync('release/linux-unpacked/joysnap'),
+  '打包版測試需先執行 npm run dist:linux，並設定 JOYSNAP_PACKAGED_E2E=1'
 )
 
 test('packaged app: launch, HEIC import and cutout', async () => {
@@ -16,9 +16,7 @@ test('packaged app: launch, HEIC import and cutout', async () => {
   appWindow.on('console', (message) => console.log('console:', message.type(), message.text()))
   appWindow.on('pageerror', (error) => console.log('pageerror:', error))
 
-  await expect(
-    appWindow.getByRole('heading', { name: '拍一張好看的大頭貼' })
-  ).toBeVisible()
+  await expect(appWindow.getByRole('heading', { name: '拍一張好看的大頭貼' })).toBeVisible()
 
   await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/example.heic')
   await expect(appWindow.getByText('example.heic').first()).toBeVisible()

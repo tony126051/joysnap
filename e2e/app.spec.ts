@@ -27,7 +27,10 @@ async function launchApp(
 
 async function mockSaveDialog(app: ElectronApplication, filePath: string): Promise<void> {
   await app.evaluate(async ({ dialog }, path) => {
-    dialog.showSaveDialog = (async () => ({ canceled: false, filePath: path })) as typeof dialog.showSaveDialog
+    dialog.showSaveDialog = (async () => ({
+      canceled: false,
+      filePath: path
+    })) as typeof dialog.showSaveDialog
   }, filePath)
 }
 
@@ -71,9 +74,7 @@ async function readAverageColor(
 test('launches the desktop shell and completes the IPC handshake', async () => {
   const { app, appWindow } = await launchApp()
 
-  await expect(
-    appWindow.getByRole('heading', { name: '拍一張好看的大頭貼' })
-  ).toBeVisible()
+  await expect(appWindow.getByRole('heading', { name: '拍一張好看的大頭貼' })).toBeVisible()
   await expect(appWindow.getByText('IPC 連線正常')).toBeVisible()
 
   await app.close()
@@ -141,9 +142,7 @@ test('exports an 800×800 PNG through the native save dialog', async () => {
   await expect(appWindow.getByText(/1800 × 1200/)).toBeVisible()
 
   const savePath = outputPath(`joysnap-e2e-${Date.now()}.png`)
-  await app.evaluate(async ({ dialog }, filePath) => {
-    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
-  }, savePath)
+  await mockSaveDialog(app, savePath)
 
   await appWindow.getByRole('button', { name: /匯出/ }).click()
   await expect(appWindow.getByRole('dialog')).toBeVisible()
@@ -157,9 +156,7 @@ test('exports an 800×800 PNG through the native save dialog', async () => {
 
   // 圓形輸出：角落應透明、中心應不透明
   const circularPath = outputPath(`joysnap-e2e-circular-${Date.now()}.png`)
-  await app.evaluate(async ({ dialog }, filePath) => {
-    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
-  }, circularPath)
+  await mockSaveDialog(app, circularPath)
 
   await appWindow.getByRole('button', { name: /匯出/ }).click()
   await appWindow.getByLabel('圓形輸出（透明 PNG）').check()
@@ -186,9 +183,7 @@ test('exports an 800×800 PNG through the native save dialog', async () => {
 
   // JPEG 匯出（含品質設定）
   const jpegPath = outputPath(`joysnap-e2e-${Date.now()}.jpg`)
-  await app.evaluate(async ({ dialog }, filePath) => {
-    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
-  }, jpegPath)
+  await mockSaveDialog(app, jpegPath)
 
   await appWindow.getByRole('button', { name: /匯出/ }).click()
   await appWindow.getByLabel('圓形輸出（透明 PNG）').uncheck()
@@ -230,9 +225,7 @@ test('removes the background and exports transparent and solid variants', async 
     }, filePath)
 
   const transparentPath = outputPath(`joysnap-cutout-${Date.now()}.png`)
-  await app.evaluate(async ({ dialog }, filePath) => {
-    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
-  }, transparentPath)
+  await mockSaveDialog(app, transparentPath)
   await appWindow.getByRole('button', { name: /匯出/ }).click()
   await appWindow.getByRole('button', { name: '儲存檔案' }).click()
   await expect(appWindow.getByRole('dialog')).toBeHidden()
@@ -242,9 +235,7 @@ test('removes the background and exports transparent and solid variants', async 
   expect(transparent.center).toBeGreaterThan(0)
 
   const solidPath = outputPath(`joysnap-solid-${Date.now()}.png`)
-  await app.evaluate(async ({ dialog }, filePath) => {
-    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
-  }, solidPath)
+  await mockSaveDialog(app, solidPath)
   await appWindow.getByRole('button', { name: '純色' }).click()
   await appWindow.getByRole('button', { name: /匯出/ }).click()
   await appWindow.getByRole('button', { name: '儲存檔案' }).click()
@@ -271,9 +262,7 @@ test('removes the background and exports transparent and solid variants', async 
   await appWindow.mouse.up()
 
   const erasedPath = outputPath(`joysnap-erased-${Date.now()}.png`)
-  await app.evaluate(async ({ dialog }, filePath) => {
-    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
-  }, erasedPath)
+  await mockSaveDialog(app, erasedPath)
   await appWindow.getByRole('button', { name: /匯出/ }).click()
   await appWindow.getByRole('button', { name: '儲存檔案' }).click()
   await expect(appWindow.getByRole('dialog')).toBeHidden()
@@ -282,9 +271,7 @@ test('removes the background and exports transparent and solid variants', async 
   await appWindow.getByRole('button', { name: '復原' }).click()
 
   const restoredPath = outputPath(`joysnap-restored-${Date.now()}.png`)
-  await app.evaluate(async ({ dialog }, filePath) => {
-    dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
-  }, restoredPath)
+  await mockSaveDialog(app, restoredPath)
   await appWindow.getByRole('button', { name: /匯出/ }).click()
   await appWindow.getByRole('button', { name: '儲存檔案' }).click()
   await expect(appWindow.getByRole('dialog')).toBeHidden()
@@ -431,9 +418,7 @@ test('switches between zh-TW and English', async () => {
   const { app, appWindow } = await launchApp()
 
   await appWindow.getByRole('button', { name: '切換語言' }).click()
-  await expect(
-    appWindow.getByRole('heading', { name: 'Take a great profile photo' })
-  ).toBeVisible()
+  await expect(appWindow.getByRole('heading', { name: 'Take a great profile photo' })).toBeVisible()
 
   await appWindow.getByRole('button', { name: 'Switch language' }).click()
   await expect(appWindow.getByRole('heading', { name: '拍一張好看的大頭貼' })).toBeVisible()

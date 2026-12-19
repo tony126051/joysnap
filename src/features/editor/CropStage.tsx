@@ -18,7 +18,8 @@ import {
   processMask
 } from '@/features/cutout/mask'
 import { createCanvas } from '@/lib/canvas'
-import { useEditorStore } from '@/stores/editorStore'
+import { useTranslation } from 'react-i18next'
+import { useEditorStore, pauseHistory, resumeHistory } from '@/stores/editorStore'
 import { computeFrameSize, computePlacement, DEFAULT_CROP, frameToImagePoint } from './transform'
 import { useElementSize } from './useElementSize'
 
@@ -42,6 +43,7 @@ function CanvasShape({ canvas, ...props }: CanvasShapeProps) {
 }
 
 export function CropStage({ compare }: CropStageProps) {
+  const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
   const size = useElementSize(containerRef)
   const source = useEditorStore((state) => state.source)
@@ -164,7 +166,7 @@ export function CropStage({ compare }: CropStageProps) {
         ref={containerRef}
         className="flex h-full w-full items-center justify-center text-muted-foreground"
       >
-        <p className="text-sm">尚未載入照片</p>
+        <p className="text-sm">{t('editor.noPhoto')}</p>
       </div>
     )
   }
@@ -183,15 +185,14 @@ export function CropStage({ compare }: CropStageProps) {
     if (compare) {
       return
     }
-    const temporal = useEditorStore.temporal.getState()
-    temporal.pause()
+    pauseHistory()
     const factor = event.deltaY > 0 ? 0.96 : 1.04
     setScale(crop.scale * factor)
     if (wheelTimer.current !== null) {
       window.clearTimeout(wheelTimer.current)
     }
     wheelTimer.current = window.setTimeout(() => {
-      temporal.resume()
+      resumeHistory()
       wheelTimer.current = null
     }, 300)
   }
@@ -294,7 +295,7 @@ export function CropStage({ compare }: CropStageProps) {
                 canvas={foregroundCanvas}
                 draggable={!compare && brush.mode === 'off'}
                 onDragStart={() => {
-                  useEditorStore.temporal.getState().pause()
+                  pauseHistory()
                 }}
                 onDragEnd={(event: Konva.KonvaEventObject<DragEvent>) => {
                   const node = event.target
@@ -303,7 +304,7 @@ export function CropStage({ compare }: CropStageProps) {
                     crop.offsetY + node.y() / frameHeight
                   )
                   node.position({ x: 0, y: 0 })
-                  useEditorStore.temporal.getState().resume()
+                  resumeHistory()
                 }}
               />
             </Layer>
@@ -346,7 +347,7 @@ export function CropStage({ compare }: CropStageProps) {
           {crop.maskShape === 'circle' ? (
             <div className="pointer-events-none absolute inset-0 grid place-items-center">
               <div
-                className="rounded-full ring-2 ring-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]"
+                className="rounded-full shadow-[0_0_0_9999px_rgba(0,0,0,0.45)] ring-2 ring-white/80"
                 style={{ width: circleSize, height: circleSize }}
               />
             </div>

@@ -92,11 +92,10 @@ export interface FrameSizeInput {
 }
 
 /** 在容器內找出指定比例的最大裁切框 */
-export function computeFrameSize({
-  containerWidth,
-  containerHeight,
-  aspect
-}: FrameSizeInput): { width: number; height: number } {
+export function computeFrameSize({ containerWidth, containerHeight, aspect }: FrameSizeInput): {
+  width: number
+  height: number
+} {
   if (containerWidth <= 0 || containerHeight <= 0) {
     return { width: 0, height: 0 }
   }
@@ -131,6 +130,26 @@ export function drawCrop(
   context.scale(placement.scaleX, placement.scaleY)
   context.drawImage(
     bitmap,
+    -placement.width / 2,
+    -placement.height / 2,
+    placement.width,
+    placement.height
+  )
+  context.restore()
+}
+
+/** 以 placement 的平移／旋轉／縮放繪製任意影像（裁切與遮罩共用） */
+export function drawImageWithPlacement(
+  context: CanvasRenderingContext2D,
+  image: CanvasImageSource,
+  placement: ImagePlacement
+): void {
+  context.save()
+  context.translate(placement.x, placement.y)
+  context.rotate((placement.rotation * Math.PI) / 180)
+  context.scale(placement.scaleX, placement.scaleY)
+  context.drawImage(
+    image,
     -placement.width / 2,
     -placement.height / 2,
     placement.width,

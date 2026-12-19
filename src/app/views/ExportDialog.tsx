@@ -14,13 +14,13 @@ import { Slider } from '@/components/ui/slider'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useToast } from '@/components/ui/toast'
 import { resolveAdjustments } from '@/features/adjustments/types'
-import { buildExportFileName, renderExportImage } from '@/features/export/exportImage'
 import {
-  EXPORT_PRESETS,
-  EXTENSION_BY_MIME,
-  type ExportFormat,
-  type ExportSettings
-} from '@/features/export/presets'
+  buildExportFileName,
+  MAX_EXPORT_SIZE,
+  MIN_EXPORT_SIZE,
+  renderExportImage
+} from '@/features/export/exportImage'
+import { EXPORT_PRESETS, EXTENSION_BY_MIME, type ExportSettings } from '@/features/export/presets'
 import { useEditorStore } from '@/stores/editorStore'
 import type { ImageMimeType } from '@/types/ipc'
 
@@ -63,10 +63,10 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
   const sizeValid =
     Number.isInteger(settings.width) &&
     Number.isInteger(settings.height) &&
-    settings.width >= 64 &&
-    settings.height >= 64 &&
-    settings.width <= 4096 &&
-    settings.height <= 4096
+    settings.width >= MIN_EXPORT_SIZE &&
+    settings.height >= MIN_EXPORT_SIZE &&
+    settings.width <= MAX_EXPORT_SIZE &&
+    settings.height <= MAX_EXPORT_SIZE
 
   const exportInput = source
     ? {
@@ -146,9 +146,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
                   })
                 }
               >
-                <span className="text-xs font-medium">
-                  {t(`export.presets.${preset.id}`)}
-                </span>
+                <span className="text-xs font-medium">{t(`export.presets.${preset.id}`)}</span>
                 <span className="text-[10px] opacity-70">
                   {preset.width} × {preset.height}
                 </span>
@@ -163,8 +161,8 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
                 {t('export.width')}
                 <input
                   type="number"
-                  min={64}
-                  max={4096}
+                  min={MIN_EXPORT_SIZE}
+                  max={MAX_EXPORT_SIZE}
                   aria-label={t('export.width')}
                   value={settings.width}
                   onChange={(event) =>
@@ -180,8 +178,8 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
                 {t('export.height')}
                 <input
                   type="number"
-                  min={64}
-                  max={4096}
+                  min={MIN_EXPORT_SIZE}
+                  max={MAX_EXPORT_SIZE}
                   aria-label={t('export.height')}
                   value={settings.height}
                   onChange={(event) =>
@@ -195,7 +193,9 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
               </label>
             </div>
             {!sizeValid ? (
-              <p className="text-[11px] text-destructive">64–4096 px</p>
+              <p className="text-[11px] text-destructive">
+                {t('export.sizeHint', { min: MIN_EXPORT_SIZE, max: MAX_EXPORT_SIZE })}
+              </p>
             ) : null}
           </div>
 
@@ -203,16 +203,20 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
             <p className="text-xs font-medium">{t('export.format')}</p>
             <Tabs
               value={settings.format}
-              onValueChange={(value) => updateSettings({ format: value as ExportFormat })}
+              onValueChange={(value) => {
+                if (value === 'png' || value === 'jpeg' || value === 'webp') {
+                  updateSettings({ format: value })
+                }
+              }}
             >
               <TabsList className="w-full">
                 <TabsTrigger value="png" className="flex-1">
                   PNG
                 </TabsTrigger>
-                <TabsTrigger value="jpeg" className="flex-1">
+                <TabsTrigger value="jpeg" className="flex-1" disabled={settings.circular}>
                   JPEG
                 </TabsTrigger>
-                <TabsTrigger value="webp" className="flex-1">
+                <TabsTrigger value="webp" className="flex-1" disabled={settings.circular}>
                   WebP
                 </TabsTrigger>
               </TabsList>
@@ -235,9 +239,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
               aria-label={t('export.quality')}
               valueText={settings.quality.toFixed(2)}
               disabled={settings.format === 'png' || settings.circular}
-              onValueChange={(values) =>
-                updateSettings({ quality: (values[0] ?? 90) / 100 })
-              }
+              onValueChange={(values) => updateSettings({ quality: (values[0] ?? 90) / 100 })}
             />
           </div>
 
@@ -279,10 +281,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
-          <Button
-            onClick={() => void handleSave()}
-            disabled={!exportInput || saving || !sizeValid}
-          >
+          <Button onClick={() => void handleSave()} disabled={!exportInput || saving || !sizeValid}>
             {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {saving ? t('export.saving') : t('export.save')}
           </Button>
