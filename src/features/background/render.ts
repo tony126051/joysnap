@@ -14,6 +14,7 @@ export interface BackgroundRenderInput {
   source: LoadedImage
   crop: CropState
   background: BackgroundState
+  backgroundImage: ImageBitmap | null
   cutoutEnabled: boolean
   width: number
   height: number
@@ -93,7 +94,7 @@ function drawCoverImage(
 
 export function drawBackground(
   context: CanvasRenderingContext2D,
-  { source, crop, background, cutoutEnabled, width, height }: BackgroundRenderInput
+  { source, crop, background, backgroundImage, cutoutEnabled, width, height }: BackgroundRenderInput
 ): void {
   if (!cutoutEnabled || background.mode === 'original') {
     drawCrop(context, source.bitmap, crop, width, height)
@@ -120,8 +121,8 @@ export function drawBackground(
       break
     }
     case 'image':
-      if (background.image) {
-        drawCoverImage(context, background.image, width, height)
+      if (backgroundImage) {
+        drawCoverImage(context, backgroundImage, width, height)
       } else {
         drawCrop(context, source.bitmap, crop, width, height)
       }

@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { DEFAULT_BACKGROUND } from '@/features/background/types'
+import { DEFAULT_CUTOUT } from '@/features/cutout/types'
 import { DEFAULT_CROP } from '@/features/editor/transform'
 import { DEFAULT_EXPORT_SETTINGS } from '@/features/export/presets'
 import { useEditorStore } from './editorStore'
@@ -7,6 +9,9 @@ beforeEach(() => {
   useEditorStore.setState({
     source: null,
     crop: DEFAULT_CROP,
+    cutout: DEFAULT_CUTOUT,
+    background: DEFAULT_BACKGROUND,
+    backgroundImage: null,
     exportSettings: DEFAULT_EXPORT_SETTINGS
   })
   useEditorStore.temporal.getState().clear()
@@ -83,5 +88,21 @@ describe('editorStore', () => {
 
     useEditorStore.temporal.getState().redo()
     expect(useEditorStore.getState().mask).toEqual(second)
+  })
+
+  it('tracks background and cutout settings in the undo history', () => {
+    const store = useEditorStore.getState()
+    store.setBackground({ color: '#ff0000' })
+    store.setCutout({ feather: 10 })
+    store.setCutout({ enabled: true })
+
+    useEditorStore.temporal.getState().undo()
+    expect(useEditorStore.getState().cutout).toMatchObject({ enabled: false, feather: 10 })
+
+    useEditorStore.temporal.getState().undo()
+    expect(useEditorStore.getState().cutout.feather).toBe(0)
+
+    useEditorStore.temporal.getState().undo()
+    expect(useEditorStore.getState().background.color).toBe(DEFAULT_BACKGROUND.color)
   })
 })

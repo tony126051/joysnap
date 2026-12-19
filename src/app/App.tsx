@@ -105,7 +105,7 @@ function AppContent() {
       const { source, backgroundImage } = await materializeDraft(pendingDraft)
       const current = useEditorStore.getState()
       current.source?.bitmap.close()
-      current.background.image?.close()
+      current.backgroundImage?.close()
       useEditorStore.setState({
         source,
         crop: pendingDraft.crop,
@@ -116,7 +116,8 @@ function AppContent() {
           progress: 0,
           error: null
         },
-        background: { ...pendingDraft.background, image: backgroundImage },
+        background: pendingDraft.background,
+        backgroundImage,
         brush: pendingDraft.brush,
         adjustments: pendingDraft.adjustments,
         filterId: pendingDraft.filterId,
