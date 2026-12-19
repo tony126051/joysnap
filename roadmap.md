@@ -261,8 +261,8 @@
 ### 打包與發布
 
 - [x] `electron-builder` 設定（appId、productName JoySnap、圖示、asar；`electron-builder.yml`）
-- [ ] Windows 安裝檔（NSIS x64）：設定與 Release workflow 已備，尚未在 Windows 建置
-- [ ] macOS 安裝檔（DMG）：設定與 Release workflow 已備，尚未在 macOS 建置
+- [x] Windows 安裝檔（NSIS x64）：由 Release workflow 在 windows-latest 建置成功（未實機執行）
+- [x] macOS 安裝檔（DMG）：由 Release workflow 在 macos-latest 建置成功（未實機執行）
 - [x] Linux 安裝檔（AppImage 128MB + deb 102MB；打包版已驗證啟動、HEIC、去背）
 - [x] 應用程式圖示（`build/icon.png`，由 `npm run icon` 產生）與視窗標題
 - [x] 版本號與「關於 JoySnap」對話框（顯示 Electron／Chromium／Node 版本）
@@ -366,6 +366,21 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-19 — 三平台打包驗證（Release workflow 成功）
+
+| 項目 | 內容 |
+|------|------|
+| 觸發 | `gh workflow run Release --ref main`（run `50467231153`） |
+| 結果 | ✅ Ubuntu／Windows／macOS 三個 runner 全部成功 |
+| 產物 | Windows 120MB、Linux 228MB（AppImage + deb）、macOS 122MB |
+| 意義 | NSIS／DMG／AppImage／deb 皆能在對應平台建置；皆未簽章 |
+
+**已知事項**
+
+- 安裝檔尚未在 Windows／macOS 實機安裝與操作（沒有對應機器可驗證）。
+- 產物目前是 workflow artifacts，尚未發布到 GitHub Releases（尚未建立 `v*` tag）。
+- 程式碼簽章、自動更新仍未設定。
 
 ### 2026-12-19 — 去背效能：cross-origin isolation（25.8s → 19.5s）
 
