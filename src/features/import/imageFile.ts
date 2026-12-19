@@ -111,7 +111,9 @@ async function normalizeBitmap(
       ? sourceMimeType
       : 'image/png'
 
-  const blob = await canvasToBlob(canvas, mimeType, 0.95)
+  const blob = await canvasToBlob(canvas, mimeType, 0.95).catch((cause: unknown) => {
+    throw new ImageLoadError('ENCODE_FAILED', '影像處理失敗，請再試一次。', { cause })
+  })
   const bitmap = await createImageBitmap(blob)
   return { mimeType, blob, bitmap, width, height }
 }

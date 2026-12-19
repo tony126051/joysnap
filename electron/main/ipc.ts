@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { IPC, type OpenedImageFile, type SaveImageRequest } from '../../src/types/ipc'
 import { IMAGE_EXTENSIONS, mimeTypeFromFileName } from '../../src/types/image'
-import { setMenuLanguage } from './menu'
+import { currentMenuLanguage, setMenuLanguage } from './menu'
 
 const SAVE_FILTERS: Record<SaveImageRequest['mimeType'], { name: string; extensions: string[] }> = {
   'image/png': { name: 'PNG', extensions: ['png'] },
@@ -24,12 +24,13 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle(IPC.openImageDialog, async (event): Promise<OpenedImageFile | null> => {
     const window = event.sender ? BrowserWindow.fromWebContents(event.sender) : null
+    const isChinese = currentMenuLanguage() === 'zh-TW'
     const options: Electron.OpenDialogOptions = {
-      title: '開啟照片',
+      title: isChinese ? '開啟照片' : 'Open Image',
       properties: ['openFile'],
       filters: [
-        { name: '圖片', extensions: [...IMAGE_EXTENSIONS] },
-        { name: '所有檔案', extensions: ['*'] }
+        { name: isChinese ? '圖片' : 'Images', extensions: [...IMAGE_EXTENSIONS] },
+        { name: isChinese ? '所有檔案' : 'All Files', extensions: ['*'] }
       ]
     }
     const result = window
@@ -56,12 +57,13 @@ export function registerIpcHandlers(): void {
     async (event, request: SaveImageRequest): Promise<string | null> => {
       const filter = SAVE_FILTERS[request.mimeType]
       if (!filter || !(request.data instanceof Uint8Array)) {
-        throw new Error('無效的存檔請求')
+        throw new Error('Invalid save request')
       }
 
       const window = event.sender ? BrowserWindow.fromWebContents(event.sender) : null
+      const isChinese = currentMenuLanguage() === 'zh-TW'
       const options: Electron.SaveDialogOptions = {
-        title: '另存新檔',
+        title: isChinese ? '另存新檔' : 'Save As',
         defaultPath: request.defaultName,
         filters: [filter]
       }

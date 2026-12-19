@@ -35,6 +35,7 @@ export function useBackgroundRemoval() {
       setMask(mask)
       setCutout({ status: 'ready', enabled: true, progress: 1, error: null })
     } catch (error) {
+      console.warn('Background removal failed', error)
       if (error instanceof SegmentationCancelledError) {
         setCutout({ status: 'idle', progress: 0, error: null })
       } else {

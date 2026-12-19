@@ -69,16 +69,16 @@ export function computePlacement({
   frameHeight,
   crop
 }: PlacementInput): ImagePlacement {
-  // 以「旋轉後的外接框」計算 cover，避免 90°／斜角旋轉時露出空白角落
+  // 把裁切框投影回影像座標系，保證旋轉後仍完全覆蓋
   const totalRotation = crop.quarterTurns * 90 + crop.rotation
   const radians = (totalRotation * Math.PI) / 180
   const cos = Math.abs(Math.cos(radians))
   const sin = Math.abs(Math.sin(radians))
-  const rotatedWidth = imageWidth * cos + imageHeight * sin
-  const rotatedHeight = imageWidth * sin + imageHeight * cos
+  const projectedWidth = frameWidth * cos + frameHeight * sin
+  const projectedHeight = frameWidth * sin + frameHeight * cos
   const coverScale =
-    rotatedWidth > 0 && rotatedHeight > 0
-      ? Math.max(frameWidth / rotatedWidth, frameHeight / rotatedHeight)
+    imageWidth > 0 && imageHeight > 0
+      ? Math.max(projectedWidth / imageWidth, projectedHeight / imageHeight)
       : 1
   const scale = coverScale * crop.scale
   const width = imageWidth * scale
@@ -133,19 +133,7 @@ export function drawCrop(
     frameHeight: outputHeight,
     crop
   })
-
-  context.save()
-  context.translate(placement.x, placement.y)
-  context.rotate((placement.rotation * Math.PI) / 180)
-  context.scale(placement.scaleX, placement.scaleY)
-  context.drawImage(
-    bitmap,
-    -placement.width / 2,
-    -placement.height / 2,
-    placement.width,
-    placement.height
-  )
-  context.restore()
+  drawImageWithPlacement(context, bitmap, placement)
 }
 
 /** 以 placement 的平移／旋轉／縮放繪製任意影像（裁切與遮罩共用） */

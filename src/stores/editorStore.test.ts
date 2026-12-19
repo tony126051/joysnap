@@ -3,7 +3,7 @@ import { DEFAULT_BACKGROUND } from '@/features/background/types'
 import { DEFAULT_CUTOUT } from '@/features/cutout/types'
 import { DEFAULT_CROP } from '@/features/editor/transform'
 import { DEFAULT_EXPORT_SETTINGS } from '@/features/export/presets'
-import { useEditorStore } from './editorStore'
+import { useEditorStore, beginHistoryTransaction, endHistoryTransaction } from './editorStore'
 
 beforeEach(() => {
   useEditorStore.setState({
@@ -104,5 +104,19 @@ describe('editorStore', () => {
 
     useEditorStore.temporal.getState().undo()
     expect(useEditorStore.getState().background.color).toBe(DEFAULT_BACKGROUND.color)
+  })
+
+  it('treats a drag as a single undo step', () => {
+    const store = useEditorStore.getState()
+    beginHistoryTransaction()
+    store.setScale(1.5)
+    store.setScale(2)
+    endHistoryTransaction()
+
+    expect(useEditorStore.getState().crop.scale).toBe(2)
+    useEditorStore.temporal.getState().undo()
+    expect(useEditorStore.getState().crop.scale).toBe(1)
+    useEditorStore.temporal.getState().redo()
+    expect(useEditorStore.getState().crop.scale).toBe(2)
   })
 })

@@ -9,7 +9,7 @@ const APP_SCHEME = 'app'
 const APP_HOST = 'bundle'
 const APP_INDEX_URL = `${APP_SCHEME}://${APP_HOST}/index.html`
 
-const MIME_BY_EXTENSION: Record<string, string> = {
+const CONTENT_TYPE_BY_EXTENSION: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.mjs': 'text/javascript',
@@ -46,6 +46,16 @@ function originOf(url: string): string | null {
   }
 }
 
+// app:// 在 Node 的 URL 中 origin 為 "null"，需明確比對 scheme 與 host
+function isAppUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === `${APP_SCHEME}:` && parsed.host === APP_HOST
+  } catch {
+    return false
+  }
+}
+
 async function logCrash(message: string): Promise<void> {
   const line = `[${new Date().toISOString()}] ${message}`
   console.error(line)
@@ -77,7 +87,7 @@ function registerAppProtocol(): void {
     try {
       const response = await net.fetch(pathToFileURL(filePath).toString())
       const headers = new Headers(response.headers)
-      const mimeType = MIME_BY_EXTENSION[extname(filePath).toLowerCase()]
+      const mimeType = CONTENT_TYPE_BY_EXTENSION[extname(filePath).toLowerCase()]
       if (mimeType) {
         headers.set('Content-Type', mimeType)
       }
@@ -151,9 +161,9 @@ function createWindow(): void {
 
   mainWindow.webContents.on('will-navigate', (event, url) => {
     const devServerUrl = process.env['ELECTRON_RENDERER_URL']
-    const allowedOrigin =
-      !app.isPackaged && devServerUrl ? originOf(devServerUrl) : originOf(APP_INDEX_URL)
-    if (!allowedOrigin || originOf(url) !== allowedOrigin) {
+    const allowed =
+      !app.isPackaged && devServerUrl ? originOf(url) === originOf(devServerUrl) : isAppUrl(url)
+    if (!allowed) {
       event.preventDefault()
     }
   })

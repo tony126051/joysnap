@@ -149,7 +149,7 @@
 
 - [x] 安裝 `@imgly/background-removal` 1.7.0（授權 AGPL-3.0，商用發布需評估）
 - [x] 建立 `segmentation.worker.ts`（Web Worker），訊息協定：`{ type: 'run', source } → { progress } → { cutout }`
-- [x] 以 `SegmentationProvider` 介面抽象（`imglySegmentationProvider`），方便日後替換模型
+- [x] 以 worker／`segmentationClient` 邊界封裝去背模型（不保留多餘的 provider 介面）
 - [x] 載入／處理進度 UI（百分比 + 可取消）
 - [x] 模型快取（套件內建 Cache API；userData 快取約 120MB）
 - [x] 結果遮罩存入 store（白色 + alpha 的 PNG data URL；為支援筆刷 undo，遮罩快照納入 zundo 歷史）
@@ -282,8 +282,8 @@
 
 ### 測試
 
-- [x] 單元測試：裁切座標、匯出尺寸、遮罩合成、色彩參數、HEIC 流程、檔名（目前 46 個測試）
-- [x] 覆蓋率 ≥ 80%（`src/lib`）：目前 100%，`npm run test:coverage` 在 CI 強制門檻
+- [x] 單元測試：裁切座標、匯出尺寸、遮罩合成、色彩參數、HEIC 流程、檔名（目前 62 個測試）
+- [ ] 覆蓋率 ≥ 80%（核心影像管線）：`src/lib` 100%，但 `src/features` 約 35%，AC-11 尚未達標（CI 已強制 `src/lib` 門檻）
 - [ ] 專屬影像回歸測試框架（目前以 E2E 像素檢查替代）
 - [x] E2E（Playwright Electron）：
   - [x] 匯入 → 裁切 → 匯出
@@ -299,7 +299,7 @@
 - [ ] v1.0.0 tag（`CHANGELOG.md` 已建立，等待最終驗收）
 
 **Gate M6（= v1.0 驗收，對應 spec §13）**
-- [ ] AC-1 ~ AC-13 全部通過（未達：AC-5 去背效能、AC-6 效能量測、AC-7 三平台）
+- [ ] AC-1 ~ AC-13 全部通過（未達：AC-5 去背效能、AC-6 效能量測、AC-7 三平台、AC-10 全鍵盤、AC-11 核心管線覆蓋率）
 - [x] 本機 CI 等價檢查綠燈（typecheck／lint／test／build／E2E）；遠端 GitHub Actions 尚未實際執行
 - [ ] Windows、macOS、Linux 安裝檔皆可下載安裝並通過主流程（Linux ✅）
 
@@ -366,6 +366,31 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-19 — Code review 第二輪：修正
+
+| 項目 | 內容 |
+|------|------|
+| 來源 | `mattpocock/skills@code-review` 第二輪（固定點 `337002c`）Standards + Spec 報告 |
+| 驗證 | `typecheck`／`lint` ✅、63 單元測試 ✅、11 E2E ✅ |
+
+**修正**
+
+- 旋轉 cover 數學改為將裁切框投影回影像座標（斜角也能完全覆蓋，附 45° 測試）。
+- 生產環境 `will-navigate` 改為明確比對 `app://bundle`（Node 的 URL 對此 scheme 的 origin 是 `"null"`）。
+- Space 衝突：全域快捷鍵檢查 `defaultPrevented`；筆刷聚焦時停用單鍵快捷鍵（`R`／Space）。
+- 滑桿拖曳改為 **history 交易**：拖曳期間照常記錄，放開時 squash 成單一 undo 步驟（原本 pause/resume 會讓拖曳完全不可 undo）。
+- 文件同步：移除 `SegmentationProvider` 的過時敘述、更新測試數；無 `mediaDevices` 時隱藏相機入口。
+- Main 行程的原生對話框標題／filter 跟隨選單語言。
+- 去背錯誤 UI 只顯示翻譯後標題，技術細節寫入 console。
+- 重複程式碼：`drawCrop` 改用 `drawImageWithPlacement`；相機拍攝統一走 `canvasToBlob` 並正確鏡像；筆刷鍵盤改用 `clamp` 與方向 map（移除恆為 true 的 `enabled` 參數）。
+- `imageFile` 編碼失敗重新包成 `ImageLoadError('ENCODE_FAILED')`；protocol 的 MIME 表改名 `CONTENT_TYPE_BY_EXTENSION`。
+
+**尚未處理（第二輪報告）**
+
+- `CutoutPanel` 拆分、`HistorySlider` 與 store 的耦合、`BrushOverlay` props 收斂、store `partialize`／`equality` 知識重複。
+- 去背錯誤碼化 i18n（目前僅隱藏技術細節）。
+- 核心影像管線覆蓋率（`src/features` 約 35%）、HEIC 方向 fixture、三平台實機、去背 15 秒、簽章／自動更新。
 
 ### 2026-12-19 — 筆刷鍵盤操作與覆蓋率量測
 

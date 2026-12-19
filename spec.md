@@ -119,7 +119,7 @@ JoySnap 是一個以 **TypeScript** 開發的跨平台桌面「大頭貼製作�
 
 | ID        | 需求                                           | 優先級 |
 | --------- | ---------------------------------------------- | ------ |
-| FR-CAM-01 | 顯示即時預覽，預設鏡像（符合自拍直覺），可切換 | M      |
+| FR-CAM-01 | 顯示即時預覽，預設鏡像（符合自拍直覺），可切換；拍攝結果同步鏡像 | M      |
 | FR-CAM-02 | 可切換前／後鏡頭與其他視訊裝置                 | S      |
 | FR-CAM-03 | 倒數計時（關閉 / 3 秒 / 5 秒）                 | M      |
 | FR-CAM-04 | 拍攝後可「使用這張 / 重拍」                    | M      |
@@ -228,7 +228,7 @@ JoySnap 是一個以 **TypeScript** 開發的跨平台桌面「大頭貼製作�
 | 打包發布   | electron-builder                                             | Windows (NSIS)、macOS (DMG)、Linux (AppImage/deb)                                        |
 | 部署       | 桌面安裝檔（GitHub Releases 或官方網站）                     | 無後端需求；可選 auto-update                                                             |
 
-> 去背替代方案：MediaPipe Image Segmenter（selfie）較快但僅限人像；Transformers.js + RMBG-1.4 品質較好但模型較大。v1 以 `@imgly/background-removal` 為預設，可透過 `SegmentationProvider` 介面替換。
+> 去背替代方案：MediaPipe Image Segmenter（selfie）較快但僅限人像；Transformers.js + RMBG-1.4 品質較好但模型較大。v1 以 `@imgly/background-removal` 為預設，並封裝在 `segmentationClient`／worker 邊界，日後可替換模型。
 
 ### 8.2 模組劃分
 

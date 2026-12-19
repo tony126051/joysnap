@@ -65,7 +65,14 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
     }
 
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (isEditable(event.target)) {
+      if (event.defaultPrevented || isEditable(event.target)) {
+        return
+      }
+      const focusedElement = document.activeElement
+      const brushFocused =
+        focusedElement instanceof HTMLElement &&
+        focusedElement.getAttribute('role') === 'application'
+      if (brushFocused && !event.metaKey && !event.ctrlKey && !event.altKey) {
         return
       }
       if (document.querySelector('[data-slot="dialog-content"]')) {

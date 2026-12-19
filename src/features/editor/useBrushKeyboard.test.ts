@@ -15,7 +15,6 @@ function renderBrushKeyboard(overrides: Partial<Parameters<typeof useBrushKeyboa
     useBrushKeyboard({
       frameWidth: 100,
       frameHeight: 100,
-      enabled: true,
       onStamp: vi.fn(),
       onSizeChange: vi.fn(),
       ...overrides
@@ -71,13 +70,5 @@ describe('useBrushKeyboard', () => {
 
     act(() => result.current.handleKeyDown(keyEvent('[')))
     expect(onSizeChange).toHaveBeenLastCalledWith(-5)
-  })
-
-  it('ignores keys when disabled', () => {
-    const onStamp = vi.fn()
-    const { result } = renderBrushKeyboard({ enabled: false, onStamp })
-
-    act(() => result.current.handleKeyDown(keyEvent('Enter')))
-    expect(onStamp).not.toHaveBeenCalled()
   })
 })
