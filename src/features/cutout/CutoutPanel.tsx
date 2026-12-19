@@ -212,6 +212,7 @@ export function CutoutPanel() {
                   display={`${Math.round(brush.hardness * 100)}%`}
                   onChange={(value) => setBrush({ hardness: value / 100 })}
                 />
+                <p className="text-[10px] text-muted-foreground">{t('cutout.brushKeyboardHint')}</p>
               </>
             ) : null}
           </div>

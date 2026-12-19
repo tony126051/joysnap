@@ -4,23 +4,18 @@ import {
   useMemo,
   useRef,
   type ComponentProps,
-  type PointerEvent as ReactPointerEvent,
   type WheelEvent as ReactWheelEvent
 } from 'react'
 import { Layer, Line, Rect, Shape, Stage } from 'react-konva'
 import type Konva from 'konva'
 import { DEFAULT_ADJUSTMENTS, resolveAdjustments } from '@/features/adjustments/types'
 import { drawBackground, drawForeground } from '@/features/background/render'
-import {
-  loadMaskCanvas,
-  paintBrushDot,
-  paintBrushStroke,
-  processMask
-} from '@/features/cutout/mask'
+import { loadMaskCanvas, processMask } from '@/features/cutout/mask'
 import { createCanvas } from '@/lib/canvas'
 import { useTranslation } from 'react-i18next'
 import { useEditorStore, pauseHistory, resumeHistory } from '@/stores/editorStore'
-import { computeFrameSize, computePlacement, DEFAULT_CROP, frameToImagePoint } from './transform'
+import { BrushOverlay } from './BrushOverlay'
+import { computeFrameSize, computePlacement, DEFAULT_CROP } from './transform'
 import { useElementSize } from './useElementSize'
 
 interface CropStageProps {
@@ -58,12 +53,11 @@ export function CropStage({ compare }: CropStageProps) {
   const setOffset = useEditorStore((state) => state.setOffset)
   const setScale = useEditorStore((state) => state.setScale)
   const setMask = useEditorStore((state) => state.setMask)
+  const setBrush = useEditorStore((state) => state.setBrush)
 
   const foregroundLayerRef = useRef<Konva.Layer>(null)
   const baseMaskRef = useRef<HTMLCanvasElement | null>(null)
   const processedMaskRef = useRef<HTMLCanvasElement | null>(null)
-  const paintingRef = useRef(false)
-  const lastPointRef = useRef<{ x: number; y: number } | null>(null)
   const wheelTimer = useRef<number | null>(null)
 
   const frame = computeFrameSize({
@@ -199,84 +193,6 @@ export function CropStage({ compare }: CropStageProps) {
     }, 300)
   }
 
-  const pointFromEvent = (
-    event: ReactPointerEvent<HTMLDivElement>
-  ): { x: number; y: number } | null => {
-    const mask = baseMaskRef.current
-    if (!mask) {
-      return null
-    }
-    const rect = event.currentTarget.getBoundingClientRect()
-    const imagePoint = frameToImagePoint(
-      { x: event.clientX - rect.left, y: event.clientY - rect.top },
-      placement,
-      source.bitmap.width,
-      source.bitmap.height
-    )
-    return {
-      x: (imagePoint.x / source.bitmap.width) * mask.width,
-      y: (imagePoint.y / source.bitmap.height) * mask.height
-    }
-  }
-
-  const paintAt = (point: { x: number; y: number }): void => {
-    const mode = brush.mode
-    const base = baseMaskRef.current
-    const processed = processedMaskRef.current
-    if (mode === 'off' || !base || !processed) {
-      return
-    }
-    const baseContext = base.getContext('2d')
-    const processedContext = processed.getContext('2d')
-    if (!baseContext || !processedContext) {
-      return
-    }
-    const radius = Math.max(1, (brush.size / 2) * (base.width / placement.width))
-    const previous = lastPointRef.current
-    if (previous) {
-      paintBrushStroke(baseContext, previous, point, radius, brush.hardness, mode)
-      paintBrushStroke(processedContext, previous, point, radius, brush.hardness, mode)
-    } else {
-      paintBrushDot(baseContext, point, radius, brush.hardness, mode)
-      paintBrushDot(processedContext, point, radius, brush.hardness, mode)
-    }
-    lastPointRef.current = point
-    drawForegroundRef.current()
-  }
-
-  const handleBrushDown = (event: ReactPointerEvent<HTMLDivElement>): void => {
-    const point = pointFromEvent(event)
-    if (!point) {
-      return
-    }
-    event.currentTarget.setPointerCapture(event.pointerId)
-    paintingRef.current = true
-    lastPointRef.current = null
-    paintAt(point)
-  }
-
-  const handleBrushMove = (event: ReactPointerEvent<HTMLDivElement>): void => {
-    if (!paintingRef.current) {
-      return
-    }
-    const point = pointFromEvent(event)
-    if (point) {
-      paintAt(point)
-    }
-  }
-
-  const handleBrushUp = (): void => {
-    if (!paintingRef.current) {
-      return
-    }
-    paintingRef.current = false
-    lastPointRef.current = null
-    const base = baseMaskRef.current
-    if (base) {
-      setMask({ dataUrl: base.toDataURL('image/png'), width: base.width, height: base.height })
-    }
-  }
-
   return (
     <div
       ref={containerRef}
@@ -337,12 +253,31 @@ export function CropStage({ compare }: CropStageProps) {
           </Stage>
 
           {cutout.enabled && brush.mode !== 'off' && !compare ? (
-            <div
-              className="absolute inset-0 cursor-crosshair touch-none"
-              onPointerDown={handleBrushDown}
-              onPointerMove={handleBrushMove}
-              onPointerUp={handleBrushUp}
-              onPointerCancel={handleBrushUp}
+            <BrushOverlay
+              frameWidth={frame.width}
+              frameHeight={frame.height}
+              placement={placement}
+              sourceWidth={source.bitmap.width}
+              sourceHeight={source.bitmap.height}
+              brushSize={brush.size}
+              brushHardness={brush.hardness}
+              brushMode={brush.mode === 'restore' ? 'restore' : 'erase'}
+              getBaseMask={() => baseMaskRef.current}
+              getProcessedMask={() => processedMaskRef.current}
+              onMaskChange={() => drawForegroundRef.current()}
+              onCommit={() => {
+                const base = baseMaskRef.current
+                if (base) {
+                  setMask({
+                    dataUrl: base.toDataURL('image/png'),
+                    width: base.width,
+                    height: base.height
+                  })
+                }
+              }}
+              onSizeChange={(delta) =>
+                setBrush({ size: Math.min(120, Math.max(5, brush.size + delta)) })
+              }
             />
           ) : null}
 

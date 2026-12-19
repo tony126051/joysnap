@@ -82,7 +82,8 @@ const zhTW = {
     compareHint: '按住 Space 比較原圖 · 滾輪縮放 · 拖曳移動',
     loadingPreview: '載入預覽…',
     noPhoto: '尚未載入照片',
-    photoPreview: '照片預覽：{{name}}'
+    photoPreview: '照片預覽：{{name}}',
+    brushCanvas: '筆刷畫布'
   },
   cutout: {
     title: 'AI 去背',
@@ -99,6 +100,7 @@ const zhTW = {
     brushErase: '移除',
     brushSize: '筆刷大小',
     brushHardness: '筆刷硬度',
+    brushKeyboardHint: '方向鍵移動筆刷、Enter 塗抹、[ ] 調整大小',
     feather: '邊緣羽化',
     edgeShift: '邊緣位移',
     background: '背景',

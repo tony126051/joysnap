@@ -85,7 +85,8 @@ const en: TranslationResources = {
     compareHint: 'Hold Space to compare · Scroll to zoom · Drag to move',
     loadingPreview: 'Loading preview…',
     noPhoto: 'No photo loaded',
-    photoPreview: 'Photo preview: {{name}}'
+    photoPreview: 'Photo preview: {{name}}',
+    brushCanvas: 'Brush canvas'
   },
   cutout: {
     title: 'AI cutout',
@@ -102,6 +103,7 @@ const en: TranslationResources = {
     brushErase: 'Erase',
     brushSize: 'Brush size',
     brushHardness: 'Brush hardness',
+    brushKeyboardHint: 'Arrow keys move the brush, Enter paints, [ ] changes the size',
     feather: 'Edge feather',
     edgeShift: 'Edge shift',
     background: 'Background',
