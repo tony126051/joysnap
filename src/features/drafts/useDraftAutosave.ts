@@ -19,7 +19,9 @@ export function useDraftAutosave(): void {
         timer = null
         const draft = serializeDraft(useEditorStore.getState())
         if (draft) {
-          void saveDraft(draft).catch(() => undefined)
+          void saveDraft(draft).catch((error: unknown) => {
+            console.warn('Draft autosave failed', error)
+          })
         }
       }, AUTOSAVE_DELAY_MS)
     })

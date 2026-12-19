@@ -5,6 +5,9 @@
   "description": "JoySnap - cross-platform avatar photo editor",
   "author": "JoySnap",
   "homepage": "https://joysnap.app",
+  "engines": {
+    "node": ">=22"
+  },
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",

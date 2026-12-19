@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
-  assertSupportedImage,
   extensionOf,
   isHeicMimeType,
   mimeTypeFromName,
-  resolveImageMimeType
+  resolveImageMimeType,
+  validateImageFile
 } from './imageFile'
 
 describe('extensionOf', () => {
@@ -52,27 +52,25 @@ describe('isHeicMimeType', () => {
   })
 })
 
-describe('assertSupportedImage', () => {
+describe('validateImageFile', () => {
   it('accepts a supported image', () => {
-    expect(assertSupportedImage({ name: 'a.webp', type: 'image/webp', size: 1024 })).toBe(
-      'image/webp'
-    )
+    expect(validateImageFile({ name: 'a.webp', type: 'image/webp', size: 1024 })).toBe('image/webp')
   })
 
   it('rejects an empty file', () => {
-    expect(() => assertSupportedImage({ name: 'a.png', type: 'image/png', size: 0 })).toThrow(
+    expect(() => validateImageFile({ name: 'a.png', type: 'image/png', size: 0 })).toThrow(
       /檔案是空的/
     )
   })
 
   it('rejects files over the size limit', () => {
     expect(() =>
-      assertSupportedImage({ name: 'a.jpg', type: 'image/jpeg', size: 26 * 1024 * 1024 })
+      validateImageFile({ name: 'a.jpg', type: 'image/jpeg', size: 26 * 1024 * 1024 })
     ).toThrow(/25MB/)
   })
 
   it('rejects unsupported types', () => {
-    expect(() => assertSupportedImage({ name: 'a.gif', type: 'image/gif', size: 10 })).toThrow(
+    expect(() => validateImageFile({ name: 'a.gif', type: 'image/gif', size: 10 })).toThrow(
       /不支援這個檔案格式/
     )
   })

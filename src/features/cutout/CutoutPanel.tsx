@@ -2,12 +2,23 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Upload, Wand2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Slider } from '@/components/ui/slider'
+import { HistorySlider } from '@/components/history-slider'
 import { useToast } from '@/components/ui/toast'
 import type { BackgroundMode } from '@/features/background/types'
 import { cancelSegmentation } from '@/features/cutout/segmentationClient'
 import { useBackgroundRemoval } from '@/features/cutout/useBackgroundRemoval'
-import { useEditorStore, pauseHistory, resumeHistory } from '@/stores/editorStore'
+import { cn } from '@/lib/utils'
+import { useEditorStore } from '@/stores/editorStore'
+
+const PRESET_BACKGROUND_COLORS = [
+  '#ffffff',
+  '#f4f4f5',
+  '#18181b',
+  '#dbeafe',
+  '#fecaca',
+  '#fde68a',
+  '#bbf7d0'
+]
 
 const BACKGROUND_MODES: BackgroundMode[] = [
   'transparent',
@@ -35,16 +46,13 @@ function SliderRow({ label, value, min, max, step = 1, display, onChange }: Slid
         <span>{label}</span>
         <span className="text-muted-foreground">{display ?? value}</span>
       </div>
-      <Slider
+      <HistorySlider
         value={[value]}
         min={min}
         max={max}
         step={step}
         aria-label={label}
         valueText={display ?? String(value)}
-        onPointerDown={pauseHistory}
-        onPointerUp={resumeHistory}
-        onPointerCancel={resumeHistory}
         onValueChange={(values) => onChange(values[0] ?? min)}
       />
     </div>
@@ -241,11 +249,28 @@ export function CutoutPanel() {
             </div>
 
             {background.mode === 'solid' ? (
-              <ColorRow
-                label={t('cutout.backgroundColor')}
-                value={background.color}
-                onChange={(color) => setBackground({ color })}
-              />
+              <>
+                <ColorRow
+                  label={t('cutout.backgroundColor')}
+                  value={background.color}
+                  onChange={(color) => setBackground({ color })}
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESET_BACKGROUND_COLORS.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      aria-label={`${t('cutout.backgroundColor')} ${color}`}
+                      onClick={() => setBackground({ color })}
+                      className={cn(
+                        'size-6 rounded-full border',
+                        background.color === color && 'ring-2 ring-ring ring-offset-1'
+                      )}
+                      style={{ backgroundColor: color }}
+                    />
+                  ))}
+                </div>
+              </>
             ) : null}
 
             {background.mode === 'gradient' ? (

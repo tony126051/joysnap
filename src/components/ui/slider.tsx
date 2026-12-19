@@ -17,9 +17,8 @@ function Slider({
   ...props
 }: SliderProps) {
   const values = React.useMemo(
-    () =>
-      Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min, max],
-    [value, defaultValue, min, max]
+    () => (Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min]),
+    [value, defaultValue, min]
   )
 
   return (
@@ -39,10 +38,7 @@ function Slider({
         data-slot="slider-track"
         className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-muted"
       >
-        <SliderPrimitive.Range
-          data-slot="slider-range"
-          className="absolute h-full bg-primary"
-        />
+        <SliderPrimitive.Range data-slot="slider-range" className="absolute h-full bg-primary" />
       </SliderPrimitive.Track>
       {values.map((_, index) => (
         <SliderPrimitive.Thumb

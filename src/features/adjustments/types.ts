@@ -1,3 +1,5 @@
+import { clamp } from '@/lib/math'
+
 export interface Adjustments {
   brightness: number
   contrast: number
@@ -16,8 +18,10 @@ export const DEFAULT_ADJUSTMENTS: Adjustments = {
   smooth: 0
 }
 
+export type FilterId = 'original' | 'bright' | 'soft' | 'warm' | 'cool' | 'mono'
+
 export interface FilterPreset {
-  id: string
+  id: FilterId
   adjustments: Partial<Adjustments>
 }
 
@@ -30,19 +34,13 @@ export const FILTER_PRESETS: FilterPreset[] = [
   { id: 'mono', adjustments: { saturation: -100, contrast: 12 } }
 ]
 
-const clamp = (value: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, value))
-
-export function adjustmentsForFilter(filterId: string | null): Adjustments {
+export function adjustmentsForFilter(filterId: FilterId | null): Adjustments {
   const preset = FILTER_PRESETS.find((item) => item.id === filterId)
   return { ...DEFAULT_ADJUSTMENTS, ...preset?.adjustments }
 }
 
 /** 濾鏡為基底，手動滑桿為疊加 */
-export function resolveAdjustments(
-  filterId: string | null,
-  manual: Adjustments
-): Adjustments {
+export function resolveAdjustments(filterId: FilterId | null, manual: Adjustments): Adjustments {
   const base = adjustmentsForFilter(filterId)
   return {
     brightness: clamp(base.brightness + manual.brightness, -100, 100),

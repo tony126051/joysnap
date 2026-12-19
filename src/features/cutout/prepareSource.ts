@@ -1,6 +1,6 @@
 import { canvasToBlob, createCanvas } from '@/lib/canvas'
 
-/** 去背模型固定以 1024px 推論；先縮小輸入可降低記憶體與傳輸成本 */
+/** 去背模型固定以 1024px 推論；先縮至 1536px 可降低記憶體與傳輸成本，同時保留足夠細節 */
 export const MAX_SEGMENTATION_INPUT = 1536
 
 export async function prepareSegmentationSource(source: Blob): Promise<Blob> {

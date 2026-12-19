@@ -1,5 +1,5 @@
 import { openDB, type IDBPDatabase } from 'idb'
-import type { Adjustments } from '@/features/adjustments/types'
+import type { Adjustments, FilterId } from '@/features/adjustments/types'
 import type { BackgroundState } from '@/features/background/types'
 import type { BrushState, CutoutState, MaskSnapshot } from '@/features/cutout/types'
 import type { CropState } from '@/features/editor/transform'
@@ -20,12 +20,14 @@ export interface DraftableState {
   background: BackgroundState
   brush: BrushState
   adjustments: Adjustments
-  filterId: string | null
+  filterId: FilterId | null
   exportSettings: ExportSettings
 }
 
+export const DRAFT_VERSION = 1
+
 export interface DraftRecord {
-  id: string
+  version: number
   updatedAt: number
   source: { name: string; mimeType: string; blob: Blob }
   crop: CropState
@@ -35,7 +37,7 @@ export interface DraftRecord {
   backgroundImageDataUrl: string | null
   brush: BrushState
   adjustments: Adjustments
-  filterId: string | null
+  filterId: FilterId | null
   exportSettings: ExportSettings
 }
 
@@ -78,7 +80,7 @@ export function serializeDraft(state: DraftableState): DraftRecord | null {
     : { ...state.cutout, status: 'idle', progress: 0, error: null, enabled: false }
 
   return {
-    id: DRAFT_KEY,
+    version: DRAFT_VERSION,
     updatedAt: Date.now(),
     source: {
       name: state.source.name,
@@ -106,7 +108,15 @@ export async function saveDraft(draft: DraftRecord): Promise<void> {
 
 export async function loadDraft(): Promise<DraftRecord | null> {
   const database = await getDb()
-  return (await database.get(STORE, DRAFT_KEY)) ?? null
+  const draft = await database.get(STORE, DRAFT_KEY)
+  if (!draft) {
+    return null
+  }
+  if (draft.version !== DRAFT_VERSION) {
+    await database.delete(STORE, DRAFT_KEY)
+    return null
+  }
+  return draft
 }
 
 export async function clearDraft(): Promise<void> {

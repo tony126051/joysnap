@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { createCanvas } from '@/lib/canvas'
 
-export type CameraStatus =
-  | 'idle'
-  | 'requesting'
-  | 'ready'
-  | 'denied'
-  | 'unavailable'
-  | 'error'
+export type CameraStatus = 'idle' | 'requesting' | 'ready' | 'denied' | 'unavailable' | 'error'
 
 export type CameraErrorCode = 'denied' | 'unavailable' | 'busy' | 'unsupported' | 'unknown'
 
@@ -19,6 +14,7 @@ interface UseCameraResult {
   selectDevice: (deviceId: string | null) => void
   mirror: boolean
   toggleMirror: () => void
+  retry: () => void
   capture: () => Promise<File | null>
   stop: () => void
 }
@@ -50,6 +46,7 @@ export function useCamera(active: boolean): UseCameraResult {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
   const [deviceId, setDeviceId] = useState<string | null>(null)
   const [mirror, setMirror] = useState(true)
+  const [attempt, setAttempt] = useState(0)
 
   const stop = useCallback(() => {
     streamRef.current?.getTracks().forEach((track) => track.stop())
@@ -118,7 +115,7 @@ export function useCamera(active: boolean): UseCameraResult {
       cancelled = true
       stop()
     }
-  }, [active, deviceId, stop])
+  }, [active, attempt, deviceId, stop])
 
   const capture = useCallback(async (): Promise<File | null> => {
     const video = videoRef.current
@@ -126,15 +123,29 @@ export function useCamera(active: boolean): UseCameraResult {
       return null
     }
 
-    const canvas = document.createElement('canvas')
-    canvas.width = video.videoWidth
-    canvas.height = video.videoHeight
+    const canvas = createCanvas(video.videoWidth, video.videoHeight)
     const context = canvas.getContext('2d')
     if (!context) {
       return null
     }
 
     context.drawImage(video, 0, 0, canvas.width, canvas.height)
+    if (mirror) {
+      const flipped = createCanvas(canvas.width, canvas.height)
+      const flippedContext = flipped.getContext('2d')
+      if (flippedContext) {
+        flippedContext.translate(canvas.width, 0)
+        flippedContext.scale(-1, 1)
+        flippedContext.drawImage(canvas, 0, 0)
+        const blob = await new Promise<Blob | null>((resolve) => {
+          flipped.toBlob(resolve, 'image/png')
+        })
+        if (!blob) {
+          return null
+        }
+        return new File([blob], `camera-${Date.now()}.png`, { type: 'image/png' })
+      }
+    }
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob(resolve, 'image/png')
     })
@@ -143,7 +154,7 @@ export function useCamera(active: boolean): UseCameraResult {
     }
 
     return new File([blob], `camera-${Date.now()}.png`, { type: 'image/png' })
-  }, [])
+  }, [mirror])
 
   return {
     videoRef,
@@ -154,6 +165,7 @@ export function useCamera(active: boolean): UseCameraResult {
     selectDevice: (id) => setDeviceId(id),
     mirror,
     toggleMirror,
+    retry: () => setAttempt((value) => value + 1),
     capture,
     stop
   }

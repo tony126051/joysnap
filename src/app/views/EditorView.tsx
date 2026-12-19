@@ -17,17 +17,12 @@ import {
   Undo2
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Slider } from '@/components/ui/slider'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { CutoutPanel } from '@/features/cutout/CutoutPanel'
 import { AdjustmentsPanel } from '@/features/adjustments/AdjustmentsPanel'
+import { HistorySlider } from '@/components/history-slider'
 import { ASPECT_RATIOS } from '@/features/editor/transform'
-import {
-  pauseHistory,
-  resumeHistory,
-  useEditorStore,
-  useTemporalState
-} from '@/stores/editorStore'
+import { useEditorStore, useTemporalState, undoHistory, redoHistory } from '@/stores/editorStore'
 
 // Konva 體積較大，切成獨立 chunk，避免拖慢初始載入
 const CropStage = lazy(() =>
@@ -73,6 +68,9 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
       if (isEditable(event.target)) {
         return
       }
+      if (document.querySelector('[data-slot="dialog-content"]')) {
+        return
+      }
       if (event.code === 'Space') {
         event.preventDefault()
         setCompare(true)
@@ -85,9 +83,9 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
         event.preventDefault()
         if (event.shiftKey) {
-          useEditorStore.temporal.getState().redo()
+          redoHistory()
         } else {
-          useEditorStore.temporal.getState().undo()
+          undoHistory()
         }
         return
       }
@@ -144,7 +142,7 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
           <Suspense
             fallback={
               <div className="grid h-full w-full place-items-center text-xs text-muted-foreground">
-                載入預覽…
+                {t('editor.loadingPreview')}
               </div>
             }
           >
@@ -163,7 +161,7 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
                 size="icon"
                 aria-label={t('common.undo')}
                 disabled={!canUndo}
-                onClick={() => useEditorStore.temporal.getState().undo()}
+                onClick={() => undoHistory()}
               >
                 <Undo2 aria-hidden="true" />
               </Button>
@@ -172,7 +170,7 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
                 size="icon"
                 aria-label={t('common.redo')}
                 disabled={!canRedo}
-                onClick={() => useEditorStore.temporal.getState().redo()}
+                onClick={() => redoHistory()}
               >
                 <Redo2 aria-hidden="true" />
               </Button>
@@ -220,15 +218,13 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
                   <span>{t('editor.zoom')}</span>
                   <span className="text-muted-foreground">{Math.round(crop.scale * 100)}%</span>
                 </div>
-                <Slider
+                <HistorySlider
                   value={[crop.scale]}
                   min={0.5}
                   max={3}
                   step={0.01}
                   aria-label={t('editor.zoom')}
-                  onPointerDown={pauseHistory}
-                  onPointerUp={resumeHistory}
-                  onPointerCancel={resumeHistory}
+                  valueText={`${Math.round(crop.scale * 100)}%`}
                   onValueChange={(values) => setScale(values[0] ?? 1)}
                 />
               </div>
@@ -238,15 +234,13 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
                   <span>{t('editor.rotate')}</span>
                   <span className="text-muted-foreground">{crop.rotation}°</span>
                 </div>
-                <Slider
+                <HistorySlider
                   value={[crop.rotation]}
                   min={-45}
                   max={45}
                   step={1}
                   aria-label={t('editor.rotate')}
-                  onPointerDown={pauseHistory}
-                  onPointerUp={resumeHistory}
-                  onPointerCancel={resumeHistory}
+                  valueText={`${crop.rotation}°`}
                   onValueChange={(values) => setRotation(values[0] ?? 0)}
                 />
               </div>

@@ -50,6 +50,7 @@ const zhTW = {
     defaultDevice: '預設相機',
     deviceN: '相機 {{n}}',
     switchToImport: '改用匯入照片',
+    retry: '重試',
     countdown: '倒數計時',
     off: '關',
     seconds: '{{n}} 秒',
@@ -149,6 +150,7 @@ const zhTW = {
     customSize: '自訂尺寸',
     width: '寬度',
     height: '高度',
+    sizeHint: '尺寸須介於 {{min}}–{{max}} px',
     presets: {
       social: '社群通用',
       resume: '履歷／LinkedIn',

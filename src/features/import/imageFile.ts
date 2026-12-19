@@ -1,3 +1,6 @@
+import { canvasToBlob } from '@/lib/canvas'
+import { MIME_BY_EXTENSION } from '@/types/image'
+
 export const MAX_FILE_BYTES = 25 * 1024 * 1024
 export const MAX_IMAGE_DIMENSION = 4096
 
@@ -17,15 +20,6 @@ export class ImageLoadError extends Error {
     this.name = 'ImageLoadError'
     this.code = code
   }
-}
-
-const MIME_BY_EXTENSION: Record<string, string> = {
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-  webp: 'image/webp',
-  heic: 'image/heic',
-  heif: 'image/heif'
 }
 
 const SUPPORTED_MIME_TYPES = new Set([
@@ -74,7 +68,7 @@ export function resolveImageMimeType(file: Pick<File, 'name' | 'type'>): string 
   return mimeTypeFromName(file.name)
 }
 
-export function assertSupportedImage(file: Pick<File, 'name' | 'type' | 'size'>): string {
+export function validateImageFile(file: Pick<File, 'name' | 'type' | 'size'>): string {
   if (file.size <= 0) {
     throw new ImageLoadError('EMPTY_FILE', '檔案是空的，請選擇其他照片。')
   }
@@ -91,30 +85,11 @@ export function assertSupportedImage(file: Pick<File, 'name' | 'type' | 'size'>)
   return mimeType
 }
 
-function canvasToBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) {
-          resolve(blob)
-        } else {
-          reject(new ImageLoadError('ENCODE_FAILED', '影像編碼失敗，請再試一次。'))
-        }
-      },
-      type,
-      0.95
-    )
-  })
-}
-
 async function normalizeBitmap(
   source: ImageBitmap,
   sourceMimeType: string
 ): Promise<Omit<LoadedImage, 'name'>> {
-  const scale = Math.min(
-    1,
-    MAX_IMAGE_DIMENSION / Math.max(source.width, source.height)
-  )
+  const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(source.width, source.height))
   const width = Math.max(1, Math.round(source.width * scale))
   const height = Math.max(1, Math.round(source.height * scale))
 
@@ -136,13 +111,13 @@ async function normalizeBitmap(
       ? sourceMimeType
       : 'image/png'
 
-  const blob = await canvasToBlob(canvas, mimeType)
+  const blob = await canvasToBlob(canvas, mimeType, 0.95)
   const bitmap = await createImageBitmap(blob)
   return { mimeType, blob, bitmap, width, height }
 }
 
 export async function loadImageSource(file: File): Promise<LoadedImage> {
-  const mimeType = assertSupportedImage(file)
+  const mimeType = validateImageFile(file)
 
   let decoded: ImageBitmap
   if (isHeicMimeType(mimeType)) {

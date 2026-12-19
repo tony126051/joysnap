@@ -1,6 +1,11 @@
 import { applyAdjustments } from '@/features/adjustments/render'
 import type { Adjustments } from '@/features/adjustments/types'
-import { computePlacement, drawCrop, type CropState } from '@/features/editor/transform'
+import {
+  computePlacement,
+  drawImageWithPlacement,
+  drawCrop,
+  type CropState
+} from '@/features/editor/transform'
 import type { LoadedImage } from '@/features/import/imageFile'
 import { createCanvas } from '@/lib/canvas'
 import type { BackgroundState } from './types'
@@ -42,18 +47,7 @@ export function drawMaskWithPlacement(
     frameHeight,
     crop
   })
-  context.save()
-  context.translate(placement.x, placement.y)
-  context.rotate((placement.rotation * Math.PI) / 180)
-  context.scale(placement.scaleX, placement.scaleY)
-  context.drawImage(
-    mask,
-    -placement.width / 2,
-    -placement.height / 2,
-    placement.width,
-    placement.height
-  )
-  context.restore()
+  drawImageWithPlacement(context, mask, placement)
 }
 
 function createGradient(
@@ -88,7 +82,13 @@ function drawCoverImage(
   const scale = Math.max(width / image.width, height / image.height)
   const drawWidth = image.width * scale
   const drawHeight = image.height * scale
-  context.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight)
+  context.drawImage(
+    image,
+    (width - drawWidth) / 2,
+    (height - drawHeight) / 2,
+    drawWidth,
+    drawHeight
+  )
 }
 
 export function drawBackground(
@@ -144,15 +144,7 @@ export function drawForeground(
 
   if (cutoutEnabled && mask) {
     foregroundContext.globalCompositeOperation = 'destination-in'
-    drawMaskWithPlacement(
-      foregroundContext,
-      mask,
-      mask.width,
-      mask.height,
-      crop,
-      width,
-      height
-    )
+    drawMaskWithPlacement(foregroundContext, mask, mask.width, mask.height, crop, width, height)
     foregroundContext.globalCompositeOperation = 'source-over'
   }
 

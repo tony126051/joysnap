@@ -5,15 +5,10 @@ import { Header } from '../components/layout/Header'
 import { ToastProvider, useToast } from '../components/ui/toast'
 import { CameraView } from '../features/capture/CameraView'
 import { DraftBanner } from '../features/drafts/DraftBanner'
-import {
-  clearDraft,
-  loadDraft,
-  materializeDraft,
-  type DraftRecord
-} from '../features/drafts/draft'
+import { clearDraft, loadDraft, materializeDraft, type DraftRecord } from '../features/drafts/draft'
 import { useDraftAutosave } from '../features/drafts/useDraftAutosave'
 import { ImageLoadError, loadImageSource, type LoadedImage } from '../features/import/imageFile'
-import { useEditorStore } from '../stores/editorStore'
+import { useEditorStore, clearHistory } from '../stores/editorStore'
 import { EditorView } from './views/EditorView'
 import { ExportDialog } from './views/ExportDialog'
 import { HomeView } from './views/HomeView'
@@ -42,7 +37,9 @@ function AppContent() {
           setPendingDraft(draft)
         }
       })
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        console.warn('Draft restore failed', error)
+      })
     return () => {
       cancelled = true
     }
@@ -59,7 +56,7 @@ function AppContent() {
   const showSource = useCallback(
     (loaded: LoadedImage) => {
       setSource(loaded)
-      useEditorStore.temporal.getState().clear()
+      clearHistory()
       setPendingDraft(null)
       setView('editor')
       toast(t('toast.photoLoaded'), loaded.name)
@@ -75,9 +72,7 @@ function AppContent() {
         showSource(loaded)
       } catch (error) {
         const message =
-          error instanceof ImageLoadError
-            ? t(`errors.${error.code}`)
-            : t('toast.unknownError')
+          error instanceof ImageLoadError ? t(`errors.${error.code}`) : t('toast.unknownError')
         toast(t('toast.photoLoadFailed'), message)
       } finally {
         setImporting(false)
@@ -127,7 +122,7 @@ function AppContent() {
         filterId: pendingDraft.filterId,
         exportSettings: pendingDraft.exportSettings
       })
-      useEditorStore.temporal.getState().clear()
+      clearHistory()
       setPendingDraft(null)
       setView('editor')
     } catch {

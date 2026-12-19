@@ -1,18 +1,10 @@
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { readFile, writeFile } from 'node:fs/promises'
-import { basename, extname } from 'node:path'
+import { basename } from 'node:path'
 import { IPC, type OpenedImageFile, type SaveImageRequest } from '../../src/types/ipc'
+import { IMAGE_EXTENSIONS, mimeTypeFromFileName } from '../../src/types/image'
 import { setMenuLanguage } from './menu'
 
-const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']
-const MIME_BY_EXTENSION: Record<string, string> = {
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.heic': 'image/heic',
-  '.heif': 'image/heif'
-}
 const SAVE_FILTERS: Record<SaveImageRequest['mimeType'], { name: string; extensions: string[] }> = {
   'image/png': { name: 'PNG', extensions: ['png'] },
   'image/jpeg': { name: 'JPEG', extensions: ['jpg', 'jpeg'] },
@@ -36,7 +28,7 @@ export function registerIpcHandlers(): void {
       title: '開啟照片',
       properties: ['openFile'],
       filters: [
-        { name: '圖片', extensions: IMAGE_EXTENSIONS },
+        { name: '圖片', extensions: [...IMAGE_EXTENSIONS] },
         { name: '所有檔案', extensions: ['*'] }
       ]
     }
@@ -54,7 +46,7 @@ export function registerIpcHandlers(): void {
     return {
       path: filePath,
       name,
-      mimeType: MIME_BY_EXTENSION[extname(name).toLowerCase()] ?? 'application/octet-stream',
+      mimeType: mimeTypeFromFileName(name),
       data: new Uint8Array(data)
     }
   })

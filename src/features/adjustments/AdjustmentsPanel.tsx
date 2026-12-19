@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Slider } from '@/components/ui/slider'
-import { pauseHistory, resumeHistory, useEditorStore } from '@/stores/editorStore'
+import { HistorySlider } from '@/components/history-slider'
+import { useEditorStore } from '@/stores/editorStore'
 import { FILTER_PRESETS, type Adjustments } from './types'
 
 interface AdjustmentRow {
@@ -63,16 +63,13 @@ export function AdjustmentsPanel() {
                   {adjustments[key] > 0 ? `+${adjustments[key]}` : adjustments[key]}
                 </span>
               </div>
-              <Slider
+              <HistorySlider
                 value={[adjustments[key]]}
                 min={min}
                 max={max}
                 step={1}
                 aria-label={label}
                 valueText={String(adjustments[key])}
-                onPointerDown={pauseHistory}
-                onPointerUp={resumeHistory}
-                onPointerCancel={resumeHistory}
                 onValueChange={(values) => setAdjustment(key, values[0] ?? 0)}
               />
             </div>
