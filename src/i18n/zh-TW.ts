@@ -94,6 +94,10 @@ const zhTW = {
     rerun: '重新去背',
     maskSize: '遮罩 {{width}} × {{height}}',
     failed: '去背失敗',
+    errors: {
+      worker: '去背程序發生錯誤，請再試一次。',
+      unknown: '去背失敗，請再試一次。'
+    },
     brush: '筆刷微調',
     brushOff: '關閉',
     brushRestore: '還原',

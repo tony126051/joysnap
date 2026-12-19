@@ -97,6 +97,10 @@ const en: TranslationResources = {
     rerun: 'Run again',
     maskSize: 'Mask {{width}} × {{height}}',
     failed: 'Background removal failed',
+    errors: {
+      worker: 'The background-removal worker failed. Please try again.',
+      unknown: 'Background removal failed. Please try again.'
+    },
     brush: 'Brush refinement',
     brushOff: 'Off',
     brushRestore: 'Restore',

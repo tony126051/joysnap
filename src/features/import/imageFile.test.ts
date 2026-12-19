@@ -1,11 +1,31 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { heicTo } from 'heic-to/csp'
 import {
   extensionOf,
   isHeicMimeType,
+  loadImageSource,
   mimeTypeFromName,
   resolveImageMimeType,
   validateImageFile
 } from './imageFile'
+
+vi.mock('heic-to/csp', () => ({ heicTo: vi.fn() }))
+
+function createContext(): CanvasRenderingContext2D {
+  return { drawImage: vi.fn() } as unknown as CanvasRenderingContext2D
+}
+
+function setUpCanvas(): void {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(createContext())
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) =>
+    callback(new Blob(['x'], { type: 'image/png' }))
+  )
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
 
 describe('extensionOf', () => {
   it('returns the lowercase extension', () => {
@@ -73,5 +93,75 @@ describe('validateImageFile', () => {
     expect(() => validateImageFile({ name: 'a.gif', type: 'image/gif', size: 10 })).toThrow(
       /不支援這個檔案格式/
     )
+  })
+})
+
+describe('loadImageSource', () => {
+  it('loads and normalizes a JPEG', async () => {
+    const bitmap = { width: 100, height: 50, close: vi.fn() }
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => bitmap as unknown as ImageBitmap)
+    )
+    setUpCanvas()
+
+    const loaded = await loadImageSource(new File(['data'], 'portrait.jpg', { type: 'image/jpeg' }))
+
+    expect(loaded).toMatchObject({
+      name: 'portrait.jpg',
+      mimeType: 'image/jpeg',
+      width: 100,
+      height: 50
+    })
+  })
+
+  it('downscales images larger than 4096px', async () => {
+    const bitmap = { width: 5000, height: 1000, close: vi.fn() }
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => bitmap as unknown as ImageBitmap)
+    )
+    setUpCanvas()
+
+    const loaded = await loadImageSource(new File(['data'], 'big.jpg', { type: 'image/jpeg' }))
+
+    expect(loaded.width).toBe(4096)
+    expect(loaded.height).toBe(819)
+  })
+
+  it('decodes HEIC through heic-to and outputs PNG', async () => {
+    const bitmap = { width: 80, height: 60, close: vi.fn() }
+    vi.mocked(heicTo).mockResolvedValueOnce(bitmap as never)
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => bitmap as unknown as ImageBitmap)
+    )
+    setUpCanvas()
+
+    const loaded = await loadImageSource(new File(['data'], 'IMG_0001.HEIC', { type: '' }))
+
+    expect(heicTo).toHaveBeenCalled()
+    expect(loaded.mimeType).toBe('image/png')
+  })
+
+  it('rejects when HEIC decoding fails', async () => {
+    vi.mocked(heicTo).mockRejectedValueOnce(new Error('boom'))
+
+    await expect(
+      loadImageSource(new File(['data'], 'a.heic', { type: 'image/heic' }))
+    ).rejects.toMatchObject({ code: 'HEIC_DECODE_FAILED' })
+  })
+
+  it('rejects when the image cannot be decoded', async () => {
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => {
+        throw new Error('bad image')
+      })
+    )
+
+    await expect(
+      loadImageSource(new File(['data'], 'a.jpg', { type: 'image/jpeg' }))
+    ).rejects.toMatchObject({ code: 'DECODE_FAILED' })
   })
 })

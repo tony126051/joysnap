@@ -283,7 +283,7 @@
 ### 測試
 
 - [x] 單元測試：裁切座標、匯出尺寸、遮罩合成、色彩參數、HEIC 流程、檔名（目前 62 個測試）
-- [ ] 覆蓋率 ≥ 80%（核心影像管線）：`src/lib` 100%，但 `src/features` 約 35%，AC-11 尚未達標（CI 已強制 `src/lib` 門檻）
+- [x] 覆蓋率 ≥ 80%（核心影像管線）：98.0% lines／83.6% branches（CI 強制 80% 門檻）
 - [ ] 專屬影像回歸測試框架（目前以 E2E 像素檢查替代）
 - [x] E2E（Playwright Electron）：
   - [x] 匯入 → 裁切 → 匯出
@@ -299,7 +299,7 @@
 - [ ] v1.0.0 tag（`CHANGELOG.md` 已建立，等待最終驗收）
 
 **Gate M6（= v1.0 驗收，對應 spec §13）**
-- [ ] AC-1 ~ AC-13 全部通過（未達：AC-5 去背效能、AC-6 效能量測、AC-7 三平台、AC-10 全鍵盤、AC-11 核心管線覆蓋率）
+- [ ] AC-1 ~ AC-13 全部通過（未達：AC-5 去背效能、AC-6 效能量測、AC-7 三平台、AC-10 全鍵盤）
 - [x] 本機 CI 等價檢查綠燈（typecheck／lint／test／build／E2E）；遠端 GitHub Actions 尚未實際執行
 - [ ] Windows、macOS、Linux 安裝檔皆可下載安裝並通過主流程（Linux ✅）
 
@@ -366,6 +366,28 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-19 — 元件拆分、HistorySlider 解耦、錯誤碼 i18n、核心管線覆蓋率
+
+| 項目 | 內容 |
+|------|------|
+| 來源 | 第二輪 review 的剩餘項目 |
+| 驗證 | `typecheck`／`lint` ✅、**99 單元測試** ✅、核心管線覆蓋率 **98.0% lines** ✅、11 E2E ✅ |
+
+**變更**
+
+- `CutoutPanel` 拆分為 `CutoutControls`／`BrushSettings`／`BackgroundSettings`，共用 `controls.tsx`（`SliderRow`／`ColorRow`）。
+- `HistorySlider` 不再直接依賴 store：改由呼叫端注入 `historyTransactionHandlers`。
+- 去背錯誤改為錯誤碼（`CutoutErrorCode`：`worker`／`unknown`）＋ i18n 文案；技術細節只寫入 console。
+- 覆蓋率範圍擴大到核心影像管線（`src/lib`、adjustments、background render、mask、transform、exportImage、imageFile）：statements 98.0%、branches 83.6%、functions 97.9%、lines 98.0%（CI 門檻 80%）。
+- 新增測試：`mask`、`background/render`、`adjustments/render`、`exportImage`、`imageFile` 載入流程、`drawCrop`。
+
+**仍未完成（受阻或待後續）**
+
+- **HEIC 方向 fixture**：需要含 irot／imir 的 HEIC 樣本，環境沒有產生工具；風險已記錄於 spec §15。
+- **三平台實機**：安裝檔已在 CI 產出，但沒有 Windows／macOS 機器可實際執行。
+- **去背 15 秒**：目前約 19.5 秒（多執行緒後）。
+- **簽章／自動更新**：需要 Windows／macOS 憑證與更新伺服器。
 
 ### 2026-12-19 — Code review 第二輪：修正
 
