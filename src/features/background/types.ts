@@ -1,10 +1,4 @@
-export type BackgroundMode =
-  | 'original'
-  | 'transparent'
-  | 'solid'
-  | 'gradient'
-  | 'blur'
-  | 'image'
+export type BackgroundMode = 'original' | 'transparent' | 'solid' | 'gradient' | 'blur' | 'image'
 
 export interface BackgroundState {
   mode: BackgroundMode
@@ -13,7 +7,6 @@ export interface BackgroundState {
   gradientTo: string
   gradientAngle: number
   blurAmount: number
-  image: ImageBitmap | null
 }
 
 export const DEFAULT_BACKGROUND: BackgroundState = {
@@ -22,6 +15,5 @@ export const DEFAULT_BACKGROUND: BackgroundState = {
   gradientFrom: '#fda4af',
   gradientTo: '#fbbf24',
   gradientAngle: 135,
-  blurAmount: 12,
-  image: null
+  blurAmount: 12
 }

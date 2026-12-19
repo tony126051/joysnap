@@ -17,6 +17,7 @@ export interface ExportInput {
   mask: MaskSnapshot | null
   cutout: CutoutState
   background: BackgroundState
+  backgroundImage: ImageBitmap | null
   adjustments: Adjustments
 }
 
@@ -51,7 +52,7 @@ export async function renderExportImage(
   settings: ExportSettings
 ): Promise<Blob> {
   assertExportSize(settings.width, settings.height)
-  const { source, crop, mask, cutout, background, adjustments } = input
+  const { source, crop, mask, cutout, background, backgroundImage, adjustments } = input
   const { width, height } = settings
 
   const canvas = createCanvas(width, height)
@@ -65,11 +66,7 @@ export async function renderExportImage(
 
   let maskCanvas: HTMLCanvasElement | null = null
   if (cutout.enabled && mask) {
-    maskCanvas = processMask(
-      await loadMaskCanvas(mask),
-      cutout.feather,
-      cutout.edgeShift
-    )
+    maskCanvas = processMask(await loadMaskCanvas(mask), cutout.feather, cutout.edgeShift)
   }
 
   if (format === 'jpeg') {
@@ -87,6 +84,7 @@ export async function renderExportImage(
     source,
     crop,
     background,
+    backgroundImage,
     cutoutEnabled: cutout.enabled,
     width,
     height

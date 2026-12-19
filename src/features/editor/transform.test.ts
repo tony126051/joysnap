@@ -3,27 +3,30 @@ import { computeFrameSize, computePlacement, DEFAULT_CROP, frameToImagePoint } f
 
 describe('computeFrameSize', () => {
   it('fits a square frame inside the container', () => {
-    expect(
-      computeFrameSize({ containerWidth: 500, containerHeight: 400, aspect: '1:1' })
-    ).toEqual({ width: 400, height: 400 })
+    expect(computeFrameSize({ containerWidth: 500, containerHeight: 400, aspect: '1:1' })).toEqual({
+      width: 400,
+      height: 400
+    })
   })
 
   it('fits a wide frame', () => {
-    expect(
-      computeFrameSize({ containerWidth: 500, containerHeight: 400, aspect: '16:9' })
-    ).toEqual({ width: 500, height: 281 })
+    expect(computeFrameSize({ containerWidth: 500, containerHeight: 400, aspect: '16:9' })).toEqual(
+      { width: 500, height: 281 }
+    )
   })
 
   it('fits a portrait frame', () => {
-    expect(
-      computeFrameSize({ containerWidth: 500, containerHeight: 400, aspect: '4:5' })
-    ).toEqual({ width: 320, height: 400 })
+    expect(computeFrameSize({ containerWidth: 500, containerHeight: 400, aspect: '4:5' })).toEqual({
+      width: 320,
+      height: 400
+    })
   })
 
   it('returns zero for empty containers', () => {
-    expect(
-      computeFrameSize({ containerWidth: 0, containerHeight: 400, aspect: '1:1' })
-    ).toEqual({ width: 0, height: 0 })
+    expect(computeFrameSize({ containerWidth: 0, containerHeight: 400, aspect: '1:1' })).toEqual({
+      width: 0,
+      height: 0
+    })
   })
 })
 
@@ -62,13 +65,33 @@ describe('computePlacement', () => {
       }
     })
 
-    expect(placement.width).toBeCloseTo(200)
-    expect(placement.height).toBeCloseTo(200)
     expect(placement.x).toBeCloseTo(120)
     expect(placement.y).toBeCloseTo(30)
     expect(placement.rotation).toBe(100)
     expect(placement.scaleX).toBe(-1)
     expect(placement.scaleY).toBe(1)
+
+    // 旋轉後的可視外接框仍須覆蓋整個裁切框
+    const radians = (placement.rotation * Math.PI) / 180
+    const bboxWidth =
+      Math.abs(placement.width * Math.cos(radians)) + Math.abs(placement.height * Math.sin(radians))
+    const bboxHeight =
+      Math.abs(placement.width * Math.sin(radians)) + Math.abs(placement.height * Math.cos(radians))
+    expect(bboxWidth).toBeGreaterThanOrEqual(200 - 1e-6)
+    expect(bboxHeight).toBeGreaterThanOrEqual(100 - 1e-6)
+  })
+
+  it('covers the frame when a wide image is rotated 90°', () => {
+    const placement = computePlacement({
+      imageWidth: 200,
+      imageHeight: 100,
+      frameWidth: 300,
+      frameHeight: 100,
+      crop: { ...DEFAULT_CROP, quarterTurns: 1 }
+    })
+
+    expect(placement.width).toBeCloseTo(600)
+    expect(placement.height).toBeCloseTo(300)
   })
 
   it('scales with the user zoom factor', () => {
@@ -118,12 +141,7 @@ describe('frameToImagePoint', () => {
       crop
     })
 
-    const center = frameToImagePoint(
-      { x: placement.x, y: placement.y },
-      placement,
-      100,
-      100
-    )
+    const center = frameToImagePoint({ x: placement.x, y: placement.y }, placement, 100, 100)
     expect(center.x).toBeCloseTo(50)
     expect(center.y).toBeCloseTo(50)
   })

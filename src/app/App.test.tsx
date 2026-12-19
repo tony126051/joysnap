@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CROP } from '../features/editor/transform'
@@ -68,7 +68,9 @@ describe('App', () => {
       configurable: true,
       value: {
         getUserMedia: vi.fn().mockRejectedValue(new DOMException('denied', 'NotAllowedError')),
-        enumerateDevices: vi.fn().mockResolvedValue([])
+        enumerateDevices: vi
+          .fn()
+          .mockResolvedValue([{ kind: 'videoinput', deviceId: 'cam-1' } as MediaDeviceInfo])
       }
     })
     try {
@@ -79,6 +81,24 @@ describe('App', () => {
 
       expect(await screen.findByText(/無法取得相機權限/)).toBeInTheDocument()
       expect(screen.getByRole('button', { name: /匯入照片/ })).toBeInTheDocument()
+    } finally {
+      delete (navigator as { mediaDevices?: unknown }).mediaDevices
+    }
+  })
+
+  it('hides the camera entry when no camera is available', async () => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        getUserMedia: vi.fn(),
+        enumerateDevices: vi.fn().mockResolvedValue([])
+      }
+    })
+    try {
+      render(<App />)
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: /使用相機拍攝/ })).not.toBeInTheDocument()
+      )
     } finally {
       delete (navigator as { mediaDevices?: unknown }).mediaDevices
     }

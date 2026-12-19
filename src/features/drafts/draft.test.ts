@@ -20,6 +20,7 @@ function createState(overrides: Partial<DraftableState> = {}): DraftableState {
     mask: null,
     cutout: DEFAULT_CUTOUT,
     background: DEFAULT_BACKGROUND,
+    backgroundImage: null,
     brush: DEFAULT_BRUSH,
     adjustments: DEFAULT_ADJUSTMENTS,
     filterId: null,

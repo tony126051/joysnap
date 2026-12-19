@@ -18,6 +18,7 @@ export interface DraftableState {
   mask: MaskSnapshot | null
   cutout: CutoutState
   background: BackgroundState
+  backgroundImage: ImageBitmap | null
   brush: BrushState
   adjustments: Adjustments
   filterId: FilterId | null
@@ -33,7 +34,7 @@ export interface DraftRecord {
   crop: CropState
   mask: MaskSnapshot | null
   cutout: CutoutState
-  background: Omit<BackgroundState, 'image'>
+  background: BackgroundState
   backgroundImageDataUrl: string | null
   brush: BrushState
   adjustments: Adjustments
@@ -66,15 +67,6 @@ export function serializeDraft(state: DraftableState): DraftRecord | null {
     return null
   }
 
-  const background: Omit<BackgroundState, 'image'> = {
-    mode: state.background.mode,
-    color: state.background.color,
-    gradientFrom: state.background.gradientFrom,
-    gradientTo: state.background.gradientTo,
-    gradientAngle: state.background.gradientAngle,
-    blurAmount: state.background.blurAmount
-  }
-
   const cutout: CutoutState = state.mask
     ? { ...state.cutout, status: 'ready', progress: 0, error: null }
     : { ...state.cutout, status: 'idle', progress: 0, error: null, enabled: false }
@@ -90,9 +82,9 @@ export function serializeDraft(state: DraftableState): DraftRecord | null {
     crop: state.crop,
     mask: state.mask,
     cutout,
-    background,
-    backgroundImageDataUrl: state.background.image
-      ? imageBitmapToDataUrl(state.background.image)
+    background: state.background,
+    backgroundImageDataUrl: state.backgroundImage
+      ? imageBitmapToDataUrl(state.backgroundImage)
       : null,
     brush: state.brush,
     adjustments: state.adjustments,

@@ -8,6 +8,7 @@ import {
   DEFAULT_CUTOUT,
   type BrushState,
   type CutoutState,
+  type CutoutStatus,
   type MaskSnapshot
 } from '@/features/cutout/types'
 import {
@@ -28,6 +29,7 @@ interface EditorState {
   mask: MaskSnapshot | null
   cutout: CutoutState
   background: BackgroundState
+  backgroundImage: ImageBitmap | null
   brush: BrushState
   adjustments: Adjustments
   filterId: FilterId | null
@@ -58,6 +60,8 @@ type TrackedState = {
   mask: MaskSnapshot | null
   adjustments: Adjustments
   filterId: FilterId | null
+  cutout: CutoutState
+  background: BackgroundState
 }
 
 export const useEditorStore = create<EditorState>()(
@@ -68,6 +72,7 @@ export const useEditorStore = create<EditorState>()(
       mask: null,
       cutout: DEFAULT_CUTOUT,
       background: DEFAULT_BACKGROUND,
+      backgroundImage: null,
       brush: DEFAULT_BRUSH,
       adjustments: DEFAULT_ADJUSTMENTS,
       filterId: null,
@@ -76,13 +81,14 @@ export const useEditorStore = create<EditorState>()(
       setSource: (source) => {
         const previous = get()
         previous.source?.bitmap.close()
-        previous.background.image?.close()
+        previous.backgroundImage?.close()
         set({
           source,
           crop: DEFAULT_CROP,
           mask: null,
           cutout: DEFAULT_CUTOUT,
           background: DEFAULT_BACKGROUND,
+          backgroundImage: null,
           brush: DEFAULT_BRUSH,
           adjustments: DEFAULT_ADJUSTMENTS,
           filterId: null
@@ -138,8 +144,8 @@ export const useEditorStore = create<EditorState>()(
         set((state) => ({ background: { ...state.background, ...partial } })),
 
       setBackgroundImage: (image) => {
-        get().background.image?.close()
-        set((state) => ({ background: { ...state.background, image } }))
+        get().backgroundImage?.close()
+        set({ backgroundImage: image })
       },
 
       setBrush: (partial) => set((state) => ({ brush: { ...state.brush, ...partial } })),
@@ -156,12 +162,33 @@ export const useEditorStore = create<EditorState>()(
     }),
     {
       limit: 20,
-      partialize: (state) => ({
-        crop: state.crop,
-        mask: state.mask,
-        adjustments: state.adjustments,
-        filterId: state.filterId
-      })
+      partialize: (state) => {
+        const status: CutoutStatus = state.mask ? 'ready' : 'idle'
+        return {
+          crop: state.crop,
+          mask: state.mask,
+          adjustments: state.adjustments,
+          filterId: state.filterId,
+          cutout: {
+            ...state.cutout,
+            status,
+            progress: 0,
+            error: null
+          },
+          background: state.background
+        }
+      },
+      // 去背進度等暫時性欄位不應產生歷史紀錄
+      equality: (past, current) =>
+        past.crop === current.crop &&
+        past.mask === current.mask &&
+        past.adjustments === current.adjustments &&
+        past.filterId === current.filterId &&
+        past.background === current.background &&
+        past.cutout?.enabled === current.cutout?.enabled &&
+        past.cutout?.feather === current.cutout?.feather &&
+        past.cutout?.edgeShift === current.cutout?.edgeShift &&
+        past.cutout?.status === current.cutout?.status
     }
   )
 )

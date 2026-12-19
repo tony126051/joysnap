@@ -69,7 +69,17 @@ export function computePlacement({
   frameHeight,
   crop
 }: PlacementInput): ImagePlacement {
-  const coverScale = Math.max(frameWidth / imageWidth, frameHeight / imageHeight)
+  // 以「旋轉後的外接框」計算 cover，避免 90°／斜角旋轉時露出空白角落
+  const totalRotation = crop.quarterTurns * 90 + crop.rotation
+  const radians = (totalRotation * Math.PI) / 180
+  const cos = Math.abs(Math.cos(radians))
+  const sin = Math.abs(Math.sin(radians))
+  const rotatedWidth = imageWidth * cos + imageHeight * sin
+  const rotatedHeight = imageWidth * sin + imageHeight * cos
+  const coverScale =
+    rotatedWidth > 0 && rotatedHeight > 0
+      ? Math.max(frameWidth / rotatedWidth, frameHeight / rotatedHeight)
+      : 1
   const scale = coverScale * crop.scale
   const width = imageWidth * scale
   const height = imageHeight * scale
@@ -79,7 +89,7 @@ export function computePlacement({
     y: frameHeight / 2 + crop.offsetY * frameHeight,
     width,
     height,
-    rotation: crop.quarterTurns * 90 + crop.rotation,
+    rotation: totalRotation,
     scaleX: crop.flipH ? -1 : 1,
     scaleY: crop.flipV ? -1 : 1
   }

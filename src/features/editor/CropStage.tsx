@@ -51,6 +51,7 @@ export function CropStage({ compare }: CropStageProps) {
   const maskSnapshot = useEditorStore((state) => state.mask)
   const cutout = useEditorStore((state) => state.cutout)
   const background = useEditorStore((state) => state.background)
+  const backgroundImage = useEditorStore((state) => state.backgroundImage)
   const brush = useEditorStore((state) => state.brush)
   const adjustments = useEditorStore((state) => state.adjustments)
   const filterId = useEditorStore((state) => state.filterId)
@@ -94,12 +95,13 @@ export function CropStage({ compare }: CropStageProps) {
       source,
       crop: compare ? { ...DEFAULT_CROP, aspect: crop.aspect } : crop,
       background,
+      backgroundImage,
       cutoutEnabled: cutout.enabled && !compare,
       width: frameWidth,
       height: frameHeight
     })
     return canvas
-  }, [source, crop, compare, background, cutout.enabled, frameWidth, frameHeight])
+  }, [source, crop, compare, background, backgroundImage, cutout.enabled, frameWidth, frameHeight])
 
   const foregroundCanvas = useMemo(
     () => createCanvas(frameWidth, frameHeight),
