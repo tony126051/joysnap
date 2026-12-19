@@ -283,7 +283,7 @@
 ### 測試
 
 - [x] 單元測試：裁切座標、匯出尺寸、遮罩合成、色彩參數、HEIC 流程、檔名（目前 46 個測試）
-- [ ] 覆蓋率 ≥ 80%（`src/lib`）：尚未量測
+- [x] 覆蓋率 ≥ 80%（`src/lib`）：目前 100%，`npm run test:coverage` 在 CI 強制門檻
 - [ ] 專屬影像回歸測試框架（目前以 E2E 像素檢查替代）
 - [x] E2E（Playwright Electron）：
   - [x] 匯入 → 裁切 → 匯出
@@ -366,6 +366,26 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-19 — 筆刷鍵盤操作與覆蓋率量測
+
+| 項目 | 內容 |
+|------|------|
+| 里程碑 | M5／M6 收尾（review deferred 項目） |
+| 新增依賴 | `@vitest/coverage-v8`（dev） |
+| 驗證 | `typecheck`／`lint` ✅、62 單元測試 ✅、`src/lib` 覆蓋率 100% ✅、11 E2E ✅ |
+
+**變更**
+
+- `BrushOverlay` 可聚焦：方向鍵移動筆刷游標（Shift 加速）、Enter／Space 塗抹、`[`／`]` 調整大小；每次塗抹為一個 undo 步驟。
+- 鍵盤邏輯抽成 `useBrushKeyboard` hook，附單元測試（移動、邊界、塗抹、尺寸、停用）。
+- 新增 `npm run test:coverage`，CI 的 quality job 改跑覆蓋率（門檻 80%，目前 100%）。
+- `src/lib` 補上 `math`／`canvas` 測試。
+
+**已知事項**
+
+- 裁切框平移仍以拖曳為主（縮放／旋轉已有滑桿）。
+- 三平台實機驗證仍待補。
 
 ### 2026-12-19 — 三平台打包驗證（Release workflow 成功）
 

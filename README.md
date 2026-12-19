@@ -42,6 +42,7 @@ npm run dev        # 開發模式（Electron + Vite HMR）
 npm run typecheck  # TypeScript 型別檢查
 npm run lint       # ESLint
 npm run test       # Vitest 單元／元件測試
+npm run test:coverage # 測試 + 覆蓋率（src/lib 門檻 80%）
 npm run build      # 建置到 out/
 npm run test:e2e   # Playwright Electron E2E（需先 build）
 npm run dist:linux # 打包 Linux（AppImage + deb）
@@ -108,6 +109,7 @@ npm run dev        # development (Electron + Vite HMR)
 npm run typecheck  # TypeScript checks
 npm run lint       # ESLint
 npm run test       # Vitest unit/component tests
+npm run test:coverage # tests + coverage (src/lib threshold 80%)
 npm run build      # build to out/
 npm run test:e2e   # Playwright Electron E2E (build first)
 npm run dist:linux # package Linux (AppImage + deb)
