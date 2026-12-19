@@ -257,6 +257,8 @@ src/
 
 **Electron 安全準則**：`contextIsolation: true`、`sandbox: true`、`nodeIntegration: false`；Preload 僅暴露白名單 API（`openImageDialog`、`saveImageDialog`、`getVersion`）；不載入遠端內容。
 
+**Cross-origin isolation**：Renderer 以自訂 `app://` protocol 載入，回應加上 `Cross-Origin-Opener-Policy: same-origin` 與 `Cross-Origin-Embedder-Policy: credentialless`，讓 WASM 可使用 SharedArrayBuffer／多執行緒（去背加速）；開發模式由 Vite dev server 提供相同標頭。
+
 ### 8.3 資料流
 
 ```

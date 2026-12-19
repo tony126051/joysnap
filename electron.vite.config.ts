@@ -44,6 +44,13 @@ export default defineConfig({
   renderer: {
     root: __dirname,
     plugins: [react(), tailwindcss(), productionCsp()],
+    // cross-origin isolation：讓 WASM 可使用 SharedArrayBuffer／多執行緒
+    server: {
+      headers: {
+        'Cross-Origin-Opener-Policy': 'same-origin',
+        'Cross-Origin-Embedder-Policy': 'credentialless'
+      }
+    },
     resolve: {
       alias: { '@': resolve(__dirname, 'src') }
     },

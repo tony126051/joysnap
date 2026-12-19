@@ -1,8 +1,38 @@
-import { app, BrowserWindow, dialog, shell } from 'electron'
+import { app, BrowserWindow, dialog, net, protocol, shell } from 'electron'
 import { appendFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { extname, join, normalize, sep } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { registerIpcHandlers } from './ipc'
 import { createApplicationMenu, currentMenuLanguage } from './menu'
+
+const APP_SCHEME = 'app'
+const APP_HOST = 'bundle'
+const APP_INDEX_URL = `${APP_SCHEME}://${APP_HOST}/index.html`
+
+const MIME_BY_EXTENSION: Record<string, string> = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.wasm': 'application/wasm',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ico': 'image/x-icon'
+}
+
+// 必須在 app ready 之前註冊；standard + secure 讓 app:// 有正常的 origin
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: APP_SCHEME,
+    privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true }
+  }
+])
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock()
 
@@ -24,6 +54,40 @@ async function logCrash(message: string): Promise<void> {
   } catch {
     // 記錄失敗時不影響 App
   }
+}
+
+/**
+ * 以自訂 app:// protocol 提供 Renderer，並加上 COOP/COEP 標頭，
+ * 讓頁面成為 cross-origin isolated（WASM 多執行緒／SharedArrayBuffer 所需）。
+ */
+function registerAppProtocol(): void {
+  const rendererRoot = join(__dirname, '../renderer')
+
+  protocol.handle(APP_SCHEME, async (request) => {
+    const url = new URL(request.url)
+    if (url.host !== APP_HOST) {
+      return new Response('Not found', { status: 404 })
+    }
+
+    const filePath = normalize(join(rendererRoot, decodeURIComponent(url.pathname)))
+    if (filePath !== rendererRoot && !filePath.startsWith(rendererRoot + sep)) {
+      return new Response('Not found', { status: 404 })
+    }
+
+    try {
+      const response = await net.fetch(pathToFileURL(filePath).toString())
+      const headers = new Headers(response.headers)
+      const mimeType = MIME_BY_EXTENSION[extname(filePath).toLowerCase()]
+      if (mimeType) {
+        headers.set('Content-Type', mimeType)
+      }
+      headers.set('Cross-Origin-Opener-Policy', 'same-origin')
+      headers.set('Cross-Origin-Embedder-Policy', 'credentialless')
+      return new Response(response.body, { status: response.status, headers })
+    } catch {
+      return new Response('Not found', { status: 404 })
+    }
+  })
 }
 
 function createWindow(): void {
@@ -87,7 +151,8 @@ function createWindow(): void {
 
   mainWindow.webContents.on('will-navigate', (event, url) => {
     const devServerUrl = process.env['ELECTRON_RENDERER_URL']
-    const allowedOrigin = devServerUrl ? originOf(devServerUrl) : null
+    const allowedOrigin =
+      !app.isPackaged && devServerUrl ? originOf(devServerUrl) : originOf(APP_INDEX_URL)
     if (!allowedOrigin || originOf(url) !== allowedOrigin) {
       event.preventDefault()
     }
@@ -97,7 +162,7 @@ function createWindow(): void {
   if (!app.isPackaged && devServerUrl) {
     void mainWindow.loadURL(devServerUrl)
   } else {
-    void mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+    void mainWindow.loadURL(APP_INDEX_URL)
   }
 }
 
@@ -118,6 +183,7 @@ if (!hasSingleInstanceLock) {
   })
 
   void app.whenReady().then(() => {
+    registerAppProtocol()
     registerIpcHandlers()
     createApplicationMenu(() => mainWindow)
     createWindow()

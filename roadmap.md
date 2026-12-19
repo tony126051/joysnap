@@ -278,7 +278,7 @@
 - [x] 冷啟動時間量測（Linux：約 1.07 秒到首頁；Windows／macOS 待量測）
 - [x] 大圖（4096px）記憶體壓力測試（4096×4096 匯入 → 2048×2048 匯出成功）
 - [x] 收緊 CSP（生產環境移除 `script-src 'unsafe-inline'` 與 `ws:`，保留 WASM 所需 `wasm-unsafe-eval`；HEIC／去背 E2E 通過）
-- [ ] 去背效能優化至 ≤ 15 秒（目前約 25.8 秒；已嘗試 WebGPU 與量化模型，無顯著改善）
+- [ ] 去背效能優化至 ≤ 15 秒（已從 25.8s 降至約 19.5s：cross-origin isolation + WASM threads + `proxyToWorker: false`；仍未達標）
 
 ### 測試
 
@@ -366,6 +366,21 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-19 — 去背效能：cross-origin isolation（25.8s → 19.5s）
+
+| 項目 | 內容 |
+|------|------|
+| 目標 | M6 效能項目：去背 ≤ 15 秒 |
+| 變更 | Renderer 改由自訂 `app://` protocol 提供（COOP `same-origin`、COEP `credentialless`）；Vite dev server 加上相同標頭；去背 worker 設定 `proxyToWorker: false` |
+| 結果 | `crossOriginIsolated = true`、SharedArrayBuffer 可用；去背 **25.8s → 19.5s**（FP16）。量化模型 + threads 約 17s（未採用，品質較低） |
+| 驗證 | 49 單元測試 ✅、11 E2E（HEIC、去背、匯出、草稿、無障礙）✅ |
+
+**已知事項**
+
+- 仍未達 15 秒；剩餘瓶頸為模型推論本身。
+- 後續方向：更小模型、降低輸入解析度、WebGPU 調校，或接受量化模型。
+- `app://` protocol 只在生產環境使用；開發模式仍由 Vite dev server 提供頁面。
 
 ### 2026-12-17 — M6 部分完成 🔶（Linux 打包與發布管線）
 

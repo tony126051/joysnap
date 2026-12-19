@@ -24,6 +24,7 @@ async function handleRun(request: SegmentationRunRequest): Promise<void> {
     // 動態載入：模型與程式碼只在第一次去背時載入
     const { removeBackground } = await import('@imgly/background-removal')
     const cutout = await removeBackground(request.source, {
+      proxyToWorker: false,
       output: { format: 'image/png' },
       progress: (label, current, total) => {
         scope.postMessage({
