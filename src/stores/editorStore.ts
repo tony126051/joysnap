@@ -173,7 +173,7 @@ export const useEditorStore = create<EditorState>()(
             ...state.cutout,
             status,
             progress: 0,
-            error: null
+            errorCode: null
           },
           background: state.background
         }
@@ -224,4 +224,10 @@ export function redoHistory(): void {
 
 export function clearHistory(): void {
   useEditorStore.temporal.getState().clear()
+}
+
+/** 供 HistorySlider 等通用元件注入的 history 行為 */
+export const historyTransactionHandlers = {
+  onInteractionStart: beginHistoryTransaction,
+  onInteractionEnd: endHistoryTransaction
 }
