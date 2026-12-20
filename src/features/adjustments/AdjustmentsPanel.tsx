@@ -17,7 +17,9 @@ const ROWS: AdjustmentRow[] = [
   { key: 'saturation', min: -100, max: 100 },
   { key: 'temperature', min: -100, max: 100 },
   { key: 'sharpen', min: 0, max: 100 },
-  { key: 'smooth', min: 0, max: 100 }
+  { key: 'smooth', min: 0, max: 100 },
+  { key: 'comic', min: 0, max: 100 },
+  { key: 'lineArt', min: 0, max: 100 }
 ]
 
 export function AdjustmentsPanel() {

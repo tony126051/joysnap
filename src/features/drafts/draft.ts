@@ -25,7 +25,7 @@ export interface DraftableState {
   exportSettings: ExportSettings
 }
 
-export const DRAFT_VERSION = 1
+export const DRAFT_VERSION = 2
 
 export interface DraftRecord {
   version: number

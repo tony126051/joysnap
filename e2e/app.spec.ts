@@ -297,6 +297,25 @@ test('applies filter presets and reset on export', async () => {
   expect(Math.abs(mono.r - mono.g)).toBeLessThan(0.5)
   expect(Math.abs(mono.g - mono.b)).toBeLessThan(0.5)
 
+  await appWindow.getByRole('button', { name: '漫畫' }).click()
+  const comicPath = outputPath(`joysnap-comic-${Date.now()}.png`)
+  await mockSaveDialog(app, comicPath)
+  await exportOnce(appWindow)
+
+  const comic = await readAverageColor(app, comicPath)
+  const comicDifference =
+    Math.abs(comic.r - mono.r) + Math.abs(comic.g - mono.g) + Math.abs(comic.b - mono.b)
+  expect(comicDifference).toBeGreaterThan(1)
+
+  await appWindow.getByRole('button', { name: '線稿' }).click()
+  const sketchPath = outputPath(`joysnap-sketch-${Date.now()}.png`)
+  await mockSaveDialog(app, sketchPath)
+  await exportOnce(appWindow)
+
+  const sketch = await readAverageColor(app, sketchPath)
+  expect(Math.abs(sketch.r - sketch.g)).toBeLessThan(0.5)
+  expect(Math.abs(sketch.g - sketch.b)).toBeLessThan(0.5)
+
   await appWindow.getByRole('button', { name: '重設全部' }).click()
 
   const resetPath = outputPath(`joysnap-reset-${Date.now()}.png`)

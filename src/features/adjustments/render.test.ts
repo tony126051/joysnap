@@ -120,4 +120,24 @@ describe('applyAdjustments', () => {
     expect(context.getImageData).toHaveBeenCalled()
     expect(context.putImageData).toHaveBeenCalled()
   })
+
+  it('combines comic and line art in one pixel pass', () => {
+    const canvas = createCanvas(3, 3)
+    const context = createContext()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context)
+
+    applyAdjustments(canvas, { ...DEFAULT_ADJUSTMENTS, comic: 50, lineArt: 50 })
+
+    expect(context.getImageData).toHaveBeenCalledTimes(1)
+  })
+
+  it('applies line art on its own', () => {
+    const canvas = createCanvas(3, 3)
+    const context = createContext()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context)
+
+    applyAdjustments(canvas, { ...DEFAULT_ADJUSTMENTS, lineArt: 30 })
+
+    expect(context.putImageData).toHaveBeenCalled()
+  })
 })

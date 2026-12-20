@@ -1,4 +1,6 @@
 import { createCanvas } from '@/lib/canvas'
+import { comicize } from './comic'
+import { lineArtize } from './lineArt'
 import { isDefaultAdjustments, type Adjustments } from './types'
 
 export function buildFilterString(adjustments: Adjustments): string {
@@ -75,10 +77,7 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
     const blurred = createCanvas(width, height)
     const blurredContext = blurred.getContext('2d')
     if (blurredContext) {
-      const radius = Math.max(
-        0.5,
-        (adjustments.smooth / 100) * Math.max(width, height) * 0.008
-      )
+      const radius = Math.max(0.5, (adjustments.smooth / 100) * Math.max(width, height) * 0.008)
       blurredContext.filter = `blur(${radius.toFixed(2)}px)`
       blurredContext.drawImage(working, 0, 0)
       workingContext.globalAlpha = (adjustments.smooth / 100) * 0.75
@@ -89,6 +88,17 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
 
   if (adjustments.sharpen > 0) {
     applySharpen(workingContext, width, height, adjustments.sharpen / 100)
+  }
+
+  if (adjustments.comic > 0 || adjustments.lineArt > 0) {
+    const imageData = workingContext.getImageData(0, 0, width, height)
+    if (adjustments.comic > 0) {
+      comicize(imageData, adjustments.comic)
+    }
+    if (adjustments.lineArt > 0) {
+      lineArtize(imageData, adjustments.lineArt)
+    }
+    workingContext.putImageData(imageData, 0, 0)
   }
 
   context.clearRect(0, 0, width, height)

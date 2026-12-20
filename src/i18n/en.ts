@@ -134,7 +134,9 @@ const en: TranslationResources = {
       soft: 'Soft',
       warm: 'Warm',
       cool: 'Cool',
-      mono: 'Mono'
+      mono: 'Mono',
+      comic: 'Comic',
+      sketch: 'Sketch'
     },
     brightness: 'Brightness',
     contrast: 'Contrast',
@@ -142,6 +144,8 @@ const en: TranslationResources = {
     temperature: 'Temperature',
     sharpen: 'Sharpen',
     smooth: 'Smooth',
+    comic: 'Comic',
+    lineArt: 'Line art',
     resetAll: 'Reset all',
     hint: 'Filters are the base; sliders add on top. Double-click a slider to reset it.'
   },
