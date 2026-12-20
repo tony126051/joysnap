@@ -20,7 +20,8 @@ function outputPath(name: string): string {
 async function launchApp(
   extraArgs: string[] = []
 ): Promise<{ app: ElectronApplication; appWindow: Page }> {
-  const app = await electron.launch({ args: [...extraArgs, '.'] })
+  // 此環境的 GPU 行程在多次 canvas 操作後會嚴重卡頓；E2E 一律用軟體渲染
+  const app = await electron.launch({ args: ['--disable-gpu', ...extraArgs, '.'] })
   const appWindow = await app.firstWindow()
   return { app, appWindow }
 }
@@ -37,7 +38,7 @@ async function mockSaveDialog(app: ElectronApplication, filePath: string): Promi
 async function exportOnce(appWindow: Page): Promise<void> {
   await appWindow.getByRole('button', { name: /匯出/ }).click()
   await appWindow.getByRole('button', { name: '儲存檔案' }).click()
-  await expect(appWindow.getByRole('dialog')).toBeHidden()
+  await expect(appWindow.getByRole('dialog')).toBeHidden({ timeout: 15_000 })
 }
 
 async function readAverageColor(
@@ -281,6 +282,7 @@ test('removes the background and exports transparent and solid variants', async 
 })
 
 test('applies filter presets and reset on export', async () => {
+  test.setTimeout(60_000)
   const { app, appWindow } = await launchApp()
 
   await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
@@ -315,6 +317,23 @@ test('applies filter presets and reset on export', async () => {
   const sketch = await readAverageColor(app, sketchPath)
   expect(Math.abs(sketch.r - sketch.g)).toBeLessThan(0.5)
   expect(Math.abs(sketch.g - sketch.b)).toBeLessThan(0.5)
+
+  await appWindow.getByRole('button', { name: '網點' }).click()
+  const halftonePath = outputPath(`joysnap-halftone-${Date.now()}.png`)
+  await mockSaveDialog(app, halftonePath)
+  await exportOnce(appWindow)
+
+  const halftoneColor = await readAverageColor(app, halftonePath)
+  expect(Math.abs(halftoneColor.r - halftoneColor.g)).toBeLessThan(0.5)
+  expect(Math.abs(halftoneColor.g - halftoneColor.b)).toBeLessThan(0.5)
+
+  await appWindow.getByRole('button', { name: '復古' }).click()
+  const vintagePath = outputPath(`joysnap-vintage-${Date.now()}.png`)
+  await mockSaveDialog(app, vintagePath)
+  await exportOnce(appWindow)
+
+  const vintageColor = await readAverageColor(app, vintagePath)
+  expect(vintageColor.r).toBeGreaterThan(vintageColor.b)
 
   await appWindow.getByRole('button', { name: '重設全部' }).click()
 

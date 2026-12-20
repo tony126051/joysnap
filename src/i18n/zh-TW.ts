@@ -133,7 +133,13 @@ const zhTW = {
       cool: '冷色',
       mono: '黑白',
       comic: '漫畫',
-      sketch: '線稿'
+      sketch: '線稿',
+      halftone: '網點',
+      vintage: '復古',
+      pixelate: '像素化',
+      glitch: '故障',
+      emboss: '浮雕',
+      neon: '霓虹'
     },
     brightness: '亮度',
     contrast: '對比',
@@ -143,6 +149,12 @@ const zhTW = {
     smooth: '柔化',
     comic: '漫畫化',
     lineArt: '線條化',
+    halftone: '網點',
+    vintage: '復古底片',
+    pixelate: '像素化',
+    glitch: '故障',
+    emboss: '浮雕',
+    neon: '霓虹',
     resetAll: '重設全部',
     hint: '濾鏡為基底，滑桿為疊加。雙擊滑桿可重設單項。'
   },

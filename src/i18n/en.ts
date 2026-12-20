@@ -136,7 +136,13 @@ const en: TranslationResources = {
       cool: 'Cool',
       mono: 'Mono',
       comic: 'Comic',
-      sketch: 'Sketch'
+      sketch: 'Sketch',
+      halftone: 'Halftone',
+      vintage: 'Vintage',
+      pixelate: 'Pixelate',
+      glitch: 'Glitch',
+      emboss: 'Emboss',
+      neon: 'Neon'
     },
     brightness: 'Brightness',
     contrast: 'Contrast',
@@ -146,6 +152,12 @@ const en: TranslationResources = {
     smooth: 'Smooth',
     comic: 'Comic',
     lineArt: 'Line art',
+    halftone: 'Halftone',
+    vintage: 'Vintage film',
+    pixelate: 'Pixelate',
+    glitch: 'Glitch',
+    emboss: 'Emboss',
+    neon: 'Neon',
     resetAll: 'Reset all',
     hint: 'Filters are the base; sliders add on top. Double-click a slider to reset it.'
   },

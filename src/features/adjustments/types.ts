@@ -9,6 +9,12 @@ export interface Adjustments {
   smooth: number
   comic: number
   lineArt: number
+  halftone: number
+  vintage: number
+  pixelate: number
+  glitch: number
+  emboss: number
+  neon: number
 }
 
 export const DEFAULT_ADJUSTMENTS: Adjustments = {
@@ -19,11 +25,30 @@ export const DEFAULT_ADJUSTMENTS: Adjustments = {
   sharpen: 0,
   smooth: 0,
   comic: 0,
-  lineArt: 0
+  lineArt: 0,
+  halftone: 0,
+  vintage: 0,
+  pixelate: 0,
+  glitch: 0,
+  emboss: 0,
+  neon: 0
 }
 
 export type FilterId =
-  'original' | 'bright' | 'soft' | 'warm' | 'cool' | 'mono' | 'comic' | 'sketch'
+  | 'original'
+  | 'bright'
+  | 'soft'
+  | 'warm'
+  | 'cool'
+  | 'mono'
+  | 'comic'
+  | 'sketch'
+  | 'halftone'
+  | 'vintage'
+  | 'pixelate'
+  | 'glitch'
+  | 'emboss'
+  | 'neon'
 
 export interface FilterPreset {
   id: FilterId
@@ -38,7 +63,13 @@ export const FILTER_PRESETS: FilterPreset[] = [
   { id: 'cool', adjustments: { temperature: -25, saturation: 4 } },
   { id: 'mono', adjustments: { saturation: -100, contrast: 12 } },
   { id: 'comic', adjustments: { comic: 85, contrast: 25, saturation: 35, smooth: 20 } },
-  { id: 'sketch', adjustments: { lineArt: 100 } }
+  { id: 'sketch', adjustments: { lineArt: 100 } },
+  { id: 'halftone', adjustments: { halftone: 100 } },
+  { id: 'vintage', adjustments: { vintage: 100 } },
+  { id: 'pixelate', adjustments: { pixelate: 70 } },
+  { id: 'glitch', adjustments: { glitch: 70 } },
+  { id: 'emboss', adjustments: { emboss: 100 } },
+  { id: 'neon', adjustments: { neon: 100 } }
 ]
 
 export function adjustmentsForFilter(filterId: FilterId | null): Adjustments {
@@ -57,7 +88,13 @@ export function resolveAdjustments(filterId: FilterId | null, manual: Adjustment
     sharpen: clamp(base.sharpen + manual.sharpen, 0, 100),
     smooth: clamp(base.smooth + manual.smooth, 0, 100),
     comic: clamp(base.comic + manual.comic, 0, 100),
-    lineArt: clamp(base.lineArt + manual.lineArt, 0, 100)
+    lineArt: clamp(base.lineArt + manual.lineArt, 0, 100),
+    halftone: clamp(base.halftone + manual.halftone, 0, 100),
+    vintage: clamp(base.vintage + manual.vintage, 0, 100),
+    pixelate: clamp(base.pixelate + manual.pixelate, 0, 100),
+    glitch: clamp(base.glitch + manual.glitch, 0, 100),
+    emboss: clamp(base.emboss + manual.emboss, 0, 100),
+    neon: clamp(base.neon + manual.neon, 0, 100)
   }
 }
 

@@ -1,7 +1,13 @@
 import { createCanvas } from '@/lib/canvas'
 import { comicize } from './comic'
+import { emboss } from './emboss'
+import { glitch } from './glitch'
+import { halftone } from './halftone'
 import { lineArtize } from './lineArt'
+import { neon } from './neon'
+import { pixelate } from './pixelate'
 import { isDefaultAdjustments, type Adjustments } from './types'
+import { vintage } from './vintage'
 
 export function buildFilterString(adjustments: Adjustments): string {
   const brightness = Math.max(0, 1 + adjustments.brightness / 100)
@@ -90,13 +96,22 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
     applySharpen(workingContext, width, height, adjustments.sharpen / 100)
   }
 
-  if (adjustments.comic > 0 || adjustments.lineArt > 0) {
+  const effects: Array<[number, (image: ImageData, strength: number) => ImageData]> = [
+    [adjustments.comic, comicize],
+    [adjustments.lineArt, lineArtize],
+    [adjustments.halftone, halftone],
+    [adjustments.vintage, vintage],
+    [adjustments.pixelate, pixelate],
+    [adjustments.glitch, glitch],
+    [adjustments.emboss, emboss],
+    [adjustments.neon, neon]
+  ]
+  if (effects.some(([strength]) => strength > 0)) {
     const imageData = workingContext.getImageData(0, 0, width, height)
-    if (adjustments.comic > 0) {
-      comicize(imageData, adjustments.comic)
-    }
-    if (adjustments.lineArt > 0) {
-      lineArtize(imageData, adjustments.lineArt)
+    for (const [strength, effect] of effects) {
+      if (strength > 0) {
+        effect(imageData, strength)
+      }
     }
     workingContext.putImageData(imageData, 0, 0)
   }
