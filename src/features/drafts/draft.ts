@@ -5,6 +5,7 @@ import type { BrushState, CutoutState, MaskSnapshot } from '@/features/cutout/ty
 import type { CropState } from '@/features/editor/transform'
 import type { ExportSettings } from '@/features/export/presets'
 import type { LoadedImage } from '@/features/import/imageFile'
+import type { TemplateState } from '@/features/templates/types'
 import { imageBitmapToDataUrl } from '@/lib/canvas'
 
 const DB_NAME = 'joysnap'
@@ -22,6 +23,7 @@ export interface DraftableState {
   brush: BrushState
   adjustments: Adjustments
   filterId: FilterId | null
+  template: TemplateState
   exportSettings: ExportSettings
 }
 
@@ -39,6 +41,7 @@ export interface DraftRecord {
   brush: BrushState
   adjustments: Adjustments
   filterId: FilterId | null
+  template: TemplateState
   exportSettings: ExportSettings
 }
 
@@ -89,6 +92,7 @@ export function serializeDraft(state: DraftableState): DraftRecord | null {
     brush: state.brush,
     adjustments: state.adjustments,
     filterId: state.filterId,
+    template: state.template,
     exportSettings: state.exportSettings
   }
 }

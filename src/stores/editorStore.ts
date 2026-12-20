@@ -22,6 +22,7 @@ import {
 import { clamp } from '@/lib/math'
 import { DEFAULT_EXPORT_SETTINGS, type ExportSettings } from '@/features/export/presets'
 import type { LoadedImage } from '@/features/import/imageFile'
+import { DEFAULT_TEMPLATE, type TemplateState } from '@/features/templates/types'
 
 interface EditorState {
   source: LoadedImage | null
@@ -33,6 +34,7 @@ interface EditorState {
   brush: BrushState
   adjustments: Adjustments
   filterId: FilterId | null
+  template: TemplateState
   exportSettings: ExportSettings
   setSource: (source: LoadedImage) => void
   setAspect: (aspect: AspectRatio) => void
@@ -52,6 +54,7 @@ interface EditorState {
   setAdjustment: (key: keyof Adjustments, value: number) => void
   resetAdjustments: () => void
   setFilter: (filterId: FilterId | null) => void
+  setTemplate: (partial: Partial<TemplateState>) => void
   setExportSettings: (settings: Partial<ExportSettings>) => void
 }
 
@@ -62,6 +65,7 @@ type TrackedState = {
   filterId: FilterId | null
   cutout: CutoutState
   background: BackgroundState
+  template: TemplateState
 }
 
 export const useEditorStore = create<EditorState>()(
@@ -76,6 +80,7 @@ export const useEditorStore = create<EditorState>()(
       brush: DEFAULT_BRUSH,
       adjustments: DEFAULT_ADJUSTMENTS,
       filterId: null,
+      template: DEFAULT_TEMPLATE,
       exportSettings: DEFAULT_EXPORT_SETTINGS,
 
       setSource: (source) => {
@@ -91,7 +96,8 @@ export const useEditorStore = create<EditorState>()(
           backgroundImage: null,
           brush: DEFAULT_BRUSH,
           adjustments: DEFAULT_ADJUSTMENTS,
-          filterId: null
+          filterId: null,
+          template: DEFAULT_TEMPLATE
         })
       },
 
@@ -157,6 +163,8 @@ export const useEditorStore = create<EditorState>()(
 
       setFilter: (filterId) => set({ filterId }),
 
+      setTemplate: (partial) => set((state) => ({ template: { ...state.template, ...partial } })),
+
       setExportSettings: (settings) =>
         set((state) => ({ exportSettings: { ...state.exportSettings, ...settings } }))
     }),
@@ -175,7 +183,8 @@ export const useEditorStore = create<EditorState>()(
             progress: 0,
             errorCode: null
           },
-          background: state.background
+          background: state.background,
+          template: state.template
         }
       },
       // 去背進度等暫時性欄位不應產生歷史紀錄
@@ -185,6 +194,7 @@ export const useEditorStore = create<EditorState>()(
         past.adjustments === current.adjustments &&
         past.filterId === current.filterId &&
         past.background === current.background &&
+        past.template === current.template &&
         past.cutout?.enabled === current.cutout?.enabled &&
         past.cutout?.feather === current.cutout?.feather &&
         past.cutout?.edgeShift === current.cutout?.edgeShift &&

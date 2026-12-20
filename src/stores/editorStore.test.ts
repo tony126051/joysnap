@@ -3,6 +3,7 @@ import { DEFAULT_BACKGROUND } from '@/features/background/types'
 import { DEFAULT_CUTOUT } from '@/features/cutout/types'
 import { DEFAULT_CROP } from '@/features/editor/transform'
 import { DEFAULT_EXPORT_SETTINGS } from '@/features/export/presets'
+import { DEFAULT_TEMPLATE } from '@/features/templates/types'
 import { useEditorStore, beginHistoryTransaction, endHistoryTransaction } from './editorStore'
 
 beforeEach(() => {
@@ -12,6 +13,7 @@ beforeEach(() => {
     cutout: DEFAULT_CUTOUT,
     background: DEFAULT_BACKGROUND,
     backgroundImage: null,
+    template: DEFAULT_TEMPLATE,
     exportSettings: DEFAULT_EXPORT_SETTINGS
   })
   useEditorStore.temporal.getState().clear()
@@ -118,5 +120,15 @@ describe('editorStore', () => {
     expect(useEditorStore.getState().crop.scale).toBe(1)
     useEditorStore.temporal.getState().redo()
     expect(useEditorStore.getState().crop.scale).toBe(2)
+  })
+
+  it('tracks template changes in the undo history', () => {
+    const store = useEditorStore.getState()
+    store.setTemplate({ id: 'burst', text: 'Hi' })
+
+    expect(useEditorStore.getState().template).toEqual({ id: 'burst', text: 'Hi' })
+
+    useEditorStore.temporal.getState().undo()
+    expect(useEditorStore.getState().template.id).toBe('none')
   })
 })

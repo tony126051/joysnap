@@ -4,6 +4,7 @@ import { DEFAULT_BACKGROUND } from '@/features/background/types'
 import { DEFAULT_BRUSH, DEFAULT_CUTOUT } from '@/features/cutout/types'
 import { DEFAULT_CROP } from '@/features/editor/transform'
 import { DEFAULT_EXPORT_SETTINGS } from '@/features/export/presets'
+import { DEFAULT_TEMPLATE } from '@/features/templates/types'
 import { serializeDraft, type DraftableState } from './draft'
 
 function createState(overrides: Partial<DraftableState> = {}): DraftableState {
@@ -24,6 +25,7 @@ function createState(overrides: Partial<DraftableState> = {}): DraftableState {
     brush: DEFAULT_BRUSH,
     adjustments: DEFAULT_ADJUSTMENTS,
     filterId: null,
+    template: DEFAULT_TEMPLATE,
     exportSettings: DEFAULT_EXPORT_SETTINGS,
     ...overrides
   }

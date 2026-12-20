@@ -12,6 +12,7 @@ import {
   type ExportInput
 } from './exportImage'
 import type { ExportSettings } from './presets'
+import { DEFAULT_TEMPLATE } from '@/features/templates/types'
 
 vi.mock('@/features/cutout/mask', () => ({
   loadMaskCanvas: vi.fn(async () => ({ width: 10, height: 10 }) as HTMLCanvasElement),
@@ -63,7 +64,8 @@ const baseInput: ExportInput = {
   cutout: DEFAULT_CUTOUT,
   background: DEFAULT_BACKGROUND,
   backgroundImage: null,
-  adjustments: DEFAULT_ADJUSTMENTS
+  adjustments: DEFAULT_ADJUSTMENTS,
+  template: DEFAULT_TEMPLATE
 }
 
 function setUpCanvas(): CanvasRenderingContext2D & ReturnType<typeof createContext> {

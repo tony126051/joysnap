@@ -10,6 +10,7 @@ import { Layer, Line, Rect, Shape, Stage } from 'react-konva'
 import type Konva from 'konva'
 import { DEFAULT_ADJUSTMENTS, resolveAdjustments } from '@/features/adjustments/types'
 import { drawBackground, drawForeground } from '@/features/background/render'
+import { drawTemplate } from '@/features/templates/render'
 import { loadMaskCanvas, processMask } from '@/features/cutout/mask'
 import { createCanvas } from '@/lib/canvas'
 import { useTranslation } from 'react-i18next'
@@ -54,6 +55,7 @@ export function CropStage({ compare }: CropStageProps) {
   const brush = useEditorStore((state) => state.brush)
   const adjustments = useEditorStore((state) => state.adjustments)
   const filterId = useEditorStore((state) => state.filterId)
+  const template = useEditorStore((state) => state.template)
   const setOffset = useEditorStore((state) => state.setOffset)
   const setScale = useEditorStore((state) => state.setScale)
   const setMask = useEditorStore((state) => state.setMask)
@@ -105,6 +107,19 @@ export function CropStage({ compare }: CropStageProps) {
     () => createCanvas(frameWidth, frameHeight),
     [frameWidth, frameHeight]
   )
+
+  const templateCanvas = useMemo(() => {
+    if (!source || compare || template.id === 'none') {
+      return null
+    }
+    const canvas = createCanvas(frameWidth, frameHeight)
+    const context = canvas.getContext('2d')
+    if (!context) {
+      return null
+    }
+    drawTemplate(context, { ...template, width: frameWidth, height: frameHeight })
+    return canvas
+  }, [source, compare, template, frameWidth, frameHeight])
 
   const drawForegroundNow = useCallback(() => {
     if (!source) {
@@ -232,6 +247,11 @@ export function CropStage({ compare }: CropStageProps) {
                 }}
               />
             </Layer>
+            {templateCanvas ? (
+              <Layer listening={false}>
+                <CanvasShape canvas={templateCanvas} />
+              </Layer>
+            ) : null}
             <Layer listening={false}>
               <Rect
                 width={frame.width}

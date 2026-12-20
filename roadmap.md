@@ -367,6 +367,16 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 
 ## 進度記錄
 
+### 2026-12-20 — 漫畫裝飾樣板（方案 3）
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | 樣板系統：無、漫畫外框、網點、對話框、爆炸框；對話框／爆炸框可輸入文字 |
+| 檔案 | `src/features/templates/{types,render,TemplatePanel}.tsx`、store、draft、CropStage、exportImage、i18n |
+| 驗證 | `typecheck`／`lint` ✅、**106 單元測試** ✅、覆蓋率 98.2% statements ✅、樣板匯出 E2E（外框像素為黑）✅ |
+| 設計 | 以 Canvas 程序化繪製（無需二進位素材）；預覽與匯出共用 `drawTemplate` |
+| 相容性 | 草稿新增 `template` 欄位，舊草稿以預設值還原（不升版本） |
+
 ### 2026-12-19 — 元件拆分、HistorySlider 解耦、錯誤碼 i18n、核心管線覆蓋率
 
 | 項目 | 內容 |

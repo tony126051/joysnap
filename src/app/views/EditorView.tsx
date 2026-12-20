@@ -14,12 +14,14 @@ import {
   Scissors,
   SlidersHorizontal,
   Square,
+  Sticker,
   Undo2
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { CutoutPanel } from '@/features/cutout/CutoutPanel'
 import { AdjustmentsPanel } from '@/features/adjustments/AdjustmentsPanel'
+import { TemplatePanel } from '@/features/templates/TemplatePanel'
 import { HistorySlider } from '@/components/history-slider'
 import { ASPECT_RATIOS } from '@/features/editor/transform'
 import {
@@ -207,6 +209,10 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
                 <SlidersHorizontal aria-hidden="true" />
                 {t('editor.adjust')}
               </TabsTrigger>
+              <TabsTrigger value="templates">
+                <Sticker aria-hidden="true" />
+                {t('editor.templates')}
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="crop" className="space-y-5 pt-4">
@@ -308,6 +314,10 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
 
             <TabsContent value="adjust" className="pt-4">
               <AdjustmentsPanel />
+            </TabsContent>
+
+            <TabsContent value="templates" className="pt-4">
+              <TemplatePanel />
             </TabsContent>
           </Tabs>
         </aside>

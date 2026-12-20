@@ -73,6 +73,7 @@ const en: TranslationResources = {
     crop: 'Crop',
     cutout: 'Cutout',
     adjust: 'Adjust',
+    templates: 'Templates',
     aspect: 'Aspect ratio',
     zoom: 'Zoom',
     rotate: 'Rotate',
@@ -202,6 +203,19 @@ const en: TranslationResources = {
     step2: 'Crop, remove the background, pick a background',
     step3: 'Choose a size and export',
     dismiss: 'Got it'
+  },
+  templates: {
+    title: 'Decorative templates',
+    text: 'Text',
+    textPlaceholder: 'Enter text (optional)',
+    hint: 'Templates are drawn on top of the avatar; the preview and export match.',
+    ids: {
+      none: 'None',
+      'comic-frame': 'Comic frame',
+      halftone: 'Halftone',
+      'speech-bubble': 'Speech bubble',
+      burst: 'Burst'
+    }
   },
   a11y: {
     notificationClose: 'Close notification',

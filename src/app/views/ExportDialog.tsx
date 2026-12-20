@@ -49,6 +49,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
   const backgroundImage = useEditorStore((state) => state.backgroundImage)
   const adjustments = useEditorStore((state) => state.adjustments)
   const filterId = useEditorStore((state) => state.filterId)
+  const template = useEditorStore((state) => state.template)
   const settings = useEditorStore((state) => state.exportSettings)
   const setExportSettings = useEditorStore((state) => state.setExportSettings)
   const { toast } = useToast()
@@ -77,7 +78,8 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
         cutout,
         background,
         backgroundImage,
-        adjustments: resolveAdjustments(filterId, adjustments)
+        adjustments: resolveAdjustments(filterId, adjustments),
+        template
       }
     : null
 

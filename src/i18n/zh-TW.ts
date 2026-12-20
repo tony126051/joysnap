@@ -70,6 +70,7 @@ const zhTW = {
     crop: '裁切',
     cutout: '去背',
     adjust: '調整',
+    templates: '樣板',
     aspect: '裁切比例',
     zoom: '縮放',
     rotate: '旋轉',
@@ -198,6 +199,19 @@ const zhTW = {
     step2: '裁切、去背、換背景',
     step3: '選尺寸並匯出',
     dismiss: '知道了'
+  },
+  templates: {
+    title: '裝飾樣板',
+    text: '文字',
+    textPlaceholder: '輸入文字（選填）',
+    hint: '樣板會疊在成品最上層，預覽與匯出一致。',
+    ids: {
+      none: '無',
+      'comic-frame': '漫畫外框',
+      halftone: '網點',
+      'speech-bubble': '對話框',
+      burst: '爆炸框'
+    }
   },
   a11y: {
     notificationClose: '關閉通知',

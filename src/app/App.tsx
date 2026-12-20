@@ -8,6 +8,7 @@ import { DraftBanner } from '../features/drafts/DraftBanner'
 import { clearDraft, loadDraft, materializeDraft, type DraftRecord } from '../features/drafts/draft'
 import { useDraftAutosave } from '../features/drafts/useDraftAutosave'
 import { ImageLoadError, loadImageSource, type LoadedImage } from '../features/import/imageFile'
+import { DEFAULT_TEMPLATE } from '../features/templates/types'
 import { useEditorStore, clearHistory } from '../stores/editorStore'
 import { EditorView } from './views/EditorView'
 import { ExportDialog } from './views/ExportDialog'
@@ -121,6 +122,7 @@ function AppContent() {
         brush: pendingDraft.brush,
         adjustments: pendingDraft.adjustments,
         filterId: pendingDraft.filterId,
+        template: pendingDraft.template ?? DEFAULT_TEMPLATE,
         exportSettings: pendingDraft.exportSettings
       })
       clearHistory()

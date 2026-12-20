@@ -308,6 +308,17 @@ test('applies filter presets and reset on export', async () => {
     Math.abs(mono.r - reset.r) + Math.abs(mono.g - reset.g) + Math.abs(mono.b - reset.b)
   expect(difference).toBeGreaterThan(3)
 
+  await appWindow.getByRole('tab', { name: '樣板' }).click()
+  await appWindow.getByRole('button', { name: '漫畫外框' }).click()
+  const templatePath = outputPath(`joysnap-template-${Date.now()}.png`)
+  await mockSaveDialog(app, templatePath)
+  await exportOnce(appWindow)
+
+  const border = await readPixel(app, templatePath, 10, 10)
+  expect(border.r).toBeLessThan(60)
+  expect(border.g).toBeLessThan(60)
+  expect(border.b).toBeLessThan(60)
+
   await app.close()
 })
 
@@ -341,6 +352,29 @@ async function analyzeAccessibility(
       targets: nodes.map((node) => node.target)
     }))
   })
+}
+
+async function readPixel(
+  app: ElectronApplication,
+  filePath: string,
+  x: number,
+  y: number
+): Promise<{ r: number; g: number; b: number; a: number }> {
+  return app.evaluate(
+    ({ nativeImage }, { path, x, y }) => {
+      const image = nativeImage.createFromPath(path)
+      const { width } = image.getSize()
+      const bitmap = image.toBitmap()
+      const index = (y * width + x) * 4
+      return {
+        b: bitmap[index] ?? 0,
+        g: bitmap[index + 1] ?? 0,
+        r: bitmap[index + 2] ?? 0,
+        a: bitmap[index + 3] ?? 0
+      }
+    },
+    { path: filePath, x, y }
+  )
 }
 
 async function clearDraftStore(appWindow: Page): Promise<void> {

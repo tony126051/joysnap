@@ -21,6 +21,7 @@ export default defineConfig({
         'src/features/adjustments/types.ts',
         'src/features/background/render.ts',
         'src/features/cutout/mask.ts',
+        'src/features/templates/render.ts',
         'src/features/editor/transform.ts',
         'src/features/export/exportImage.ts',
         'src/features/import/imageFile.ts'
