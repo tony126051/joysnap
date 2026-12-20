@@ -139,7 +139,9 @@ const zhTW = {
       pixelate: '像素化',
       glitch: '故障',
       emboss: '浮雕',
-      neon: '霓虹'
+      neon: '霓虹',
+      oil: '油畫',
+      watercolor: '水彩'
     },
     brightness: '亮度',
     contrast: '對比',
@@ -155,6 +157,8 @@ const zhTW = {
     glitch: '故障',
     emboss: '浮雕',
     neon: '霓虹',
+    oilPaint: '油畫',
+    watercolor: '水彩',
     resetAll: '重設全部',
     hint: '濾鏡為基底，滑桿為疊加。雙擊滑桿可重設單項。'
   },

@@ -3,8 +3,10 @@ import { emboss } from './emboss'
 import { glitch } from './glitch'
 import { halftone } from './halftone'
 import { neon } from './neon'
+import { oilPaint } from './oilPaint'
 import { pixelate } from './pixelate'
 import { vintage } from './vintage'
+import { watercolor } from './watercolor'
 
 function createImageData(width: number, height: number, fill: [number, number, number]): ImageData {
   const data = new Uint8ClampedArray(width * height * 4)
@@ -121,5 +123,68 @@ describe('neon', () => {
 
     const boundary = (8 * width + 7) * 4
     expect(edged.data[boundary + 1]).toBeGreaterThan(200)
+  })
+})
+
+function channelVariance(imageData: ImageData, channel: number): number {
+  let sum = 0
+  let sumSquared = 0
+  let count = 0
+  for (let index = channel; index < imageData.data.length; index += 4) {
+    const value = imageData.data[index] ?? 0
+    sum += value
+    sumSquared += value * value
+    count += 1
+  }
+  const mean = sum / count
+  return sumSquared / count - mean * mean
+}
+
+describe('oilPaint', () => {
+  it('smooths a noisy image', () => {
+    const imageData = createImageData(32, 32, [0, 0, 0])
+    for (let y = 0; y < 32; y += 1) {
+      for (let x = 0; x < 32; x += 1) {
+        const offset = (y * 32 + x) * 4
+        const value = (x + y) % 2 === 0 ? 0 : 255
+        imageData.data[offset] = value
+        imageData.data[offset + 1] = value
+        imageData.data[offset + 2] = value
+      }
+    }
+    const before = channelVariance(imageData, 0)
+
+    oilPaint(imageData, 100)
+
+    expect(channelVariance(imageData, 0)).toBeLessThan(before)
+    expect(imageData.data[3]).toBe(255)
+  })
+
+  it('returns the input at strength 0', () => {
+    const imageData = createImageData(8, 8, [10, 20, 30])
+    const before = Array.from(imageData.data)
+    expect(oilPaint(imageData, 0)).toBe(imageData)
+    expect(Array.from(imageData.data)).toEqual(before)
+  })
+})
+
+describe('watercolor', () => {
+  it('removes salt-and-pepper noise with the median filter', () => {
+    const imageData = createImageData(16, 16, [128, 128, 128])
+    const spike = (8 * 16 + 8) * 4
+    imageData.data[spike] = 255
+    imageData.data[spike + 1] = 255
+    imageData.data[spike + 2] = 255
+
+    watercolor(imageData, 100)
+
+    expect(imageData.data[spike] ?? 0).toBeLessThan(200)
+  })
+
+  it('returns the input at strength 0', () => {
+    const imageData = createImageData(8, 8, [10, 20, 30])
+    const before = Array.from(imageData.data)
+    expect(watercolor(imageData, 0)).toBe(imageData)
+    expect(Array.from(imageData.data)).toEqual(before)
   })
 })

@@ -142,7 +142,9 @@ const en: TranslationResources = {
       pixelate: 'Pixelate',
       glitch: 'Glitch',
       emboss: 'Emboss',
-      neon: 'Neon'
+      neon: 'Neon',
+      oil: 'Oil paint',
+      watercolor: 'Watercolor'
     },
     brightness: 'Brightness',
     contrast: 'Contrast',
@@ -158,6 +160,8 @@ const en: TranslationResources = {
     glitch: 'Glitch',
     emboss: 'Emboss',
     neon: 'Neon',
+    oilPaint: 'Oil paint',
+    watercolor: 'Watercolor',
     resetAll: 'Reset all',
     hint: 'Filters are the base; sliders add on top. Double-click a slider to reset it.'
   },

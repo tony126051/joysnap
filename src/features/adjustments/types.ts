@@ -15,6 +15,8 @@ export interface Adjustments {
   glitch: number
   emboss: number
   neon: number
+  oilPaint: number
+  watercolor: number
 }
 
 export const DEFAULT_ADJUSTMENTS: Adjustments = {
@@ -31,7 +33,9 @@ export const DEFAULT_ADJUSTMENTS: Adjustments = {
   pixelate: 0,
   glitch: 0,
   emboss: 0,
-  neon: 0
+  neon: 0,
+  oilPaint: 0,
+  watercolor: 0
 }
 
 export type FilterId =
@@ -49,6 +53,8 @@ export type FilterId =
   | 'glitch'
   | 'emboss'
   | 'neon'
+  | 'oil'
+  | 'watercolor'
 
 export interface FilterPreset {
   id: FilterId
@@ -69,7 +75,9 @@ export const FILTER_PRESETS: FilterPreset[] = [
   { id: 'pixelate', adjustments: { pixelate: 70 } },
   { id: 'glitch', adjustments: { glitch: 70 } },
   { id: 'emboss', adjustments: { emboss: 100 } },
-  { id: 'neon', adjustments: { neon: 100 } }
+  { id: 'neon', adjustments: { neon: 100 } },
+  { id: 'oil', adjustments: { oilPaint: 100 } },
+  { id: 'watercolor', adjustments: { watercolor: 100 } }
 ]
 
 export function adjustmentsForFilter(filterId: FilterId | null): Adjustments {
@@ -94,7 +102,9 @@ export function resolveAdjustments(filterId: FilterId | null, manual: Adjustment
     pixelate: clamp(base.pixelate + manual.pixelate, 0, 100),
     glitch: clamp(base.glitch + manual.glitch, 0, 100),
     emboss: clamp(base.emboss + manual.emboss, 0, 100),
-    neon: clamp(base.neon + manual.neon, 0, 100)
+    neon: clamp(base.neon + manual.neon, 0, 100),
+    oilPaint: clamp(base.oilPaint + manual.oilPaint, 0, 100),
+    watercolor: clamp(base.watercolor + manual.watercolor, 0, 100)
   }
 }
 

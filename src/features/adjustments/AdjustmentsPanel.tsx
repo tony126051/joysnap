@@ -25,7 +25,9 @@ const ROWS: AdjustmentRow[] = [
   { key: 'pixelate', min: 0, max: 100 },
   { key: 'glitch', min: 0, max: 100 },
   { key: 'emboss', min: 0, max: 100 },
-  { key: 'neon', min: 0, max: 100 }
+  { key: 'neon', min: 0, max: 100 },
+  { key: 'oilPaint', min: 0, max: 100 },
+  { key: 'watercolor', min: 0, max: 100 }
 ]
 
 export function AdjustmentsPanel() {

@@ -5,9 +5,11 @@ import { glitch } from './glitch'
 import { halftone } from './halftone'
 import { lineArtize } from './lineArt'
 import { neon } from './neon'
+import { oilPaint } from './oilPaint'
 import { pixelate } from './pixelate'
 import { isDefaultAdjustments, type Adjustments } from './types'
 import { vintage } from './vintage'
+import { watercolor } from './watercolor'
 
 export function buildFilterString(adjustments: Adjustments): string {
   const brightness = Math.max(0, 1 + adjustments.brightness / 100)
@@ -104,7 +106,9 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
     [adjustments.pixelate, pixelate],
     [adjustments.glitch, glitch],
     [adjustments.emboss, emboss],
-    [adjustments.neon, neon]
+    [adjustments.neon, neon],
+    [adjustments.oilPaint, oilPaint],
+    [adjustments.watercolor, watercolor]
   ]
   if (effects.some(([strength]) => strength > 0)) {
     const imageData = workingContext.getImageData(0, 0, width, height)
