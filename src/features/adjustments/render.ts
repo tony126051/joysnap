@@ -1,5 +1,6 @@
 import { createCanvas } from '@/lib/canvas'
 import { comicize } from './comic'
+import { lineArtize } from './lineArt'
 import { isDefaultAdjustments, type Adjustments } from './types'
 
 export function buildFilterString(adjustments: Adjustments): string {
@@ -89,9 +90,14 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
     applySharpen(workingContext, width, height, adjustments.sharpen / 100)
   }
 
-  if (adjustments.comic > 0) {
+  if (adjustments.comic > 0 || adjustments.lineArt > 0) {
     const imageData = workingContext.getImageData(0, 0, width, height)
-    comicize(imageData, adjustments.comic)
+    if (adjustments.comic > 0) {
+      comicize(imageData, adjustments.comic)
+    }
+    if (adjustments.lineArt > 0) {
+      lineArtize(imageData, adjustments.lineArt)
+    }
     workingContext.putImageData(imageData, 0, 0)
   }
 

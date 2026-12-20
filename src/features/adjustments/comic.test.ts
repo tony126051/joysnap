@@ -61,4 +61,12 @@ describe('comicize', () => {
     expect(imageData.height).toBe(2)
     expect(imageData.data[3]).toBe(255)
   })
+
+  it('handles a single-pixel image', () => {
+    const imageData = createImageData(1, 1, [130, 130, 130])
+
+    comicize(imageData, 100)
+
+    expect(imageData.data[0]).toBe(170)
+  })
 })

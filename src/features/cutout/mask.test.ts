@@ -88,6 +88,16 @@ describe('processMask', () => {
     expect(imageData.data[3]).toBe(255)
     expect(imageData.data[7]).toBe(0)
   })
+
+  it('skips pixel processing when no edge shift is set', () => {
+    const base = createCanvas(2, 1)
+    const context = createContext()
+    useContext(context)
+
+    processMask(base, 0, 0)
+
+    expect(context.getImageData).not.toHaveBeenCalled()
+  })
 })
 
 describe('paintBrush', () => {
@@ -124,9 +134,7 @@ describe('loadImageElement / loadMaskCanvas', () => {
     }
     vi.stubGlobal('Image', FakeImage)
 
-    await expect(loadImageElement('data:image/png;base64,AAA')).resolves.toBeInstanceOf(
-      FakeImage
-    )
+    await expect(loadImageElement('data:image/png;base64,AAA')).resolves.toBeInstanceOf(FakeImage)
   })
 
   it('rejects when the image fails to load', async () => {

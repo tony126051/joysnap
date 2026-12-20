@@ -114,6 +114,19 @@ describe('computePlacement', () => {
     expect(placement.height).toBeCloseTo(100 * 2 * Math.SQRT2)
   })
 
+  it('falls back to scale 1 for zero-sized images', () => {
+    const placement = computePlacement({
+      imageWidth: 0,
+      imageHeight: 100,
+      frameWidth: 200,
+      frameHeight: 100,
+      crop: DEFAULT_CROP
+    })
+
+    expect(placement.width).toBe(0)
+    expect(placement.height).toBe(100)
+  })
+
   it('scales with the user zoom factor', () => {
     const placement = computePlacement({
       imageWidth: 400,
