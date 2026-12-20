@@ -20,8 +20,7 @@ function outputPath(name: string): string {
 async function launchApp(
   extraArgs: string[] = []
 ): Promise<{ app: ElectronApplication; appWindow: Page }> {
-  // 此環境的 GPU 行程在多次 canvas 操作後會嚴重卡頓；E2E 一律用軟體渲染
-  const app = await electron.launch({ args: ['--disable-gpu', ...extraArgs, '.'] })
+  const app = await electron.launch({ args: [...extraArgs, '.'] })
   const appWindow = await app.firstWindow()
   return { app, appWindow }
 }

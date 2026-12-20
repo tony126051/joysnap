@@ -36,6 +36,9 @@ protocol.registerSchemesAsPrivileged([
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock()
 
+// 內建顯示的 GPU 行程在大量 canvas 操作後會嚴重卡頓，因此一律使用軟體渲染
+app.disableHardwareAcceleration()
+
 let mainWindow: BrowserWindow | null = null
 
 function originOf(url: string): string | null {

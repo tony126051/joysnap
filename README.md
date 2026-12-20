@@ -72,6 +72,8 @@ App 意外結束時，Main 行程會把原因寫入 userData 下的 `crash.log`�
 - Windows：`%APPDATA%\joysnap\crash.log`
 - macOS：`~/Library/Application Support/joysnap/crash.log`
 
+目前版本停用硬體加速（軟體渲染），以避開部分內建顯示驅動在大量 canvas 操作後的卡頓。
+
 ---
 
 ## English
