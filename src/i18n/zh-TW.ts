@@ -131,7 +131,8 @@ const zhTW = {
       soft: '柔和',
       warm: '暖色',
       cool: '冷色',
-      mono: '黑白'
+      mono: '黑白',
+      comic: '漫畫'
     },
     brightness: '亮度',
     contrast: '對比',
@@ -139,6 +140,7 @@ const zhTW = {
     temperature: '色溫',
     sharpen: '銳化',
     smooth: '柔化',
+    comic: '漫畫化',
     resetAll: '重設全部',
     hint: '濾鏡為基底，滑桿為疊加。雙擊滑桿可重設單項。'
   },
