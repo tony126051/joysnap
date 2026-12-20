@@ -37,7 +37,7 @@ export const FILTER_PRESETS: FilterPreset[] = [
   { id: 'warm', adjustments: { temperature: 25, saturation: 8 } },
   { id: 'cool', adjustments: { temperature: -25, saturation: 4 } },
   { id: 'mono', adjustments: { saturation: -100, contrast: 12 } },
-  { id: 'comic', adjustments: { comic: 60, contrast: 15, saturation: 20 } },
+  { id: 'comic', adjustments: { comic: 85, contrast: 25, saturation: 35, smooth: 20 } },
   { id: 'sketch', adjustments: { lineArt: 100 } }
 ]
 

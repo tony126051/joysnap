@@ -22,7 +22,7 @@ export function comicize(imageData: ImageData, strength: number): ImageData {
   }
 
   // 強度越高，色階越少（8 → 4）
-  const levels = Math.max(3, Math.round(8 - 4 * amount))
+  const levels = Math.max(4, Math.round(8 - 4 * amount))
   const step = 255 / (levels - 1)
   const output = new Uint8ClampedArray(data)
   const grayAt = (x: number, y: number): number => gray[y * width + x] ?? 0
@@ -53,12 +53,12 @@ export function comicize(imageData: ImageData, strength: number): ImageData {
       const gx = -topLeft - 2 * left - bottomLeft + topRight + 2 * right + bottomRight
       const gy = -topLeft - 2 * top - topRight + bottomLeft + 2 * bottom + bottomRight
       const edge = Math.hypot(gx, gy)
-      const ink = Math.min(1, Math.max(0, (edge - 40) / 80)) * amount
+      const ink = Math.min(1, Math.max(0, (edge - 18) / 64)) * amount
 
       if (ink > 0) {
         for (let channel = 0; channel < 3; channel += 1) {
           const value = output[offset + channel] ?? 0
-          output[offset + channel] = Math.round(value * (1 - ink) + 25 * ink)
+          output[offset + channel] = Math.round(value * (1 - ink) + 18 * ink)
         }
       }
     }
