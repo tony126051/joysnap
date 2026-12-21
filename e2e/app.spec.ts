@@ -43,6 +43,15 @@ async function mockOpenDirectoryDialog(app: ElectronApplication, directory: stri
   }, directory)
 }
 
+async function mockOpenDialog(app: ElectronApplication, filePath: string): Promise<void> {
+  await app.evaluate(async ({ dialog }, path) => {
+    dialog.showOpenDialog = (async () => ({
+      canceled: false,
+      filePaths: [path]
+    })) as typeof dialog.showOpenDialog
+  }, filePath)
+}
+
 async function exportOnce(appWindow: Page): Promise<void> {
   await appWindow.getByRole('button', { name: /匯出/ }).click()
   await appWindow.getByRole('button', { name: '儲存檔案' }).click()
@@ -342,6 +351,33 @@ test('batch exports multiple preset sizes into a folder', async () => {
     expect(data.subarray(1, 4).toString()).toBe('PNG')
   }
 
+  await app.close()
+})
+
+test('opens recent files from the application menu', async () => {
+  const { app, appWindow } = await launchApp()
+
+  const clickMenuItem = async (id: string): Promise<void> => {
+    await app.evaluate(({ Menu }, itemId) => {
+      Menu.getApplicationMenu()?.getMenuItemById(itemId)?.click()
+    }, id)
+  }
+
+  await clickMenuItem('recent-clear')
+
+  await mockOpenDialog(app, join(process.cwd(), 'e2e/fixtures/portrait.jpg'))
+  await appWindow.getByRole('button', { name: /^匯入照片/ }).click()
+  await expect(appWindow.getByText('portrait.jpg').first()).toBeVisible()
+
+  await mockOpenDialog(app, join(process.cwd(), 'e2e/fixtures/landscape-6.jpg'))
+  await appWindow.getByRole('button', { name: '匯入', exact: true }).click()
+  await expect(appWindow.getByText(/1800 × 1200/)).toBeVisible()
+
+  // recent-0 = landscape-6.jpg，recent-1 = portrait.jpg
+  await clickMenuItem('recent-1')
+  await expect(appWindow.getByText('portrait.jpg').first()).toBeVisible()
+
+  await clickMenuItem('recent-clear')
   await app.close()
 })
 

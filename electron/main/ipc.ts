@@ -8,7 +8,13 @@ import {
   type SaveImageRequest
 } from '../../src/types/ipc'
 import { IMAGE_EXTENSIONS, mimeTypeFromFileName } from '../../src/types/image'
-import { currentMenuLanguage, setMenuLanguage, type MenuLanguage } from './menu'
+import {
+  currentMenuLanguage,
+  refreshApplicationMenu,
+  setMenuLanguage,
+  type MenuLanguage
+} from './menu'
+import { addRecentFile } from './recentFiles'
 
 const SAVE_FILTERS: Record<SaveImageRequest['mimeType'], { name: string; extensions: string[] }> = {
   'image/png': { name: 'PNG', extensions: ['png'] },
@@ -105,6 +111,8 @@ export function registerIpcHandlers(): void {
 
     const name = basename(filePath)
     const data = await readFile(filePath)
+    addRecentFile(filePath)
+    refreshApplicationMenu()
     return {
       path: filePath,
       name,

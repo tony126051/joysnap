@@ -277,13 +277,15 @@ src/
     cutout/       # 去背 worker、遮罩、筆刷、邊緣
     background/   # 背景模式與渲染
     adjustments/  # 濾鏡、滑桿、預設集
-    export/       # 尺寸範本、編碼、原生存檔
-    drafts/       # IndexedDB 草稿
+    masks/        # 局部遮罩（線性／徑向／主體／筆刷）
+    denoise/      # PureSignal 降噪
+    export/       # 尺寸範本、編碼、原生存檔、批次匯出
+    drafts/       # IndexedDB 多草稿管理
   components/     # 通用 UI
   stores/         # Zustand slices
   lib/            # 影像工具（canvas、blob、顏色）
   workers/        # segmentation.worker.ts
-  i18n/
+  i18n/           # zh-TW／zh-CN／en／ja
   types/
 ```
 

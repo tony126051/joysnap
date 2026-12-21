@@ -223,6 +223,15 @@ function AppContent() {
   }, [handleNativeImport])
 
   useEffect(() => {
+    return window.joysnap.onRecentFile((opened) => {
+      const file = new File([Uint8Array.from(opened.data)], opened.name, {
+        type: opened.mimeType
+      })
+      void handleFile(file)
+    })
+  }, [handleFile])
+
+  useEffect(() => {
     const onPaste = (event: ClipboardEvent): void => {
       const item = Array.from(event.clipboardData?.items ?? []).find((entry) =>
         entry.type.startsWith('image/')

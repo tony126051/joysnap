@@ -13,13 +13,14 @@ JoySnap 是以 **TypeScript** 開發的桌面大頭貼製作工具，支援 **Wi
 
 ### 功能
 
-- **拍攝／匯入**：相機拍攝（鏡像、倒數、裝置切換）、JPG／PNG／WebP／HEIC／RAW（ARW 等）、EXIF 轉正
+- **拍攝／匯入**：相機拍攝（鏡像、倒數、裝置切換、連拍挑選）、JPG／PNG／WebP／HEIC／RAW（ARW 等）、EXIF 轉正
 - **編輯**：1:1／4:5／3:4／16:9 裁切、縮放、旋轉、翻轉、方形／圓形遮罩
 - **AI 去背**：一鍵去背、筆刷微調、羽化、邊緣位移、進度與取消
+- **局部遮罩**：線性／徑向／主體／筆刷遮罩、反轉、每個遮罩獨立的局部調整
 - **背景**：透明、純色、漸層、模糊原圖、原圖、自訂圖片
-- **調整**：亮度／對比／飽和度／色溫、銳化、柔化、六種濾鏡、比較模式
-- **匯出**：PNG／JPEG／WebP、常用尺寸、自訂尺寸、圓形輸出、原生存檔對話框
-- **其他**：Undo／Redo、草稿自動保存、zh-TW／en 介面、深色模式
+- **調整**：色調／色彩／存在感、曲線、HSL、顏色分級、PureSignal 降噪、銳化、柔化、多種濾鏡與特效、比較模式
+- **匯出**：PNG／JPEG／WebP、常用尺寸、自訂尺寸、圓形輸出、批次匯出多尺寸、原生存檔對話框
+- **其他**：Undo／Redo、多草稿管理、最近開啟檔案、zh-TW／zh-CN／en／ja 介面、深色模式
 
 ### 狀態
 
@@ -82,13 +83,14 @@ JoySnap is a desktop avatar editor written in **TypeScript** for **Windows, macO
 
 ### Features
 
-- **Capture / import**: webcam capture (mirror, countdown, device switch), JPG/PNG/WebP/HEIC/RAW (ARW and more), EXIF orientation
+- **Capture / import**: webcam capture (mirror, countdown, device switch, burst selection), JPG/PNG/WebP/HEIC/RAW (ARW and more), EXIF orientation
 - **Editing**: 1:1 / 4:5 / 3:4 / 16:9 crop, zoom, rotate, flip, square/circle masks
 - **AI cutout**: one-click background removal, brush refinement, feather, edge shift, progress and cancel
+- **Local masks**: linear/radial/subject/brush masks, invert, per-mask adjustments
 - **Backgrounds**: transparent, solid, gradient, blurred original, original, custom image
-- **Adjustments**: brightness/contrast/saturation/temperature, sharpen, smooth, six filters, compare mode
-- **Export**: PNG/JPEG/WebP, common sizes, custom size, circular output, native save dialog
-- **Extras**: undo/redo, draft autosave, zh-TW/en UI, dark mode
+- **Adjustments**: tone/color/presence, curves, HSL, color grading, PureSignal denoise, sharpen, smooth, many filters and effects, compare mode
+- **Export**: PNG/JPEG/WebP, common sizes, custom size, circular output, batch export of multiple sizes, native save dialog
+- **Extras**: undo/redo, multi-draft management, recent files, zh-TW/zh-CN/en/ja UI, dark mode
 
 ### Status
 

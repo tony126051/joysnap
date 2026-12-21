@@ -32,6 +32,7 @@ function createApi(overrides: Partial<JoySnapAPI> = {}): JoySnapAPI {
     saveImageDialog: vi.fn().mockResolvedValue(null),
     saveBatchImages: vi.fn().mockResolvedValue(null),
     onMenuAction: vi.fn().mockReturnValue(() => {}),
+    onRecentFile: vi.fn().mockReturnValue(() => {}),
     ...overrides
   }
 }

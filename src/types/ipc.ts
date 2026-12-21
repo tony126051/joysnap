@@ -5,7 +5,8 @@ export const IPC = {
   openImageDialog: 'dialog:open-image',
   saveImageDialog: 'dialog:save-image',
   saveBatchImages: 'dialog:save-batch-images',
-  menuAction: 'menu:action'
+  menuAction: 'menu:action',
+  openRecentFile: 'menu:open-recent-file'
 } as const
 
 export type MenuAction = 'open-image' | 'save-image'
@@ -42,4 +43,5 @@ export interface JoySnapAPI {
   saveImageDialog: (request: SaveImageRequest) => Promise<string | null>
   saveBatchImages: (request: SaveBatchImagesRequest) => Promise<string[] | null>
   onMenuAction: (callback: (action: MenuAction) => void) => () => void
+  onRecentFile: (callback: (file: OpenedImageFile) => void) => () => void
 }
