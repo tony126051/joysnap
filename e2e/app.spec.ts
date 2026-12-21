@@ -488,3 +488,17 @@ test('applies a PureSignal preset and exports', async () => {
   expect(existsSync(savePath)).toBe(true)
   await app.close()
 })
+
+test('imports a Sony ARW file', async () => {
+  test.setTimeout(180_000)
+  const fixture = process.env.JOYSNAP_ARW_FIXTURE
+  test.skip(!fixture, 'set JOYSNAP_ARW_FIXTURE to a RAW file')
+  const { app, appWindow } = await launchApp()
+  appWindow.on('console', (message) => console.log('console:', message.type(), message.text()))
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles(fixture!)
+  await expect(appWindow.getByText(/×/).first()).toBeVisible({ timeout: 120_000 })
+  await expect(appWindow.getByRole('button', { name: /匯出/ })).toBeEnabled()
+
+  await app.close()
+})
