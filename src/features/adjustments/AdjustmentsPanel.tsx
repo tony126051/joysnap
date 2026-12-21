@@ -3,11 +3,14 @@ import { RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { HistorySlider } from '@/components/history-slider'
 import { useEditorStore, historyTransactionHandlers } from '@/stores/editorStore'
+import { ColorGradePanel } from './ColorGradePanel'
+import { CurveEditor } from './CurveEditor'
 import { Histogram } from './Histogram'
-import { FILTER_PRESETS, type Adjustments } from './types'
+import { HslPanel } from './HslPanel'
+import { FILTER_PRESETS, type NumericAdjustmentKey } from './types'
 
 interface AdjustmentRow {
-  key: keyof Adjustments
+  key: NumericAdjustmentKey
   min: number
   max: number
 }
@@ -137,6 +140,10 @@ export function AdjustmentsPanel() {
           })}
         </section>
       ))}
+
+      <CurveEditor />
+      <HslPanel />
+      <ColorGradePanel />
 
       <Button variant="outline" size="sm" className="w-full" onClick={resetAdjustments}>
         <RotateCcw aria-hidden="true" />

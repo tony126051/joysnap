@@ -1,8 +1,11 @@
 import { createCanvas } from '@/lib/canvas'
+import { applyColorGrade } from './colorGrade'
 import { comicize } from './comic'
+import { applyCurve } from './curve'
 import { emboss } from './emboss'
 import { glitch } from './glitch'
 import { halftone } from './halftone'
+import { applyHsl } from './hsl'
 import { lineArtize } from './lineArt'
 import { applyLocalContrast } from './localContrast'
 import { neon } from './neon'
@@ -11,7 +14,7 @@ import { oilPaint } from './oilPaint'
 import { pixelate } from './pixelate'
 import { applyDehaze, applyVibrance } from './presence'
 import { applyTone, hasToneChanges } from './tone'
-import { isDefaultAdjustments, type Adjustments } from './types'
+import { DEFAULT_ADJUSTMENTS, isDefaultAdjustments, type Adjustments } from './types'
 import { vintage } from './vintage'
 import { watercolor } from './watercolor'
 
@@ -170,6 +173,9 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
     hasToneChanges(adjustments) ||
     adjustments.vibrance !== 0 ||
     adjustments.dehaze !== 0 ||
+    adjustments.curve !== DEFAULT_ADJUSTMENTS.curve ||
+    adjustments.hsl !== DEFAULT_ADJUSTMENTS.hsl ||
+    adjustments.colorGrade !== DEFAULT_ADJUSTMENTS.colorGrade ||
     effects.some(([strength]) => strength > 0)
 
   if (needsPixelPass) {
@@ -177,6 +183,9 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
     applyTone(imageData, adjustments)
     applyVibrance(imageData, adjustments.vibrance)
     applyDehaze(imageData, adjustments.dehaze)
+    applyHsl(imageData, adjustments.hsl)
+    applyColorGrade(imageData, adjustments.colorGrade)
+    applyCurve(imageData, adjustments.curve)
     for (const [strength, effect] of effects) {
       if (strength > 0) {
         effect(imageData, strength)
