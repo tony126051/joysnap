@@ -140,4 +140,20 @@ describe('applyAdjustments', () => {
 
     expect(context.putImageData).toHaveBeenCalled()
   })
+
+  it('sharpens with a mask and reduces noise', () => {
+    const canvas = createCanvas(5, 5)
+    const context = createContext()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context)
+
+    applyAdjustments(canvas, {
+      ...DEFAULT_ADJUSTMENTS,
+      sharpen: 50,
+      sharpenMask: 100,
+      noiseLuma: 40,
+      noiseColor: 40
+    })
+
+    expect(context.putImageData).toHaveBeenCalled()
+  })
 })

@@ -132,6 +132,7 @@ const zhTW = {
       detail: '細節',
       effects: '特效'
     },
+    histogram: '直方圖',
     filters: {
       original: '原圖',
       bright: '明亮',
@@ -163,6 +164,9 @@ const zhTW = {
     clarity: '清晰度',
     dehaze: '去朦朧',
     texture: '紋理',
+    noiseLuma: '雜色減少（亮度）',
+    noiseColor: '雜色減少（色彩）',
+    sharpenMask: '銳利化遮罩',
     sharpen: '銳化',
     smooth: '柔化',
     comic: '漫畫化',

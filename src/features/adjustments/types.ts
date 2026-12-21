@@ -26,6 +26,9 @@ export interface Adjustments {
   clarity: number
   dehaze: number
   texture: number
+  noiseLuma: number
+  noiseColor: number
+  sharpenMask: number
 }
 
 export const DEFAULT_ADJUSTMENTS: Adjustments = {
@@ -53,7 +56,10 @@ export const DEFAULT_ADJUSTMENTS: Adjustments = {
   vibrance: 0,
   clarity: 0,
   dehaze: 0,
-  texture: 0
+  texture: 0,
+  noiseLuma: 0,
+  noiseColor: 0,
+  sharpenMask: 0
 }
 
 export type FilterId =
@@ -131,7 +137,10 @@ export function resolveAdjustments(filterId: FilterId | null, manual: Adjustment
     vibrance: clamp(base.vibrance + manual.vibrance, -100, 100),
     clarity: clamp(base.clarity + manual.clarity, 0, 100),
     dehaze: clamp(base.dehaze + manual.dehaze, -100, 100),
-    texture: clamp(base.texture + manual.texture, 0, 100)
+    texture: clamp(base.texture + manual.texture, 0, 100),
+    noiseLuma: clamp(base.noiseLuma + manual.noiseLuma, 0, 100),
+    noiseColor: clamp(base.noiseColor + manual.noiseColor, 0, 100),
+    sharpenMask: clamp(base.sharpenMask + manual.sharpenMask, 0, 100)
   }
 }
 

@@ -6,6 +6,7 @@ import { halftone } from './halftone'
 import { lineArtize } from './lineArt'
 import { applyLocalContrast } from './localContrast'
 import { neon } from './neon'
+import { applyNoiseReduction } from './noiseReduction'
 import { oilPaint } from './oilPaint'
 import { pixelate } from './pixelate'
 import { applyDehaze, applyVibrance } from './presence'
@@ -25,16 +26,38 @@ function applySharpen(
   context: CanvasRenderingContext2D,
   width: number,
   height: number,
-  amount: number
+  amount: number,
+  mask: number
 ): void {
   const imageData = context.getImageData(0, 0, width, height)
   const data = imageData.data
   const source = new Uint8ClampedArray(data)
   const strength = amount * 1.5
+  const maskThreshold = (Math.min(100, Math.max(0, mask)) / 100) * 120
 
   for (let y = 1; y < height - 1; y += 1) {
     for (let x = 1; x < width - 1; x += 1) {
       const index = (y * width + x) * 4
+
+      if (maskThreshold > 0) {
+        let minLuma = 255
+        let maxLuma = 0
+        for (let offsetY = -1; offsetY <= 1; offsetY += 1) {
+          for (let offsetX = -1; offsetX <= 1; offsetX += 1) {
+            const neighbor = ((y + offsetY) * width + (x + offsetX)) * 4
+            const luma =
+              0.299 * (source[neighbor] ?? 0) +
+              0.587 * (source[neighbor + 1] ?? 0) +
+              0.114 * (source[neighbor + 2] ?? 0)
+            minLuma = Math.min(minLuma, luma)
+            maxLuma = Math.max(maxLuma, luma)
+          }
+        }
+        if (maxLuma - minLuma < maskThreshold) {
+          continue
+        }
+      }
+
       for (let channel = 0; channel < 3; channel += 1) {
         const value = source[index + channel] ?? 0
         const neighbors =
@@ -97,8 +120,14 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
     }
   }
 
+  if (adjustments.noiseLuma > 0 || adjustments.noiseColor > 0) {
+    const imageData = workingContext.getImageData(0, 0, width, height)
+    applyNoiseReduction(imageData, adjustments.noiseLuma, adjustments.noiseColor)
+    workingContext.putImageData(imageData, 0, 0)
+  }
+
   if (adjustments.sharpen > 0) {
-    applySharpen(workingContext, width, height, adjustments.sharpen / 100)
+    applySharpen(workingContext, width, height, adjustments.sharpen / 100, adjustments.sharpenMask)
   }
 
   const effects: Array<[number, (image: ImageData, strength: number) => ImageData]> = [

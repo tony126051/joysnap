@@ -135,6 +135,7 @@ const en: TranslationResources = {
       detail: 'Detail',
       effects: 'Effects'
     },
+    histogram: 'Histogram',
     filters: {
       original: 'Original',
       bright: 'Bright',
@@ -166,6 +167,9 @@ const en: TranslationResources = {
     clarity: 'Clarity',
     dehaze: 'Dehaze',
     texture: 'Texture',
+    noiseLuma: 'Noise reduction (luma)',
+    noiseColor: 'Noise reduction (color)',
+    sharpenMask: 'Sharpening mask',
     sharpen: 'Sharpen',
     smooth: 'Smooth',
     comic: 'Comic',
