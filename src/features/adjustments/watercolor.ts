@@ -2,7 +2,7 @@ import { clampByte, hashNoise } from '@/lib/math'
 
 function medianOfNine(values: number[]): number {
   values.sort((a, b) => a - b)
-  return values[4] ?? 0
+  return values[4]!
 }
 
 /** 水彩：中值濾波 + 邊緣加深 + 紙紋顆粒 */
@@ -21,7 +21,7 @@ export function watercolor(imageData: ImageData, strength: number): ImageData {
       0.299 * data[offset]! + 0.587 * data[offset + 1]! + 0.114 * data[offset + 2]!
     )
   }
-  const grayAt = (x: number, y: number): number => gray[y * width + x] ?? 0
+  const grayAt = (x: number, y: number): number => gray[y * width + x]!
 
   for (let y = 1; y < height - 1; y += 1) {
     for (let x = 1; x < width - 1; x += 1) {
@@ -57,7 +57,7 @@ export function watercolor(imageData: ImageData, strength: number): ImageData {
 
       for (let channel = 0; channel < 3; channel += 1) {
         const original = data[offset + channel]!
-        const paper = (medians[channel] ?? original) * (1 - 0.25 * ink) + grain
+        const paper = medians[channel]! * (1 - 0.25 * ink) + grain
         output[offset + channel] = clampByte(original + (paper - original) * amount)
       }
     }

@@ -17,6 +17,15 @@ export interface Adjustments {
   neon: number
   oilPaint: number
   watercolor: number
+  exposure: number
+  highlights: number
+  shadows: number
+  whites: number
+  blacks: number
+  vibrance: number
+  clarity: number
+  dehaze: number
+  texture: number
 }
 
 export const DEFAULT_ADJUSTMENTS: Adjustments = {
@@ -35,7 +44,16 @@ export const DEFAULT_ADJUSTMENTS: Adjustments = {
   emboss: 0,
   neon: 0,
   oilPaint: 0,
-  watercolor: 0
+  watercolor: 0,
+  exposure: 0,
+  highlights: 0,
+  shadows: 0,
+  whites: 0,
+  blacks: 0,
+  vibrance: 0,
+  clarity: 0,
+  dehaze: 0,
+  texture: 0
 }
 
 export type FilterId =
@@ -104,7 +122,16 @@ export function resolveAdjustments(filterId: FilterId | null, manual: Adjustment
     emboss: clamp(base.emboss + manual.emboss, 0, 100),
     neon: clamp(base.neon + manual.neon, 0, 100),
     oilPaint: clamp(base.oilPaint + manual.oilPaint, 0, 100),
-    watercolor: clamp(base.watercolor + manual.watercolor, 0, 100)
+    watercolor: clamp(base.watercolor + manual.watercolor, 0, 100),
+    exposure: clamp(base.exposure + manual.exposure, -100, 100),
+    highlights: clamp(base.highlights + manual.highlights, -100, 100),
+    shadows: clamp(base.shadows + manual.shadows, -100, 100),
+    whites: clamp(base.whites + manual.whites, -100, 100),
+    blacks: clamp(base.blacks + manual.blacks, -100, 100),
+    vibrance: clamp(base.vibrance + manual.vibrance, -100, 100),
+    clarity: clamp(base.clarity + manual.clarity, 0, 100),
+    dehaze: clamp(base.dehaze + manual.dehaze, -100, 100),
+    texture: clamp(base.texture + manual.texture, 0, 100)
   }
 }
 
