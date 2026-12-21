@@ -511,3 +511,29 @@ test('imports a Sony ARW file', async () => {
 
   await app.close()
 })
+
+test('moves a radial local mask by dragging on the canvas', async () => {
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await appWindow.getByRole('tab', { name: '遮罩' }).click()
+  await appWindow.getByRole('button', { name: '徑向漸層' }).click()
+
+  const centerX = appWindow.getByRole('slider', { name: '中心 X' })
+  const before = await centerX.getAttribute('aria-valuenow')
+
+  const stage = appWindow.locator('.konvajs-content').first()
+  const box = await stage.boundingBox()
+  if (!box) {
+    throw new Error('找不到畫布')
+  }
+  await appWindow.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await appWindow.mouse.down()
+  await appWindow.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, {
+    steps: 5
+  })
+  await appWindow.mouse.up()
+
+  await expect(centerX).not.toHaveAttribute('aria-valuenow', before ?? '')
+  await app.close()
+})
