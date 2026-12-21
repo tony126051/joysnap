@@ -15,9 +15,7 @@ export function comicize(imageData: ImageData, strength: number): ImageData {
   for (let index = 0; index < pixelCount; index += 1) {
     const offset = index * 4
     gray[index] = Math.round(
-      0.299 * (data[offset] ?? 0) +
-        0.587 * (data[offset + 1] ?? 0) +
-        0.114 * (data[offset + 2] ?? 0)
+      0.299 * data[offset]! + 0.587 * data[offset + 1]! + 0.114 * data[offset + 2]!
     )
   }
 
@@ -25,14 +23,14 @@ export function comicize(imageData: ImageData, strength: number): ImageData {
   const levels = Math.max(4, Math.round(8 - 4 * amount))
   const step = 255 / (levels - 1)
   const output = new Uint8ClampedArray(data)
-  const grayAt = (x: number, y: number): number => gray[y * width + x] ?? 0
+  const grayAt = (x: number, y: number): number => gray[y * width + x]!
 
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const offset = (y * width + x) * 4
 
       for (let channel = 0; channel < 3; channel += 1) {
-        const value = data[offset + channel] ?? 0
+        const value = data[offset + channel]!
         const quantized = Math.round(value / step) * step
         output[offset + channel] = Math.round(value + (quantized - value) * amount)
       }
@@ -57,7 +55,7 @@ export function comicize(imageData: ImageData, strength: number): ImageData {
 
       if (ink > 0) {
         for (let channel = 0; channel < 3; channel += 1) {
-          const value = output[offset + channel] ?? 0
+          const value = output[offset + channel]!
           output[offset + channel] = Math.round(value * (1 - ink) + 18 * ink)
         }
       }

@@ -4,9 +4,12 @@ import { emboss } from './emboss'
 import { glitch } from './glitch'
 import { halftone } from './halftone'
 import { lineArtize } from './lineArt'
+import { applyLocalContrast } from './localContrast'
 import { neon } from './neon'
 import { oilPaint } from './oilPaint'
 import { pixelate } from './pixelate'
+import { applyDehaze, applyVibrance } from './presence'
+import { applyTone, hasToneChanges } from './tone'
 import { isDefaultAdjustments, type Adjustments } from './types'
 import { vintage } from './vintage'
 import { watercolor } from './watercolor'
@@ -110,8 +113,41 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
     [adjustments.oilPaint, oilPaint],
     [adjustments.watercolor, watercolor]
   ]
-  if (effects.some(([strength]) => strength > 0)) {
+
+  // 清晰度／紋理：以模糊版本作為低頻基準
+  if (adjustments.texture > 0 || adjustments.clarity > 0) {
+    const applyClarity = (radiusRatio: number, amount: number): void => {
+      const blurredCanvas = createCanvas(width, height)
+      const blurredContext = blurredCanvas.getContext('2d')
+      if (!blurredContext) {
+        return
+      }
+      blurredContext.filter = `blur(${Math.max(1, Math.min(width, height) * radiusRatio).toFixed(2)}px)`
+      blurredContext.drawImage(working, 0, 0)
+      const base = workingContext.getImageData(0, 0, width, height)
+      const blurred = blurredContext.getImageData(0, 0, width, height)
+      applyLocalContrast(base, blurred, amount)
+      workingContext.putImageData(base, 0, 0)
+    }
+    if (adjustments.texture > 0) {
+      applyClarity(0.006, adjustments.texture / 100)
+    }
+    if (adjustments.clarity > 0) {
+      applyClarity(0.02, adjustments.clarity / 100)
+    }
+  }
+
+  const needsPixelPass =
+    hasToneChanges(adjustments) ||
+    adjustments.vibrance !== 0 ||
+    adjustments.dehaze !== 0 ||
+    effects.some(([strength]) => strength > 0)
+
+  if (needsPixelPass) {
     const imageData = workingContext.getImageData(0, 0, width, height)
+    applyTone(imageData, adjustments)
+    applyVibrance(imageData, adjustments.vibrance)
+    applyDehaze(imageData, adjustments.dehaze)
     for (const [strength, effect] of effects) {
       if (strength > 0) {
         effect(imageData, strength)

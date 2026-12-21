@@ -125,6 +125,13 @@ const zhTW = {
   },
   adjust: {
     filter: '濾鏡',
+    groups: {
+      tone: '色調',
+      color: '色彩',
+      presence: '存在感',
+      detail: '細節',
+      effects: '特效'
+    },
     filters: {
       original: '原圖',
       bright: '明亮',
@@ -147,6 +154,15 @@ const zhTW = {
     contrast: '對比',
     saturation: '飽和度',
     temperature: '色溫',
+    exposure: '曝光',
+    highlights: '亮部',
+    shadows: '陰影',
+    whites: '白色',
+    blacks: '黑色',
+    vibrance: '自然飽和度',
+    clarity: '清晰度',
+    dehaze: '去朦朧',
+    texture: '紋理',
     sharpen: '銳化',
     smooth: '柔化',
     comic: '漫畫化',

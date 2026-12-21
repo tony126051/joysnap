@@ -128,6 +128,13 @@ const en: TranslationResources = {
   },
   adjust: {
     filter: 'Filter',
+    groups: {
+      tone: 'Tone',
+      color: 'Color',
+      presence: 'Presence',
+      detail: 'Detail',
+      effects: 'Effects'
+    },
     filters: {
       original: 'Original',
       bright: 'Bright',
@@ -150,6 +157,15 @@ const en: TranslationResources = {
     contrast: 'Contrast',
     saturation: 'Saturation',
     temperature: 'Temperature',
+    exposure: 'Exposure',
+    highlights: 'Highlights',
+    shadows: 'Shadows',
+    whites: 'Whites',
+    blacks: 'Blacks',
+    vibrance: 'Vibrance',
+    clarity: 'Clarity',
+    dehaze: 'Dehaze',
+    texture: 'Texture',
     sharpen: 'Sharpen',
     smooth: 'Smooth',
     comic: 'Comic',

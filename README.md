@@ -140,3 +140,5 @@ If the app exits unexpectedly, the main process writes the reason to `crash.log`
 - Linux: `~/.config/joysnap/crash.log`
 - Windows: `%APPDATA%\joysnap\crash.log`
 - macOS: `~/Library/Application Support/joysnap/crash.log`
+
+This version runs with hardware acceleration disabled (software rendering) to avoid stalls seen with some integrated-GPU drivers after heavy canvas use.
