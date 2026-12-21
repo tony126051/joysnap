@@ -54,9 +54,7 @@ const GROUPS: AdjustmentGroup[] = [
     rows: [
       { key: 'sharpen', min: 0, max: 100 },
       { key: 'sharpenMask', min: 0, max: 100 },
-      { key: 'smooth', min: 0, max: 100 },
-      { key: 'noiseLuma', min: 0, max: 100 },
-      { key: 'noiseColor', min: 0, max: 100 }
+      { key: 'smooth', min: 0, max: 100 }
     ]
   },
   {

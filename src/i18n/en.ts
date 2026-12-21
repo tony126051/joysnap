@@ -73,6 +73,7 @@ const en: TranslationResources = {
     crop: 'Crop',
     cutout: 'Cutout',
     adjust: 'Adjust',
+    pureSignalShort: 'Pure',
     aspect: 'Aspect ratio',
     zoom: 'Zoom',
     rotate: 'Rotate',
@@ -259,6 +260,13 @@ const en: TranslationResources = {
     step2: 'Crop, remove the background, pick a background',
     step3: 'Choose a size and export',
     dismiss: 'Got it'
+  },
+  pureSignal: {
+    hint: 'PureSignal targets high-ISO noise: keep detail while reducing grain and color speckles.',
+    presets: 'Presets',
+    presetNames: { light: 'Light', medium: 'Medium', strong: 'Strong' },
+    reset: 'Turn denoise off',
+    detailHint: 'Denoise first, then fine-tune sharpening and clarity in Adjust.'
   },
   a11y: {
     notificationClose: 'Close notification',

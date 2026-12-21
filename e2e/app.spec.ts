@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import axe from 'axe-core'
@@ -471,5 +471,20 @@ test('activates the keyboard skip link', async () => {
   await appWindow.keyboard.press('Enter')
   await expect(appWindow.locator('#main-content')).toBeFocused()
 
+  await app.close()
+})
+
+test('applies a PureSignal preset and exports', async () => {
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await appWindow.getByRole('tab', { name: '純化' }).click()
+  await appWindow.getByRole('button', { name: '中度' }).click()
+
+  const savePath = outputPath(`joysnap-puresignal-${Date.now()}.png`)
+  await mockSaveDialog(app, savePath)
+  await exportOnce(appWindow)
+
+  expect(existsSync(savePath)).toBe(true)
   await app.close()
 })

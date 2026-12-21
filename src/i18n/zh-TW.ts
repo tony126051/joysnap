@@ -70,6 +70,7 @@ const zhTW = {
     crop: '裁切',
     cutout: '去背',
     adjust: '調整',
+    pureSignalShort: '純化',
     aspect: '裁切比例',
     zoom: '縮放',
     rotate: '旋轉',
@@ -255,6 +256,13 @@ const zhTW = {
     step2: '裁切、去背、換背景',
     step3: '選尺寸並匯出',
     dismiss: '知道了'
+  },
+  pureSignal: {
+    hint: 'PureSignal 專注於高 ISO 雜訊：保留細節，壓低顆粒與色彩斑點。',
+    presets: '預設',
+    presetNames: { light: '輕度', medium: '中度', strong: '強度' },
+    reset: '關閉降噪',
+    detailHint: '建議先降噪，再到「調整」微調銳化與清晰度。'
   },
   a11y: {
     notificationClose: '關閉通知',
