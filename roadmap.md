@@ -336,8 +336,8 @@
 - [ ] 帳號與雲端同步（opt-in）
 
 ### RAW 匯入與影像管線
-- [ ] Sony ARW 等 RAW 匯入（LibRaw WASM 或原生解碼）
-- [ ] 白平衡、曝光與去馬賽克管線
+- [x] Sony ARW 等 RAW 匯入（LibRaw WASM；ARW／CR2／NEF／DNG／RAF／RW2／ORF）
+- [ ] 白平衡、曝光與去馬賽克管線（目前使用 LibRaw 預設 sRGB＋相機白平衡）
 
 ### PureSignal（專業降噪，獨立功能）
 - [ ] 專用降噪面板（獨立於一般調整滑桿）
@@ -379,6 +379,20 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-21 — RAW 匯入（Sony ARW 等）
+
+| 項目 | 內容 |
+|------|------|
+| 新增依賴 | `libraw-wasm` 1.6.0（ISC；LibRaw WASM，於 Web Worker 解碼） |
+| 功能 | ARW／CR2／NEF／DNG／RAF／RW2／ORF 匯入；輸出 sRGB、使用相機白平衡；RAW 檔案上限 150MB |
+| 驗證 | `typecheck`／`lint` ✅、**160 單元測試** ✅、E2E：真實 Sony ARW 匯入成功（約 13 秒；fixture 由環境變數提供） |
+| 說明 | 31MB ARW 樣本不進 repo；以 `JOYSNAP_ARW_FIXTURE=/path/to/file.ARW npm run test:e2e` 執行 |
+
+**已知事項**
+
+- RAW 域降噪、專用白平衡／曝光控制仍在 PureSignal 的 roadmap 中。
+- RAW 解碼依賴 WebAssembly 多執行緒（cross-origin isolation 已啟用）。
 
 ### 2026-12-21 — PureSignal 專屬面板
 

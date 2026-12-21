@@ -8,8 +8,10 @@ import {
   resolveImageMimeType,
   validateImageFile
 } from './imageFile'
+import { decodeRawFile } from './rawFile'
 
 vi.mock('heic-to/csp', () => ({ heicTo: vi.fn() }))
+vi.mock('./rawFile', () => ({ decodeRawFile: vi.fn() }))
 
 function createContext(): CanvasRenderingContext2D {
   return { drawImage: vi.fn() } as unknown as CanvasRenderingContext2D
@@ -86,7 +88,7 @@ describe('validateImageFile', () => {
   it('rejects files over the size limit', () => {
     expect(() =>
       validateImageFile({ name: 'a.jpg', type: 'image/jpeg', size: 26 * 1024 * 1024 })
-    ).toThrow(/25MB/)
+    ).toThrow(/檔案過大/)
   })
 
   it('rejects unsupported types', () => {
@@ -163,5 +165,40 @@ describe('loadImageSource', () => {
     await expect(
       loadImageSource(new File(['data'], 'a.jpg', { type: 'image/jpeg' }))
     ).rejects.toMatchObject({ code: 'DECODE_FAILED' })
+  })
+})
+
+describe('RAW files', () => {
+  it('allows larger RAW files', () => {
+    expect(validateImageFile({ name: 'a.arw', type: '', size: 31 * 1024 * 1024 })).toBe(
+      'image/x-sony-arw'
+    )
+  })
+
+  it('decodes RAW files through the RAW decoder', async () => {
+    const bitmap = { width: 100, height: 50, close: vi.fn() }
+    vi.mocked(decodeRawFile).mockResolvedValueOnce({
+      blob: new Blob(['x'], { type: 'image/png' }),
+      width: 100,
+      height: 50
+    })
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => bitmap as unknown as ImageBitmap)
+    )
+    setUpCanvas()
+
+    const loaded = await loadImageSource(new File(['data'], 'IMG_0001.ARW'))
+
+    expect(decodeRawFile).toHaveBeenCalled()
+    expect(loaded.mimeType).toBe('image/png')
+  })
+
+  it('wraps RAW decoder failures in an ImageLoadError', async () => {
+    vi.mocked(decodeRawFile).mockRejectedValueOnce(new Error('bad raw'))
+
+    await expect(loadImageSource(new File(['data'], 'a.arw'))).rejects.toMatchObject({
+      code: 'RAW_DECODE_FAILED'
+    })
   })
 })

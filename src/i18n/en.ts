@@ -35,7 +35,7 @@ const en: TranslationResources = {
     camera: 'Use camera',
     cameraHint: 'Countdown, mirrored preview, safe-area guides',
     import: 'Import photo',
-    importHint: 'JPG, PNG, WebP and HEIC supported',
+    importHint: 'JPG, PNG, WebP, HEIC and RAW supported',
     pickFile: 'Or choose a file…',
     fileInputLabel: 'Import a photo from file',
     privacy: 'Everything is processed on your computer. Nothing is uploaded.'
@@ -239,11 +239,13 @@ const en: TranslationResources = {
   },
   errors: {
     EMPTY_FILE: 'The file is empty. Choose another photo.',
-    FILE_TOO_LARGE: 'The file is larger than 25MB. Compress it and try again.',
-    UNSUPPORTED_TYPE: 'Unsupported file format. Use JPG, PNG, WebP or HEIC.',
+    FILE_TOO_LARGE: 'The file is too large. Compress it or choose a smaller file.',
+    UNSUPPORTED_TYPE: 'Unsupported file format. Use JPG, PNG, WebP, HEIC or RAW.',
     DECODE_FAILED: 'Could not read the photo. The file may be corrupted.',
     HEIC_DECODE_FAILED:
       'Could not decode the HEIC photo. The file may be corrupted or unsupported.',
+    RAW_DECODE_FAILED:
+      'Could not decode the RAW file. The camera format may be unsupported or the file corrupted.',
     ENCODE_FAILED: 'Image processing failed. Please try again.'
   },
   draft: {

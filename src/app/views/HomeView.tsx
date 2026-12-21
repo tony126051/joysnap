@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Camera, ImagePlus, Lock, Trash2 } from 'lucide-react'
 import { FirstRunGuide } from '@/components/first-run-guide'
+import { IMAGE_EXTENSIONS } from '@/types/image'
 
 interface HomeViewProps {
   onOpenCamera: () => void
@@ -87,7 +88,7 @@ export function HomeView({
       <input
         ref={fileInputRef}
         type="file"
-        accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
+        accept={IMAGE_EXTENSIONS.map((extension) => `.${extension}`).join(',')}
         aria-label={t('home.fileInputLabel')}
         className="sr-only"
         onChange={(event) => {

@@ -13,7 +13,7 @@ JoySnap 是以 **TypeScript** 開發的桌面大頭貼製作工具，支援 **Wi
 
 ### 功能
 
-- **拍攝／匯入**：相機拍攝（鏡像、倒數、裝置切換）、JPG／PNG／WebP／HEIC、EXIF 轉正
+- **拍攝／匯入**：相機拍攝（鏡像、倒數、裝置切換）、JPG／PNG／WebP／HEIC／RAW（ARW 等）、EXIF 轉正
 - **編輯**：1:1／4:5／3:4／16:9 裁切、縮放、旋轉、翻轉、方形／圓形遮罩
 - **AI 去背**：一鍵去背、筆刷微調、羽化、邊緣位移、進度與取消
 - **背景**：透明、純色、漸層、模糊原圖、原圖、自訂圖片
@@ -82,7 +82,7 @@ JoySnap is a desktop avatar editor written in **TypeScript** for **Windows, macO
 
 ### Features
 
-- **Capture / import**: webcam capture (mirror, countdown, device switch), JPG/PNG/WebP/HEIC, EXIF orientation
+- **Capture / import**: webcam capture (mirror, countdown, device switch), JPG/PNG/WebP/HEIC/RAW (ARW and more), EXIF orientation
 - **Editing**: 1:1 / 4:5 / 3:4 / 16:9 crop, zoom, rotate, flip, square/circle masks
 - **AI cutout**: one-click background removal, brush refinement, feather, edge shift, progress and cancel
 - **Backgrounds**: transparent, solid, gradient, blurred original, original, custom image

@@ -23,7 +23,8 @@ export default defineConfig({
         'src/features/denoise/*.ts',
         'src/features/editor/transform.ts',
         'src/features/export/exportImage.ts',
-        'src/features/import/imageFile.ts'
+        'src/features/import/imageFile.ts',
+        'src/features/import/rawFile.ts'
       ],
       reporter: ['text', 'html'],
       thresholds: {

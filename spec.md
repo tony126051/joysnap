@@ -44,7 +44,7 @@ JoySnap 是一個以 **TypeScript** 開發的跨平台桌面「大頭貼製作�
 - 提供好用的去背與背景更換，結果可直接用於社群與履歷。
 - 全程本機處理，零影像上傳。
 - 在 Windows、macOS、Linux 上提供一致的操作體驗。
-- 支援 HEIC／HEIF（iPhone 常見格式）匯入。
+- 支援 HEIC／HEIF（iPhone 常見格式）與 RAW（ARW／CR2／NEF／DNG 等）匯入。
 
 ### 3.2 非目標 (Non-goals，v1 不做)
 
@@ -114,6 +114,7 @@ JoySnap 是一個以 **TypeScript** 開發的跨平台桌面「大頭貼製作�
 | FR-SRC-06 | 依 EXIF Orientation 正確轉正照片（JPEG 等以 `createImageBitmap`；HEIC 依 libheif 的 irot／imir 轉換） | M      |
 | FR-SRC-07 | 匯入時將影像正規化（最長邊上限 4096px），避免記憶體問題                                               | M      |
 | FR-SRC-08 | 透過系統「開啟檔案」選單／對話框匯入                                                                  | S      |
+| FR-SRC-09 | 支援 RAW 匯入（ARW／CR2／NEF／DNG／RAF／RW2／ORF），解碼為 sRGB                                              | S      |
 
 ### 6.2 拍攝體驗 (CAM)
 
@@ -412,7 +413,7 @@ interface ExportPreset {
 | 無可用相機裝置     | 裝置列舉為空                | 隱藏相機入口，僅顯示匯入                     |
 | 檔案格式不支援     | MIME / 副檔名               | 錯誤提示，列出支援格式                       |
 | HEIC 解碼失敗      | 解碼器例外                  | 提示檔案可能損毀或不受支援，允許改選其他照片 |
-| 檔案過大（> 25MB） | size 檢查                   | 拒絕並建議壓縮                               |
+| 檔案過大（> 25MB；RAW 150MB） | size 檢查                   | 拒絕並建議壓縮                               |
 | 影像解析度過大     | 最長邊 > 4096               | 匯入時等比縮圖                               |
 | 去背模型下載失敗   | fetch / worker error        | 重試按鈕；其他功能不受影響                   |
 | 去背 worker 崩潰   | worker onerror              | 重試一次，仍失敗則停用並提示                 |

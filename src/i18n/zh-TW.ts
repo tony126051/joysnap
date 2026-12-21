@@ -32,7 +32,7 @@ const zhTW = {
     camera: '使用相機拍攝',
     cameraHint: '倒數計時、鏡像預覽、安全區輔助框',
     import: '匯入照片',
-    importHint: '支援 JPG、PNG、WebP、HEIC',
+    importHint: '支援 JPG、PNG、WebP、HEIC、RAW',
     pickFile: '或從檔案選取…',
     fileInputLabel: '從檔案匯入照片',
     privacy: '所有影像處理都在你的電腦上完成，不會上傳。'
@@ -236,10 +236,11 @@ const zhTW = {
   },
   errors: {
     EMPTY_FILE: '檔案是空的，請選擇其他照片。',
-    FILE_TOO_LARGE: '檔案超過 25MB，請先壓縮後再匯入。',
-    UNSUPPORTED_TYPE: '不支援這個檔案格式，請使用 JPG、PNG、WebP 或 HEIC。',
+    FILE_TOO_LARGE: '檔案過大，請先壓縮或改用較小的檔案。',
+    UNSUPPORTED_TYPE: '不支援這個檔案格式，請使用 JPG、PNG、WebP、HEIC 或 RAW。',
     DECODE_FAILED: '無法讀取照片，檔案可能損毀。',
     HEIC_DECODE_FAILED: '無法解碼 HEIC 照片，檔案可能損毀或不受支援。',
+    RAW_DECODE_FAILED: '無法解碼 RAW 檔，相機格式可能不受支援或檔案損毀。',
     ENCODE_FAILED: '影像處理失敗，請再試一次。'
   },
   draft: {
