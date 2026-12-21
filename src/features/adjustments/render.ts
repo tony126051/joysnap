@@ -14,6 +14,7 @@ import { waveletDenoise } from '@/features/denoise/waveletDenoise'
 import { oilPaint } from './oilPaint'
 import { pixelate } from './pixelate'
 import { applyDehaze, applyVibrance } from './presence'
+import { guidedFilter } from './skinSmoothing'
 import { applyTone, hasToneChanges } from './tone'
 import { DEFAULT_ADJUSTMENTS, isDefaultAdjustments, type Adjustments } from './types'
 import { vintage } from './vintage'
@@ -112,14 +113,20 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
   }
 
   if (adjustments.smooth > 0) {
-    const blurred = createCanvas(width, height)
-    const blurredContext = blurred.getContext('2d')
-    if (blurredContext) {
-      const radius = Math.max(0.5, (adjustments.smooth / 100) * Math.max(width, height) * 0.008)
-      blurredContext.filter = `blur(${radius.toFixed(2)}px)`
-      blurredContext.drawImage(working, 0, 0)
-      workingContext.globalAlpha = (adjustments.smooth / 100) * 0.75
-      workingContext.drawImage(blurred, 0, 0)
+    // 在較小的解析度做 guided filter（保邊緣磨皮），再放大與原圖混合
+    const scale = Math.min(1, 1024 / Math.max(width, height, 1))
+    const smoothWidth = Math.max(1, Math.round(width * scale))
+    const smoothHeight = Math.max(1, Math.round(height * scale))
+    const smoothed = createCanvas(smoothWidth, smoothHeight)
+    const smoothedContext = smoothed.getContext('2d')
+    if (smoothedContext) {
+      smoothedContext.drawImage(working, 0, 0, smoothWidth, smoothHeight)
+      const imageData = smoothedContext.getImageData(0, 0, smoothWidth, smoothHeight)
+      const radius = Math.max(2, Math.round(Math.min(smoothWidth, smoothHeight) * 0.02))
+      guidedFilter(imageData, radius, 60)
+      smoothedContext.putImageData(imageData, 0, 0)
+      workingContext.globalAlpha = (adjustments.smooth / 100) * 0.8
+      workingContext.drawImage(smoothed, 0, 0, width, height)
       workingContext.globalAlpha = 1
     }
   }
