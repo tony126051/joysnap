@@ -1,7 +1,15 @@
 import { useStore } from 'zustand'
 import { create } from 'zustand'
 import { temporal, type TemporalState } from 'zundo'
-import { DEFAULT_ADJUSTMENTS, type Adjustments, type FilterId } from '@/features/adjustments/types'
+import {
+  DEFAULT_ADJUSTMENTS,
+  type Adjustments,
+  type FilterId,
+  type NumericAdjustmentKey
+} from '@/features/adjustments/types'
+import type { ColorGradeChannel, ColorGradeKey } from '@/features/adjustments/colorGrade'
+import type { CurveChannel, CurvePoint } from '@/features/adjustments/curve'
+import type { ColorRange, HslBand } from '@/features/adjustments/hsl'
 import { DEFAULT_BACKGROUND, type BackgroundState } from '@/features/background/types'
 import {
   DEFAULT_BRUSH,
@@ -49,9 +57,12 @@ interface EditorState {
   setBackground: (partial: Partial<BackgroundState>) => void
   setBackgroundImage: (image: ImageBitmap | null) => void
   setBrush: (partial: Partial<BrushState>) => void
-  setAdjustment: (key: keyof Adjustments, value: number) => void
+  setAdjustment: (key: NumericAdjustmentKey, value: number) => void
   resetAdjustments: () => void
   setFilter: (filterId: FilterId | null) => void
+  setCurve: (channel: CurveChannel, points: CurvePoint[]) => void
+  setHsl: (range: ColorRange, partial: Partial<HslBand>) => void
+  setColorGrade: (channel: ColorGradeKey, partial: Partial<ColorGradeChannel>) => void
   setExportSettings: (settings: Partial<ExportSettings>) => void
 }
 
@@ -156,6 +167,36 @@ export const useEditorStore = create<EditorState>()(
       resetAdjustments: () => set({ adjustments: DEFAULT_ADJUSTMENTS, filterId: null }),
 
       setFilter: (filterId) => set({ filterId }),
+
+      setCurve: (channel, points) =>
+        set((state) => ({
+          adjustments: {
+            ...state.adjustments,
+            curve: { ...state.adjustments.curve, [channel]: points }
+          }
+        })),
+
+      setHsl: (range, partial) =>
+        set((state) => ({
+          adjustments: {
+            ...state.adjustments,
+            hsl: {
+              ...state.adjustments.hsl,
+              [range]: { ...state.adjustments.hsl[range], ...partial }
+            }
+          }
+        })),
+
+      setColorGrade: (channel, partial) =>
+        set((state) => ({
+          adjustments: {
+            ...state.adjustments,
+            colorGrade: {
+              ...state.adjustments.colorGrade,
+              [channel]: { ...state.adjustments.colorGrade[channel], ...partial }
+            }
+          }
+        })),
 
       setExportSettings: (settings) =>
         set((state) => ({ exportSettings: { ...state.exportSettings, ...settings } }))

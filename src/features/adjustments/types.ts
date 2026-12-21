@@ -1,4 +1,7 @@
 import { clamp } from '@/lib/math'
+import { DEFAULT_COLOR_GRADE, type ColorGradeState } from './colorGrade'
+import { DEFAULT_CURVE, type CurveState } from './curve'
+import { DEFAULT_HSL, type HslState } from './hsl'
 
 export interface Adjustments {
   brightness: number
@@ -26,6 +29,12 @@ export interface Adjustments {
   clarity: number
   dehaze: number
   texture: number
+  noiseLuma: number
+  noiseColor: number
+  sharpenMask: number
+  curve: CurveState
+  hsl: HslState
+  colorGrade: ColorGradeState
 }
 
 export const DEFAULT_ADJUSTMENTS: Adjustments = {
@@ -53,8 +62,18 @@ export const DEFAULT_ADJUSTMENTS: Adjustments = {
   vibrance: 0,
   clarity: 0,
   dehaze: 0,
-  texture: 0
+  texture: 0,
+  noiseLuma: 0,
+  noiseColor: 0,
+  sharpenMask: 0,
+  curve: DEFAULT_CURVE,
+  hsl: DEFAULT_HSL,
+  colorGrade: DEFAULT_COLOR_GRADE
 }
+
+export type NumericAdjustmentKey = {
+  [K in keyof Adjustments]: Adjustments[K] extends number ? K : never
+}[keyof Adjustments]
 
 export type FilterId =
   | 'original'
@@ -131,7 +150,13 @@ export function resolveAdjustments(filterId: FilterId | null, manual: Adjustment
     vibrance: clamp(base.vibrance + manual.vibrance, -100, 100),
     clarity: clamp(base.clarity + manual.clarity, 0, 100),
     dehaze: clamp(base.dehaze + manual.dehaze, -100, 100),
-    texture: clamp(base.texture + manual.texture, 0, 100)
+    texture: clamp(base.texture + manual.texture, 0, 100),
+    noiseLuma: clamp(base.noiseLuma + manual.noiseLuma, 0, 100),
+    noiseColor: clamp(base.noiseColor + manual.noiseColor, 0, 100),
+    sharpenMask: clamp(base.sharpenMask + manual.sharpenMask, 0, 100),
+    curve: manual.curve,
+    hsl: manual.hsl,
+    colorGrade: manual.colorGrade
   }
 }
 

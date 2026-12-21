@@ -3,10 +3,14 @@ import { RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { HistorySlider } from '@/components/history-slider'
 import { useEditorStore, historyTransactionHandlers } from '@/stores/editorStore'
-import { FILTER_PRESETS, type Adjustments } from './types'
+import { ColorGradePanel } from './ColorGradePanel'
+import { CurveEditor } from './CurveEditor'
+import { Histogram } from './Histogram'
+import { HslPanel } from './HslPanel'
+import { FILTER_PRESETS, type NumericAdjustmentKey } from './types'
 
 interface AdjustmentRow {
-  key: keyof Adjustments
+  key: NumericAdjustmentKey
   min: number
   max: number
 }
@@ -49,7 +53,10 @@ const GROUPS: AdjustmentGroup[] = [
     titleKey: 'adjust.groups.detail',
     rows: [
       { key: 'sharpen', min: 0, max: 100 },
-      { key: 'smooth', min: 0, max: 100 }
+      { key: 'sharpenMask', min: 0, max: 100 },
+      { key: 'smooth', min: 0, max: 100 },
+      { key: 'noiseLuma', min: 0, max: 100 },
+      { key: 'noiseColor', min: 0, max: 100 }
     ]
   },
   {
@@ -80,6 +87,8 @@ export function AdjustmentsPanel() {
 
   return (
     <div className="space-y-5">
+      <Histogram />
+
       <div className="space-y-2">
         <p className="text-xs font-medium">{t('adjust.filter')}</p>
         <div className="grid grid-cols-3 gap-1">
@@ -131,6 +140,10 @@ export function AdjustmentsPanel() {
           })}
         </section>
       ))}
+
+      <CurveEditor />
+      <HslPanel />
+      <ColorGradePanel />
 
       <Button variant="outline" size="sm" className="w-full" onClick={resetAdjustments}>
         <RotateCcw aria-hidden="true" />
