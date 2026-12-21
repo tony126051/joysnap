@@ -207,6 +207,7 @@ JoySnap 是一個以 **TypeScript** 開發的跨平台桌面「大頭貼製作�
 | FR-DEN-01 | 獨立分頁，含亮度／色彩降噪滑桿                   | S      |
 | FR-DEN-02 | 輕度／中度／強度預設與關閉                       | S      |
 | FR-DEN-03 | RAW 解碼降噪（LibRaw FBDD，可選關／輕／強）；AI 去噪為未來項目 | S      |
+| FR-DEN-04 | 多尺度降噪（à trous 小波軟閾值） | S      |
 
 ---
 

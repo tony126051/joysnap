@@ -342,6 +342,7 @@
 ### PureSignal（專業降噪，獨立功能）
 - [ ] 專用降噪面板（獨立於一般調整滑桿）
 - [x] RAW 域降噪（去馬賽克前）：LibRaw FBDD（關／輕／強）
+- [x] 多尺度小波降噪（à trous）
 - [ ] 高 ISO 預設與 AI 去噪模型評估
 - [ ] 效能、記憶體與基準測試
 
@@ -379,6 +380,15 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-21 — PureSignal：多尺度小波降噪
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | à trous 小波 3 層軟閾值降噪（亮度），保留強邊緣 |
+| 檔案 | `src/features/denoise/waveletDenoise.ts`、`render.ts`、`PureSignalPanel.tsx`、i18n |
+| 驗證 | **165 單元測試** ✅、覆蓋率 96.4% statements／82.9% branches ✅、11 E2E ✅ |
+| 草稿 | schema 升到 **v7** |
 
 ### 2026-12-21 — PureSignal：RAW 域降噪（FBDD）
 

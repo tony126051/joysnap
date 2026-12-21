@@ -32,6 +32,7 @@ export interface Adjustments {
   noiseLuma: number
   noiseColor: number
   sharpenMask: number
+  wavelet: number
   curve: CurveState
   hsl: HslState
   colorGrade: ColorGradeState
@@ -66,6 +67,7 @@ export const DEFAULT_ADJUSTMENTS: Adjustments = {
   noiseLuma: 0,
   noiseColor: 0,
   sharpenMask: 0,
+  wavelet: 0,
   curve: DEFAULT_CURVE,
   hsl: DEFAULT_HSL,
   colorGrade: DEFAULT_COLOR_GRADE
@@ -154,6 +156,7 @@ export function resolveAdjustments(filterId: FilterId | null, manual: Adjustment
     noiseLuma: clamp(base.noiseLuma + manual.noiseLuma, 0, 100),
     noiseColor: clamp(base.noiseColor + manual.noiseColor, 0, 100),
     sharpenMask: clamp(base.sharpenMask + manual.sharpenMask, 0, 100),
+    wavelet: clamp(base.wavelet + manual.wavelet, 0, 100),
     curve: manual.curve,
     hsl: manual.hsl,
     colorGrade: manual.colorGrade

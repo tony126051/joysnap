@@ -10,6 +10,7 @@ import { lineArtize } from './lineArt'
 import { applyLocalContrast } from './localContrast'
 import { neon } from './neon'
 import { applyNoiseReduction } from '@/features/denoise/noiseReduction'
+import { waveletDenoise } from '@/features/denoise/waveletDenoise'
 import { oilPaint } from './oilPaint'
 import { pixelate } from './pixelate'
 import { applyDehaze, applyVibrance } from './presence'
@@ -134,6 +135,7 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
   }
 
   const effects: Array<[number, (image: ImageData, strength: number) => ImageData]> = [
+    [adjustments.wavelet, waveletDenoise],
     [adjustments.comic, comicize],
     [adjustments.lineArt, lineArtize],
     [adjustments.halftone, halftone],
