@@ -55,9 +55,7 @@ describe('waveletDenoise', () => {
   })
 
   it('reduces noise variance', () => {
-    const imageData = createImageData(32, 32, (x, y) =>
-      (x * 7 + y * 13) % 2 === 0 ? 100 : 150
-    )
+    const imageData = createImageData(32, 32, (x, y) => ((x * 7 + y * 13) % 2 === 0 ? 100 : 150))
     const before = variance(imageData)
 
     waveletDenoise(imageData, 100)
@@ -78,5 +76,20 @@ describe('waveletDenoise', () => {
     const imageData = createImageData(16, 16, () => 90)
     waveletDenoise(imageData, 50)
     expect(imageData.data[3]).toBe(255)
+  })
+
+  it('keeps an edge while removing noise around it', () => {
+    const imageData = createImageData(32, 32, (x, y) => {
+      const base = x < 16 ? 40 : 210
+      return base + ((x * 7 + y * 13) % 2 === 0 ? -10 : 10)
+    })
+
+    waveletDenoise(imageData, 100)
+
+    const left = average(imageData, 0, 10)
+    const right = average(imageData, 22, 32)
+    expect(left).toBeGreaterThan(20)
+    expect(left).toBeLessThan(70)
+    expect(right).toBeGreaterThan(180)
   })
 })

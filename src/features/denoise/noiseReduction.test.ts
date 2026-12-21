@@ -81,4 +81,19 @@ describe('applyNoiseReduction', () => {
     applyNoiseReduction(imageData, 50, 50)
     expect(imageData.data[3]).toBe(255)
   })
+
+  it('keeps a strong color edge while smoothing chroma', () => {
+    const imageData = createImageData(32, 32, (x) => (x < 16 ? [200, 60, 60] : [60, 200, 60]))
+
+    applyNoiseReduction(imageData, 0, 100)
+
+    const left = imageData.data[(16 * 32 + 4) * 4] ?? 0
+    const right = imageData.data[(16 * 32 + 20) * 4] ?? 0
+    expect(left).toBeGreaterThan(right + 60)
+  })
+
+  it('handles images smaller than the filter window', () => {
+    const imageData = createImageData(2, 2, () => [100, 50, 20])
+    expect(() => applyNoiseReduction(imageData, 100, 100)).not.toThrow()
+  })
 })

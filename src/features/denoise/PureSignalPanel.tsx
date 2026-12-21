@@ -6,6 +6,7 @@ import { useToast } from '@/components/ui/toast'
 import { loadImageSource } from '@/features/import/imageFile'
 import type { RawDenoiseLevel } from '@/features/import/rawFile'
 import { historyTransactionHandlers, useEditorStore } from '@/stores/editorStore'
+import { ISO_DENOISE_PRESETS, isoPresetForIso, matchingIsoPreset } from './noiseProfile'
 
 const PRESETS = [
   { id: 'light', luma: 20, color: 25 },
@@ -30,6 +31,12 @@ export function PureSignalPanel() {
     { key: 'noiseColor', label: t('adjust.noiseColor') },
     { key: 'wavelet', label: t('adjust.waveletDenoise') }
   ] as const
+
+  const activeIso = matchingIsoPreset(
+    adjustments.noiseLuma,
+    adjustments.noiseColor,
+    adjustments.wavelet
+  )
 
   const applyRawDenoise = async (): Promise<void> => {
     if (!source?.rawOriginal || applyingRaw) {
@@ -116,6 +123,32 @@ export function PureSignalPanel() {
         >
           {t('pureSignal.reset')}
         </Button>
+      </div>
+
+      <div className="space-y-1.5">
+        <p className="text-xs font-medium">{t('pureSignal.isoProfile')}</p>
+        <select
+          aria-label={t('pureSignal.isoProfile')}
+          value={activeIso ?? ''}
+          onChange={(event) => {
+            const preset = isoPresetForIso(Number(event.target.value))
+            if (!preset) {
+              return
+            }
+            setAdjustment('noiseLuma', preset.luma)
+            setAdjustment('noiseColor', preset.color)
+            setAdjustment('wavelet', preset.wavelet)
+          }}
+          className="h-8 w-full rounded-md border bg-background px-2 text-xs"
+        >
+          <option value="">{t('pureSignal.isoCustom')}</option>
+          {ISO_DENOISE_PRESETS.map((preset) => (
+            <option key={preset.iso} value={preset.iso}>
+              ISO {preset.iso}
+            </option>
+          ))}
+        </select>
+        <p className="text-[10px] text-muted-foreground">{t('pureSignal.isoHint')}</p>
       </div>
 
       {rows.map(({ key, label }) => (

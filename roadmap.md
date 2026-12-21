@@ -340,10 +340,11 @@
 - [ ] 白平衡、曝光與去馬賽克管線（目前使用 LibRaw 預設 sRGB＋相機白平衡）
 
 ### PureSignal（專業降噪，獨立功能）
-- [ ] 專用降噪面板（獨立於一般調整滑桿）
+- [x] 專用降噪面板（獨立於一般調整滑桿）
 - [x] RAW 域降噪（去馬賽克前）：LibRaw FBDD（關／輕／強）
 - [x] 多尺度小波降噪（à trous）
-- [ ] 高 ISO 預設與 AI 去噪模型評估
+- [x] 高 ISO 預設
+- [ ] AI 去噪模型評估
 - [ ] 效能、記憶體與基準測試
 
 ---
@@ -380,6 +381,15 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-22 — PureSignal：色彩優先降噪與 ISO 設定檔
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | 色彩優先降噪（YCbCr，Cb／Cr 以亮度引導的 guided filter）、亮度 guided 降噪、自動雜訊估計、小波閾值依估計雜訊調整、ISO 100–12800 起始預設 |
+| 檔案 | `src/features/denoise/{noiseProfile,noiseReduction,waveletDenoise,PureSignalPanel}.ts(x)`、`src/lib/boxBlur.ts`、i18n |
+| 驗證 | **197 單元測試** ✅、覆蓋率 96.8% statements／84.3% branches ✅、18 E2E ✅（PureSignal 測試加入 ISO 3200 設定檔檢查） |
+| 效能 | 盒狀模糊改為可分離滑動窗口（O(n)、低記憶體）；大圖降噪仍以全解析度處理 |
 
 ### 2026-12-22 — 進階磨皮（guided filter）
 
