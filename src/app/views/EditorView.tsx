@@ -13,12 +13,14 @@ import {
   RotateCcw,
   Scissors,
   SlidersHorizontal,
+  Sparkles,
   Square,
   Undo2
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { CutoutPanel } from '@/features/cutout/CutoutPanel'
+import { PureSignalPanel } from '@/features/denoise/PureSignalPanel'
 import { AdjustmentsPanel } from '@/features/adjustments/AdjustmentsPanel'
 import { HistorySlider } from '@/components/history-slider'
 import { ASPECT_RATIOS } from '@/features/editor/transform'
@@ -194,7 +196,7 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
           </div>
 
           <Tabs defaultValue="crop">
-            <TabsList className="w-full">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="crop">
                 <Scissors aria-hidden="true" />
                 {t('editor.crop')}
@@ -206,6 +208,10 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
               <TabsTrigger value="adjust">
                 <SlidersHorizontal aria-hidden="true" />
                 {t('editor.adjust')}
+              </TabsTrigger>
+              <TabsTrigger value="puresignal" title="PureSignal">
+                <Sparkles aria-hidden="true" />
+                {t('editor.pureSignalShort')}
               </TabsTrigger>
             </TabsList>
 
@@ -308,6 +314,10 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
 
             <TabsContent value="adjust" className="pt-4">
               <AdjustmentsPanel />
+            </TabsContent>
+
+            <TabsContent value="puresignal" className="pt-4">
+              <PureSignalPanel />
             </TabsContent>
           </Tabs>
         </aside>

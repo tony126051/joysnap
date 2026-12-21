@@ -380,6 +380,14 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 
 ## 進度記錄
 
+### 2026-12-21 — PureSignal 專屬面板
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | 降噪獨立成 PureSignal 分頁：輕度／中度／強度預設、亮度／色彩降噪滑桿、關閉 |
+| 檔案 | `src/features/denoise/{PureSignalPanel.tsx,noiseReduction.ts,noiseReduction.test.ts}`、EditorView、i18n |
+| 驗證 | **153 單元測試** ✅、覆蓋率 96.2% statements／81.6% branches ✅、12 E2E ✅（含 PureSignal 預設匯出） |
+
 ### 2026-12-21 — Phase A 完成：曲線、HSL、顏色分級
 
 | 項目 | 內容 |
