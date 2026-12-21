@@ -7,6 +7,8 @@ import {
   type CropState
 } from '@/features/editor/transform'
 import type { LoadedImage } from '@/features/import/imageFile'
+import { applyLocalMasks } from '@/features/masks/apply'
+import type { LocalMask } from '@/features/masks/types'
 import { createCanvas } from '@/lib/canvas'
 import type { BackgroundState } from './types'
 
@@ -26,6 +28,7 @@ export interface ForegroundRenderInput {
   mask: HTMLCanvasElement | null
   cutoutEnabled: boolean
   adjustments: Adjustments
+  localMasks: LocalMask[]
   width: number
   height: number
 }
@@ -132,7 +135,16 @@ export function drawBackground(
 
 export function drawForeground(
   context: CanvasRenderingContext2D,
-  { source, crop, mask, cutoutEnabled, adjustments, width, height }: ForegroundRenderInput
+  {
+    source,
+    crop,
+    mask,
+    cutoutEnabled,
+    adjustments,
+    localMasks,
+    width,
+    height
+  }: ForegroundRenderInput
 ): void {
   const foreground = createCanvas(width, height)
   const foregroundContext = foreground.getContext('2d')
@@ -142,6 +154,12 @@ export function drawForeground(
 
   drawCrop(foregroundContext, source.bitmap, crop, width, height)
   applyAdjustments(foreground, adjustments)
+
+  if (localMasks.length > 0) {
+    const pixels = foregroundContext.getImageData(0, 0, width, height)
+    applyLocalMasks(pixels, localMasks)
+    foregroundContext.putImageData(pixels, 0, 0)
+  }
 
   if (cutoutEnabled && mask) {
     foregroundContext.globalCompositeOperation = 'destination-in'

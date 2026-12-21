@@ -6,7 +6,15 @@ import {
   type ComponentProps,
   type WheelEvent as ReactWheelEvent
 } from 'react'
-import { Layer, Line, Rect, Shape, Stage } from 'react-konva'
+import {
+  Circle as KonvaCircle,
+  Ellipse as KonvaEllipse,
+  Layer,
+  Line,
+  Rect,
+  Shape,
+  Stage
+} from 'react-konva'
 import type Konva from 'konva'
 import { DEFAULT_ADJUSTMENTS, resolveAdjustments } from '@/features/adjustments/types'
 import { drawBackground, drawForeground } from '@/features/background/render'
@@ -48,6 +56,7 @@ export function CropStage({ compare }: CropStageProps) {
   const source = useEditorStore((state) => state.source)
   const crop = useEditorStore((state) => state.crop)
   const maskSnapshot = useEditorStore((state) => state.mask)
+  const localMasks = useEditorStore((state) => state.localMasks)
   const cutout = useEditorStore((state) => state.cutout)
   const background = useEditorStore((state) => state.background)
   const backgroundImage = useEditorStore((state) => state.backgroundImage)
@@ -58,6 +67,8 @@ export function CropStage({ compare }: CropStageProps) {
   const setScale = useEditorStore((state) => state.setScale)
   const setMask = useEditorStore((state) => state.setMask)
   const setBrush = useEditorStore((state) => state.setBrush)
+  const selectedMaskId = useEditorStore((state) => state.selectedMaskId)
+  const updateMaskGeometry = useEditorStore((state) => state.updateMaskGeometry)
 
   const foregroundLayerRef = useRef<Konva.Layer>(null)
   const baseMaskRef = useRef<HTMLCanvasElement | null>(null)
@@ -121,11 +132,12 @@ export function CropStage({ compare }: CropStageProps) {
       mask: cutout.enabled && !compare ? processedMaskRef.current : null,
       cutoutEnabled: cutout.enabled && !compare,
       adjustments: compare ? DEFAULT_ADJUSTMENTS : resolveAdjustments(filterId, adjustments),
+      localMasks: compare ? [] : localMasks,
       width: foregroundCanvas.width,
       height: foregroundCanvas.height
     })
     foregroundLayerRef.current?.batchDraw()
-  }, [source, foregroundCanvas, compare, crop, cutout.enabled, adjustments, filterId])
+  }, [source, foregroundCanvas, compare, crop, cutout.enabled, adjustments, filterId, localMasks])
 
   const drawForegroundRef = useRef(drawForegroundNow)
 
@@ -180,6 +192,7 @@ export function CropStage({ compare }: CropStageProps) {
     crop: effectiveCrop
   })
   const circleSize = Math.min(frame.width, frame.height)
+  const selectedMask = localMasks.find((mask) => mask.id === selectedMaskId) ?? null
 
   const handleWheel = (event: ReactWheelEvent<HTMLDivElement>): void => {
     if (compare) {
@@ -256,6 +269,78 @@ export function CropStage({ compare }: CropStageProps) {
                 stroke="rgba(255,255,255,0.18)"
               />
             </Layer>
+            {selectedMask ? (
+              <Layer>
+                {selectedMask.type === 'linear' ? (
+                  <>
+                    <Line
+                      points={[
+                        selectedMask.geometry.x1 * frame.width,
+                        selectedMask.geometry.y1 * frame.height,
+                        selectedMask.geometry.x2 * frame.width,
+                        selectedMask.geometry.y2 * frame.height
+                      ]}
+                      stroke="#f97316"
+                      strokeWidth={2}
+                      dash={[6, 4]}
+                      listening={false}
+                    />
+                    <KonvaCircle
+                      x={selectedMask.geometry.x1 * frame.width}
+                      y={selectedMask.geometry.y1 * frame.height}
+                      radius={8}
+                      fill="#f97316"
+                      stroke="#ffffff"
+                      strokeWidth={2}
+                      draggable
+                      onDragEnd={(event) => {
+                        const node = event.target
+                        updateMaskGeometry(selectedMask.id, {
+                          x1: Math.min(1, Math.max(0, node.x() / frame.width)),
+                          y1: Math.min(1, Math.max(0, node.y() / frame.height))
+                        })
+                      }}
+                    />
+                    <KonvaCircle
+                      x={selectedMask.geometry.x2 * frame.width}
+                      y={selectedMask.geometry.y2 * frame.height}
+                      radius={8}
+                      fill="#f97316"
+                      stroke="#ffffff"
+                      strokeWidth={2}
+                      draggable
+                      onDragEnd={(event) => {
+                        const node = event.target
+                        updateMaskGeometry(selectedMask.id, {
+                          x2: Math.min(1, Math.max(0, node.x() / frame.width)),
+                          y2: Math.min(1, Math.max(0, node.y() / frame.height))
+                        })
+                      }}
+                    />
+                  </>
+                ) : selectedMask.type === 'radial' ? (
+                  <KonvaEllipse
+                    x={selectedMask.geometry.cx * frame.width}
+                    y={selectedMask.geometry.cy * frame.height}
+                    radiusX={selectedMask.geometry.rx * frame.width}
+                    radiusY={selectedMask.geometry.ry * frame.height}
+                    rotation={selectedMask.geometry.rotation}
+                    stroke="#f97316"
+                    strokeWidth={2}
+                    dash={[6, 4]}
+                    fill="rgba(249, 115, 22, 0.08)"
+                    draggable
+                    onDragEnd={(event) => {
+                      const node = event.target
+                      updateMaskGeometry(selectedMask.id, {
+                        cx: Math.min(1, Math.max(0, node.x() / frame.width)),
+                        cy: Math.min(1, Math.max(0, node.y() / frame.height))
+                      })
+                    }}
+                  />
+                ) : null}
+              </Layer>
+            ) : null}
           </Stage>
 
           {cutout.enabled && brush.mode !== 'off' && !compare ? (

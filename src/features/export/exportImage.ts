@@ -5,6 +5,7 @@ import { loadMaskCanvas, processMask } from '@/features/cutout/mask'
 import type { CutoutState, MaskSnapshot } from '@/features/cutout/types'
 import type { CropState } from '@/features/editor/transform'
 import type { LoadedImage } from '@/features/import/imageFile'
+import type { LocalMask } from '@/features/masks/types'
 import { canvasToBlob, createCanvas } from '@/lib/canvas'
 import { MIME_BY_FORMAT, type ExportSettings } from './presets'
 
@@ -19,6 +20,7 @@ export interface ExportInput {
   background: BackgroundState
   backgroundImage: ImageBitmap | null
   adjustments: Adjustments
+  localMasks: LocalMask[]
 }
 
 export function buildExportFileName(date: Date, extension: string): string {
@@ -52,7 +54,7 @@ export async function renderExportImage(
   settings: ExportSettings
 ): Promise<Blob> {
   assertExportSize(settings.width, settings.height)
-  const { source, crop, mask, cutout, background, backgroundImage, adjustments } = input
+  const { source, crop, mask, cutout, background, backgroundImage, adjustments, localMasks } = input
   const { width, height } = settings
 
   const canvas = createCanvas(width, height)
@@ -95,6 +97,7 @@ export async function renderExportImage(
     mask: maskCanvas,
     cutoutEnabled: cutout.enabled,
     adjustments,
+    localMasks,
     width,
     height
   })

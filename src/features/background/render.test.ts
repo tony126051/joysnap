@@ -111,7 +111,13 @@ describe('drawBackground', () => {
       background: { ...DEFAULT_BACKGROUND, mode: 'image' },
       backgroundImage: image
     })
-    expect(context.drawImage).toHaveBeenCalledWith(image, expect.any(Number), expect.any(Number), expect.any(Number), expect.any(Number))
+    expect(context.drawImage).toHaveBeenCalledWith(
+      image,
+      expect.any(Number),
+      expect.any(Number),
+      expect.any(Number),
+      expect.any(Number)
+    )
   })
 
   it('falls back to the photo when no background image is set', () => {
@@ -148,6 +154,7 @@ describe('drawForeground', () => {
       mask: null,
       cutoutEnabled: false,
       adjustments: DEFAULT_ADJUSTMENTS,
+      localMasks: [],
       width: 100,
       height: 100
     })
@@ -165,6 +172,7 @@ describe('drawForeground', () => {
       mask,
       cutoutEnabled: true,
       adjustments: DEFAULT_ADJUSTMENTS,
+      localMasks: [],
       width: 100,
       height: 100
     })

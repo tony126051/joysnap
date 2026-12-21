@@ -63,7 +63,8 @@ const baseInput: ExportInput = {
   cutout: DEFAULT_CUTOUT,
   background: DEFAULT_BACKGROUND,
   backgroundImage: null,
-  adjustments: DEFAULT_ADJUSTMENTS
+  adjustments: DEFAULT_ADJUSTMENTS,
+  localMasks: []
 }
 
 function setUpCanvas(): CanvasRenderingContext2D & ReturnType<typeof createContext> {

@@ -12,6 +12,7 @@ beforeEach(() => {
     cutout: DEFAULT_CUTOUT,
     background: DEFAULT_BACKGROUND,
     backgroundImage: null,
+    localMasks: [],
     exportSettings: DEFAULT_EXPORT_SETTINGS
   })
   useEditorStore.temporal.getState().clear()
@@ -118,5 +119,15 @@ describe('editorStore', () => {
     expect(useEditorStore.getState().crop.scale).toBe(1)
     useEditorStore.temporal.getState().redo()
     expect(useEditorStore.getState().crop.scale).toBe(2)
+  })
+
+  it('tracks local masks in the undo history', () => {
+    const store = useEditorStore.getState()
+    store.addMask('radial')
+
+    expect(useEditorStore.getState().localMasks).toHaveLength(1)
+
+    useEditorStore.temporal.getState().undo()
+    expect(useEditorStore.getState().localMasks).toHaveLength(0)
   })
 })

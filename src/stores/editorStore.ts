@@ -30,11 +30,19 @@ import {
 import { clamp } from '@/lib/math'
 import { DEFAULT_EXPORT_SETTINGS, type ExportSettings } from '@/features/export/presets'
 import type { LoadedImage } from '@/features/import/imageFile'
+import {
+  createMask,
+  type LocalMask,
+  type LocalMaskAdjustmentKey,
+  type LocalMaskType
+} from '@/features/masks/types'
 
 interface EditorState {
   source: LoadedImage | null
   crop: CropState
   mask: MaskSnapshot | null
+  localMasks: LocalMask[]
+  selectedMaskId: string | null
   cutout: CutoutState
   background: BackgroundState
   backgroundImage: ImageBitmap | null
@@ -54,6 +62,12 @@ interface EditorState {
   resetCrop: () => void
   setMaskShape: (shape: MaskShape) => void
   setMask: (mask: MaskSnapshot | null) => void
+  addMask: (type: LocalMaskType) => void
+  removeMask: (id: string) => void
+  selectMask: (id: string | null) => void
+  updateMask: (id: string, partial: Partial<LocalMask>) => void
+  updateMaskGeometry: (id: string, partial: Partial<Record<string, number>>) => void
+  setMaskAdjustment: (id: string, key: LocalMaskAdjustmentKey, value: number) => void
   setCutout: (partial: Partial<CutoutState>) => void
   setBackground: (partial: Partial<BackgroundState>) => void
   setBackgroundImage: (image: ImageBitmap | null) => void
@@ -70,6 +84,7 @@ interface EditorState {
 type TrackedState = {
   crop: CropState
   mask: MaskSnapshot | null
+  localMasks: LocalMask[]
   adjustments: Adjustments
   filterId: FilterId | null
   cutout: CutoutState
@@ -82,6 +97,8 @@ export const useEditorStore = create<EditorState>()(
       source: null,
       crop: DEFAULT_CROP,
       mask: null,
+      localMasks: [],
+      selectedMaskId: null,
       cutout: DEFAULT_CUTOUT,
       background: DEFAULT_BACKGROUND,
       backgroundImage: null,
@@ -98,6 +115,8 @@ export const useEditorStore = create<EditorState>()(
           source,
           crop: DEFAULT_CROP,
           mask: null,
+          localMasks: [],
+          selectedMaskId: null,
           cutout: DEFAULT_CUTOUT,
           background: DEFAULT_BACKGROUND,
           backgroundImage: null,
@@ -155,6 +174,45 @@ export const useEditorStore = create<EditorState>()(
       setMaskShape: (maskShape) => set((state) => ({ crop: { ...state.crop, maskShape } })),
 
       setMask: (mask) => set({ mask }),
+
+      addMask: (type) => {
+        const mask = createMask(type, crypto.randomUUID())
+        set((state) => ({
+          localMasks: [...state.localMasks, mask],
+          selectedMaskId: mask.id
+        }))
+      },
+
+      removeMask: (id) =>
+        set((state) => ({
+          localMasks: state.localMasks.filter((mask) => mask.id !== id),
+          selectedMaskId: state.selectedMaskId === id ? null : state.selectedMaskId
+        })),
+
+      selectMask: (id) => set({ selectedMaskId: id }),
+
+      updateMask: (id, partial) =>
+        set((state) => ({
+          localMasks: state.localMasks.map((mask) =>
+            mask.id === id ? ({ ...mask, ...partial } as LocalMask) : mask
+          )
+        })),
+
+      updateMaskGeometry: (id, partial) =>
+        set((state) => ({
+          localMasks: state.localMasks.map((mask) =>
+            mask.id === id
+              ? ({ ...mask, geometry: { ...mask.geometry, ...partial } } as LocalMask)
+              : mask
+          )
+        })),
+
+      setMaskAdjustment: (id, key, value) =>
+        set((state) => ({
+          localMasks: state.localMasks.map((mask) =>
+            mask.id === id ? { ...mask, adjustments: { ...mask.adjustments, [key]: value } } : mask
+          )
+        })),
 
       setCutout: (partial) => set((state) => ({ cutout: { ...state.cutout, ...partial } })),
 
@@ -215,6 +273,7 @@ export const useEditorStore = create<EditorState>()(
         return {
           crop: state.crop,
           mask: state.mask,
+          localMasks: state.localMasks,
           adjustments: state.adjustments,
           filterId: state.filterId,
           cutout: {
@@ -230,6 +289,7 @@ export const useEditorStore = create<EditorState>()(
       equality: (past, current) =>
         past.crop === current.crop &&
         past.mask === current.mask &&
+        past.localMasks === current.localMasks &&
         past.adjustments === current.adjustments &&
         past.filterId === current.filterId &&
         past.background === current.background &&

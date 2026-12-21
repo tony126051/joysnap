@@ -6,6 +6,7 @@ import {
   Download,
   FlipHorizontal2,
   FlipVertical2,
+  Focus,
   ImagePlus,
   Layers,
   Redo2,
@@ -21,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { CutoutPanel } from '@/features/cutout/CutoutPanel'
 import { PureSignalPanel } from '@/features/denoise/PureSignalPanel'
+import { LocalMasksPanel } from '@/features/masks/LocalMasksPanel'
 import { AdjustmentsPanel } from '@/features/adjustments/AdjustmentsPanel'
 import { HistorySlider } from '@/components/history-slider'
 import { ASPECT_RATIOS } from '@/features/editor/transform'
@@ -196,7 +198,7 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
           </div>
 
           <Tabs defaultValue="crop">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="crop">
                 <Scissors aria-hidden="true" />
                 {t('editor.crop')}
@@ -212,6 +214,10 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
               <TabsTrigger value="puresignal" title="PureSignal">
                 <Sparkles aria-hidden="true" />
                 {t('editor.pureSignalShort')}
+              </TabsTrigger>
+              <TabsTrigger value="masks">
+                <Focus aria-hidden="true" />
+                {t('editor.masks')}
               </TabsTrigger>
             </TabsList>
 
@@ -318,6 +324,10 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
 
             <TabsContent value="puresignal" className="pt-4">
               <PureSignalPanel />
+            </TabsContent>
+
+            <TabsContent value="masks" className="pt-4">
+              <LocalMasksPanel />
             </TabsContent>
           </Tabs>
         </aside>
