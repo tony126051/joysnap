@@ -144,6 +144,36 @@ test('captures a photo from the fake camera', async () => {
   await app.close()
 })
 
+test('captures a burst and lets the user pick a shot', async () => {
+  const { app, appWindow } = await launchApp([
+    '--use-fake-ui-for-media-stream',
+    '--use-fake-device-for-media-stream',
+    '--autoplay-policy=no-user-gesture-required'
+  ])
+
+  await appWindow.getByRole('button', { name: /使用相機拍攝/ }).click()
+  await appWindow.waitForFunction(() => {
+    const video = document.querySelector('video')
+    return video instanceof HTMLVideoElement && video.videoWidth > 0
+  })
+
+  await appWindow.getByRole('button', { name: '連拍：關' }).click()
+  await expect(appWindow.getByRole('button', { name: '連拍：開' })).toBeVisible()
+  await appWindow.getByRole('button', { name: '拍照' }).click()
+
+  for (const n of [1, 2, 3]) {
+    await expect(appWindow.getByRole('button', { name: `第 ${n} 張` })).toBeVisible()
+  }
+
+  const secondShot = appWindow.getByRole('button', { name: '第 2 張' })
+  await secondShot.click()
+  await expect(secondShot).toHaveAttribute('aria-pressed', 'true')
+  await appWindow.getByRole('button', { name: '使用這張' }).click()
+  await expect(appWindow.getByText(/camera-\d+\.png/).first()).toBeVisible()
+
+  await app.close()
+})
+
 test('exports an 800×800 PNG through the native save dialog', async () => {
   const { app, appWindow } = await launchApp()
 
