@@ -1,4 +1,4 @@
-export type LocalMaskType = 'linear' | 'radial'
+export type LocalMaskType = 'linear' | 'radial' | 'subject'
 
 export interface LinearMaskGeometry {
   x1: number
@@ -34,6 +34,7 @@ interface LocalMaskBase {
 export type LocalMask =
   | (LocalMaskBase & { type: 'linear'; geometry: LinearMaskGeometry })
   | (LocalMaskBase & { type: 'radial'; geometry: RadialMaskGeometry })
+  | (LocalMaskBase & { type: 'subject'; geometry: Record<string, never> })
 
 export const DEFAULT_LOCAL_ADJUSTMENTS: LocalMaskAdjustments = {
   exposure: 0,
@@ -68,11 +69,20 @@ export function createMask(type: LocalMaskType, id: string): LocalMask {
       adjustments: { ...DEFAULT_LOCAL_ADJUSTMENTS }
     }
   }
+  if (type === 'radial') {
+    return {
+      id,
+      type,
+      inverted: false,
+      geometry: { ...DEFAULT_RADIAL_GEOMETRY },
+      adjustments: { ...DEFAULT_LOCAL_ADJUSTMENTS }
+    }
+  }
   return {
     id,
-    type,
+    type: 'subject',
     inverted: false,
-    geometry: { ...DEFAULT_RADIAL_GEOMETRY },
+    geometry: {},
     adjustments: { ...DEFAULT_LOCAL_ADJUSTMENTS }
   }
 }

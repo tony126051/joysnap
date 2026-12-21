@@ -61,6 +61,12 @@ describe('maskAlphaAt', () => {
     const mask = { ...linearMask({ x1: 0, y1: 0.5, x2: 1, y2: 0.5 }), inverted: true }
     expect(maskAlphaAt(mask, 0.25, 0.5)).toBeCloseTo(0.75)
   })
+
+  it('uses the pixel alpha for subject masks', () => {
+    const mask = createMask('subject', 's1')
+    expect(maskAlphaAt(mask, 0, 0, 0.4)).toBeCloseTo(0.4)
+    expect(maskAlphaAt({ ...mask, inverted: true }, 0, 0, 0.4)).toBeCloseTo(0.6)
+  })
 })
 
 describe('applyLocalMasks', () => {

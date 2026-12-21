@@ -59,7 +59,7 @@ export function LocalMasksPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-1">
+      <div className="grid grid-cols-3 gap-1">
         <Button size="sm" variant="outline" onClick={() => addMask('linear')}>
           <Plus aria-hidden="true" />
           {t('masks.linear')}
@@ -67,6 +67,10 @@ export function LocalMasksPanel() {
         <Button size="sm" variant="outline" onClick={() => addMask('radial')}>
           <Plus aria-hidden="true" />
           {t('masks.radial')}
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => addMask('subject')}>
+          <Plus aria-hidden="true" />
+          {t('masks.subject')}
         </Button>
       </div>
 
@@ -113,22 +117,11 @@ export function LocalMasksPanel() {
             {t('masks.invert')}
           </label>
 
-          <div className="space-y-2">
-            <p className="text-xs font-medium">{t('masks.geometry')}</p>
-            {selected.type === 'linear' ? (
-              LINEAR_FIELDS.map((field) => (
-                <MaskSlider
-                  key={field}
-                  label={t(`masks.geometryFields.${field}`)}
-                  value={selected.geometry[field] * 100}
-                  min={0}
-                  max={100}
-                  onChange={(value) => updateMaskGeometry(selected.id, { [field]: value / 100 })}
-                />
-              ))
-            ) : (
-              <>
-                {RADIAL_FIELDS.map((field) => (
+          {selected.type === 'subject' ? null : (
+            <div className="space-y-2">
+              <p className="text-xs font-medium">{t('masks.geometry')}</p>
+              {selected.type === 'linear' ? (
+                LINEAR_FIELDS.map((field) => (
                   <MaskSlider
                     key={field}
                     label={t(`masks.geometryFields.${field}`)}
@@ -137,26 +130,41 @@ export function LocalMasksPanel() {
                     max={100}
                     onChange={(value) => updateMaskGeometry(selected.id, { [field]: value / 100 })}
                   />
-                ))}
-                <MaskSlider
-                  label={t('masks.geometryFields.rotation')}
-                  value={selected.geometry.rotation}
-                  min={-180}
-                  max={180}
-                  onChange={(rotation) => updateMaskGeometry(selected.id, { rotation })}
-                />
-                <MaskSlider
-                  label={t('masks.geometryFields.feather')}
-                  value={selected.geometry.feather * 100}
-                  min={0}
-                  max={100}
-                  onChange={(feather) =>
-                    updateMaskGeometry(selected.id, { feather: feather / 100 })
-                  }
-                />
-              </>
-            )}
-          </div>
+                ))
+              ) : (
+                <>
+                  {RADIAL_FIELDS.map((field) => (
+                    <MaskSlider
+                      key={field}
+                      label={t(`masks.geometryFields.${field}`)}
+                      value={selected.geometry[field] * 100}
+                      min={0}
+                      max={100}
+                      onChange={(value) =>
+                        updateMaskGeometry(selected.id, { [field]: value / 100 })
+                      }
+                    />
+                  ))}
+                  <MaskSlider
+                    label={t('masks.geometryFields.rotation')}
+                    value={selected.geometry.rotation}
+                    min={-180}
+                    max={180}
+                    onChange={(rotation) => updateMaskGeometry(selected.id, { rotation })}
+                  />
+                  <MaskSlider
+                    label={t('masks.geometryFields.feather')}
+                    value={selected.geometry.feather * 100}
+                    min={0}
+                    max={100}
+                    onChange={(feather) =>
+                      updateMaskGeometry(selected.id, { feather: feather / 100 })
+                    }
+                  />
+                </>
+              )}
+            </div>
+          )}
 
           <div className="space-y-2">
             <p className="text-xs font-medium">{t('masks.adjustments')}</p>

@@ -385,7 +385,7 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 
 | 項目 | 內容 |
 |------|------|
-| 功能 | 線性／徑向漸層遮罩、反轉、每個遮罩獨立的曝光／對比／飽和度／色溫 |
+| 功能 | 線性／徑向／主體遮罩、反轉、每個遮罩獨立的曝光／對比／飽和度／色溫 |
 | 檔案 | `src/features/masks/{types,apply,LocalMasksPanel}.ts(x)`、store、render、export、draft、i18n |
 | 驗證 | **175 單元測試** ✅、覆蓋率 96.3% statements／82.9% branches ✅、11 E2E ✅ |
 | 草稿 | 新增 `localMasks` 欄位（舊草稿以預設值還原，不升版本） |
