@@ -11,7 +11,8 @@ import { imageBitmapToDataUrl } from '@/lib/canvas'
 const DB_NAME = 'joysnap'
 const DB_VERSION = 1
 const STORE = 'drafts'
-const DRAFT_KEY = 'current'
+const LEGACY_DRAFT_KEY = 'current'
+const ACTIVE_DRAFT_KEY = 'joysnap-active-draft'
 
 export interface DraftableState {
   source: LoadedImage | null
@@ -30,6 +31,8 @@ export interface DraftableState {
 export const DRAFT_VERSION = 7
 
 export interface DraftRecord {
+  id: string
+  name: string
   version: number
   updatedAt: number
   source: { name: string; mimeType: string; blob: Blob }
@@ -43,6 +46,13 @@ export interface DraftRecord {
   adjustments: Adjustments
   filterId: FilterId | null
   exportSettings: ExportSettings
+}
+
+export interface DraftSummary {
+  id: string
+  name: string
+  updatedAt: number
+  sourceName: string
 }
 
 interface DraftDB {
@@ -64,8 +74,31 @@ function getDb(): Promise<IDBPDatabase<DraftDB>> {
   return dbPromise
 }
 
+export function getActiveDraftId(): string | null {
+  return localStorage.getItem(ACTIVE_DRAFT_KEY)
+}
+
+export function setActiveDraftId(id: string | null): void {
+  if (id) {
+    localStorage.setItem(ACTIVE_DRAFT_KEY, id)
+  } else {
+    localStorage.removeItem(ACTIVE_DRAFT_KEY)
+  }
+}
+
+/** 開始一個新草稿（後續 autosave 會寫入這個 id） */
+export function beginDraft(): string {
+  const id = crypto.randomUUID()
+  setActiveDraftId(id)
+  return id
+}
+
 /** 將目前編輯狀態轉為可持久化的草稿（ImageBitmap 不行，背景圖改存 data URL） */
-export function serializeDraft(state: DraftableState): DraftRecord | null {
+export function serializeDraft(
+  state: DraftableState,
+  id: string,
+  name: string
+): DraftRecord | null {
   if (!state.source) {
     return null
   }
@@ -75,6 +108,8 @@ export function serializeDraft(state: DraftableState): DraftRecord | null {
     : { ...state.cutout, status: 'idle', progress: 0, errorCode: null, enabled: false }
 
   return {
+    id,
+    name: name.trim() || state.source.name,
     version: DRAFT_VERSION,
     updatedAt: Date.now(),
     source: {
@@ -97,27 +132,93 @@ export function serializeDraft(state: DraftableState): DraftRecord | null {
   }
 }
 
-export async function saveDraft(draft: DraftRecord): Promise<void> {
-  const database = await getDb()
-  await database.put(STORE, draft, DRAFT_KEY)
+/** 舊版只有單一 'current' 草稿；補上 id／name 後搬到以 id 為 key 的新配置 */
+async function normalizeDrafts(database: IDBPDatabase<DraftDB>): Promise<void> {
+  const keys = await database.getAllKeys(STORE)
+  for (const key of keys) {
+    const record = await database.get(STORE, key)
+    if (!record) {
+      continue
+    }
+    const id = key === LEGACY_DRAFT_KEY ? crypto.randomUUID() : (record.id ?? String(key))
+    const normalized: DraftRecord = {
+      ...record,
+      id,
+      name: record.name || record.source.name
+    }
+    if (id !== key) {
+      await database.put(STORE, normalized, id)
+      await database.delete(STORE, key)
+    } else if (record.id !== id || record.name !== normalized.name) {
+      await database.put(STORE, normalized, id)
+    }
+  }
 }
 
-export async function loadDraft(): Promise<DraftRecord | null> {
+export async function saveDraft(draft: DraftRecord): Promise<void> {
   const database = await getDb()
-  const draft = await database.get(STORE, DRAFT_KEY)
+  await database.put(STORE, draft, draft.id)
+  setActiveDraftId(draft.id)
+}
+
+export async function listDrafts(): Promise<DraftSummary[]> {
+  const database = await getDb()
+  await normalizeDrafts(database)
+  const records = await database.getAll(STORE)
+  const drafts: DraftSummary[] = []
+  for (const record of records) {
+    if (record.version !== DRAFT_VERSION) {
+      await database.delete(STORE, record.id)
+      continue
+    }
+    drafts.push({
+      id: record.id,
+      name: record.name,
+      updatedAt: record.updatedAt,
+      sourceName: record.source.name
+    })
+  }
+  return drafts.sort((a, b) => b.updatedAt - a.updatedAt)
+}
+
+export async function loadDraft(id: string): Promise<DraftRecord | null> {
+  const database = await getDb()
+  await normalizeDrafts(database)
+  const draft = await database.get(STORE, id)
   if (!draft) {
     return null
   }
   if (draft.version !== DRAFT_VERSION) {
-    await database.delete(STORE, DRAFT_KEY)
+    await database.delete(STORE, id)
     return null
   }
   return draft
 }
 
-export async function clearDraft(): Promise<void> {
+/** 優先用上次開啟的草稿，否則取最近更新的一筆 */
+export async function loadLatestDraft(): Promise<DraftRecord | null> {
+  const drafts = await listDrafts()
+  const activeId = getActiveDraftId()
+  const chosen = (activeId ? drafts.find((draft) => draft.id === activeId) : null) ?? drafts[0]
+  if (!chosen) {
+    setActiveDraftId(null)
+    return null
+  }
+  return loadDraft(chosen.id)
+}
+
+export async function deleteDraft(id: string): Promise<void> {
   const database = await getDb()
-  await database.delete(STORE, DRAFT_KEY)
+  await database.delete(STORE, id)
+  if (getActiveDraftId() === id) {
+    setActiveDraftId(null)
+  }
+}
+
+export async function clearDrafts(): Promise<void> {
+  const database = await getDb()
+  await database.clear(STORE)
+  setActiveDraftId(null)
 }
 
 export interface MaterializedDraft {

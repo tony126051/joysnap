@@ -3,6 +3,7 @@ import {
   IPC,
   type JoySnapAPI,
   type MenuAction,
+  type OpenedImageFile,
   type SaveBatchImagesRequest,
   type SaveImageRequest
 } from '../../src/types/ipc'
@@ -22,6 +23,15 @@ const api: JoySnapAPI = {
     ipcRenderer.on(IPC.menuAction, listener)
     return () => {
       ipcRenderer.removeListener(IPC.menuAction, listener)
+    }
+  },
+  onRecentFile: (callback: (file: OpenedImageFile) => void) => {
+    const listener = (_event: IpcRendererEvent, file: OpenedImageFile): void => {
+      callback(file)
+    }
+    ipcRenderer.on(IPC.openRecentFile, listener)
+    return () => {
+      ipcRenderer.removeListener(IPC.openRecentFile, listener)
     }
   }
 }

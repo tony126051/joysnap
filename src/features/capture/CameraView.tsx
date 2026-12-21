@@ -15,6 +15,13 @@ import { cn } from '@/lib/utils'
 import { useCamera } from './useCamera'
 
 const COUNTDOWN_OPTIONS = [0, 3, 5] as const
+const BURST_COUNT = 3
+const BURST_INTERVAL_MS = 180
+
+interface CapturedShot {
+  file: File
+  url: string
+}
 
 interface CameraViewProps {
   onBack: () => void
@@ -41,23 +48,42 @@ export function CameraView({ onBack, onImport, onUseFile }: CameraViewProps) {
   const { capture } = camera
   const [countdown, setCountdown] = useState<number | null>(null)
   const [delay, setDelay] = useState<(typeof COUNTDOWN_OPTIONS)[number]>(0)
-  const [captured, setCaptured] = useState<{ file: File; url: string } | null>(null)
+  const [burst, setBurst] = useState(false)
+  const [capturing, setCapturing] = useState(false)
+  const [captured, setCaptured] = useState<CapturedShot[]>([])
+  const [selectedShot, setSelectedShot] = useState(0)
+  const activeShot = captured[selectedShot] ?? captured[0] ?? null
 
   useEffect(() => {
-    if (!captured) {
+    if (captured.length === 0) {
       return
     }
-    const url = captured.url
-    return () => URL.revokeObjectURL(url)
+    const urls = captured.map((shot) => shot.url)
+    return () => urls.forEach((url) => URL.revokeObjectURL(url))
   }, [captured])
 
   const takePhoto = useCallback(async () => {
-    const file = await capture()
-    if (!file) {
-      return
+    setCapturing(true)
+    try {
+      const shots: CapturedShot[] = []
+      const count = burst ? BURST_COUNT : 1
+      for (let index = 0; index < count; index += 1) {
+        if (index > 0) {
+          await new Promise((resolve) => window.setTimeout(resolve, BURST_INTERVAL_MS))
+        }
+        const file = await capture()
+        if (file) {
+          shots.push({ file, url: URL.createObjectURL(file) })
+        }
+      }
+      if (shots.length > 0) {
+        setCaptured(shots)
+        setSelectedShot(0)
+      }
+    } finally {
+      setCapturing(false)
     }
-    setCaptured({ file, url: URL.createObjectURL(file) })
-  }, [capture])
+  }, [burst, capture])
 
   useEffect(() => {
     if (countdown === null) {
@@ -75,7 +101,7 @@ export function CameraView({ onBack, onImport, onUseFile }: CameraViewProps) {
   }, [countdown, takePhoto])
 
   const startCapture = (): void => {
-    if (captured || camera.status !== 'ready') {
+    if (captured.length > 0 || capturing || camera.status !== 'ready') {
       return
     }
     if (delay === 0) {
@@ -132,12 +158,12 @@ export function CameraView({ onBack, onImport, onUseFile }: CameraViewProps) {
             className={cn(
               'h-full w-full object-cover',
               camera.mirror && '-scale-x-100',
-              captured && 'invisible'
+              captured.length > 0 && 'invisible'
             )}
           />
-          {captured ? (
+          {activeShot ? (
             <img
-              src={captured.url}
+              src={activeShot.url}
               alt={t('camera.capturedPreview')}
               className="absolute inset-0 h-full w-full bg-neutral-950 object-contain"
             />
@@ -183,10 +209,20 @@ export function CameraView({ onBack, onImport, onUseFile }: CameraViewProps) {
                 size="sm"
                 onClick={camera.toggleMirror}
                 aria-pressed={camera.mirror}
-                disabled={Boolean(captured)}
+                disabled={captured.length > 0 || capturing}
               >
                 <FlipHorizontal2 aria-hidden="true" />
                 {camera.mirror ? t('camera.mirrorOn') : t('camera.mirrorOff')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setBurst((value) => !value)}
+                aria-pressed={burst}
+                disabled={captured.length > 0 || capturing}
+              >
+                <Camera aria-hidden="true" />
+                {burst ? t('camera.burstOn') : t('camera.burstOff')}
               </Button>
             </div>
 
@@ -214,14 +250,46 @@ export function CameraView({ onBack, onImport, onUseFile }: CameraViewProps) {
             </div>
           </div>
 
+          {captured.length > 1 ? (
+            <div
+              className="flex items-center justify-center gap-2"
+              role="group"
+              aria-label={t('camera.burstShots')}
+            >
+              {captured.map((shot, index) => (
+                <button
+                  key={shot.url}
+                  type="button"
+                  aria-label={t('camera.shotN', { n: index + 1 })}
+                  aria-pressed={selectedShot === index}
+                  onClick={() => setSelectedShot(index)}
+                  className={cn(
+                    'overflow-hidden rounded-md border-2 transition-opacity',
+                    selectedShot === index
+                      ? 'border-primary'
+                      : 'border-transparent opacity-60 hover:opacity-100'
+                  )}
+                >
+                  <img src={shot.url} alt="" className="h-14 w-20 object-cover" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+
           <div className="flex items-center justify-center gap-3">
-            {captured ? (
+            {activeShot ? (
               <>
-                <Button variant="outline" onClick={() => setCaptured(null)}>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setCaptured([])
+                    setSelectedShot(0)
+                  }}
+                >
                   <RotateCcw aria-hidden="true" />
                   {t('camera.retake')}
                 </Button>
-                <Button onClick={() => onUseFile(captured.file)}>
+                <Button onClick={() => onUseFile(activeShot.file)}>
                   <Check aria-hidden="true" />
                   {t('camera.use')}
                 </Button>
@@ -231,7 +299,7 @@ export function CameraView({ onBack, onImport, onUseFile }: CameraViewProps) {
                 size="lg"
                 aria-label={t('camera.shoot')}
                 className="size-16 rounded-full"
-                disabled={camera.status !== 'ready' || countdown !== null}
+                disabled={camera.status !== 'ready' || countdown !== null || capturing}
                 onClick={startCapture}
               >
                 <Camera className="size-6" aria-hidden="true" />

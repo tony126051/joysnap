@@ -50,6 +50,10 @@ const ja: TranslationResources = {
     use: 'この写真を使う',
     mirrorOn: 'ミラー：オン',
     mirrorOff: 'ミラー：オフ',
+    burstOn: '連写：オン',
+    burstOff: '連写：オフ',
+    burstShots: '連写写真',
+    shotN: '{{n}} 枚目',
     device: 'カメラデバイス',
     defaultDevice: '既定のカメラ',
     deviceN: 'カメラ {{n}}',
@@ -264,7 +268,11 @@ const ja: TranslationResources = {
     restart: '最初から',
     clear: 'ローカルデータを削除',
     cleared: 'ローカルデータを削除しました',
-    clearConfirm: 'ローカルの下書きと設定を削除しますか？'
+    clearConfirm: 'ローカルの下書きと設定を削除しますか？',
+    listTitle: '下書き',
+    openNamed: '下書き {{name}} を開く',
+    deleteNamed: '下書き {{name}} を削除',
+    deleteConfirm: '「{{name}}」を削除しますか？'
   },
   guide: {
     title: '3 ステップでプロフィール写真',

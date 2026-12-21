@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Camera, ImagePlus, Lock, Trash2 } from 'lucide-react'
 import { FirstRunGuide } from '@/components/first-run-guide'
+import { DraftList } from '@/features/drafts/DraftList'
+import type { DraftSummary } from '@/features/drafts/draft'
 import { IMAGE_EXTENSIONS } from '@/types/image'
 
 interface HomeViewProps {
@@ -9,13 +11,19 @@ interface HomeViewProps {
   onImport: () => void
   onSelectFile: (file: File) => void
   onClearLocalData: () => void
+  drafts: DraftSummary[]
+  onOpenDraft: (id: string) => void
+  onDeleteDraft: (id: string) => void
 }
 
 export function HomeView({
   onOpenCamera,
   onImport,
   onSelectFile,
-  onClearLocalData
+  onClearLocalData,
+  drafts,
+  onOpenDraft,
+  onDeleteDraft
 }: HomeViewProps) {
   const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -99,6 +107,8 @@ export function HomeView({
           event.target.value = ''
         }}
       />
+
+      <DraftList drafts={drafts} onOpen={onOpenDraft} onDelete={onDeleteDraft} />
 
       <div className="mt-8 flex items-center gap-4 text-xs text-muted-foreground">
         <p className="flex items-center gap-2">

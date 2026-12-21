@@ -3,7 +3,8 @@ import { appendFile } from 'node:fs/promises'
 import { extname, join, normalize, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { registerIpcHandlers } from './ipc'
-import { createApplicationMenu, currentMenuLanguage } from './menu'
+import { attachContextMenu, createApplicationMenu, currentMenuLanguage } from './menu'
+import { initRecentFiles } from './recentFiles'
 
 const APP_SCHEME = 'app'
 const APP_HOST = 'bundle'
@@ -150,6 +151,8 @@ function createWindow(): void {
       })
   })
 
+  attachContextMenu(mainWindow)
+
   mainWindow.on('closed', () => {
     mainWindow = null
   })
@@ -195,9 +198,10 @@ if (!hasSingleInstanceLock) {
     }
   })
 
-  void app.whenReady().then(() => {
+  void app.whenReady().then(async () => {
     registerAppProtocol()
     registerIpcHandlers()
+    await initRecentFiles()
     createApplicationMenu(() => mainWindow)
     createWindow()
 

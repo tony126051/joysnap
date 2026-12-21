@@ -51,6 +51,10 @@ const en: TranslationResources = {
     use: 'Use this photo',
     mirrorOn: 'Mirror: on',
     mirrorOff: 'Mirror: off',
+    burstOn: 'Burst: on',
+    burstOff: 'Burst: off',
+    burstShots: 'Burst photos',
+    shotN: 'Shot {{n}}',
     device: 'Camera device',
     defaultDevice: 'Default camera',
     deviceN: 'Camera {{n}}',
@@ -264,7 +268,11 @@ const en: TranslationResources = {
     restart: 'Start over',
     clear: 'Clear local data',
     cleared: 'Local data cleared',
-    clearConfirm: 'Clear the local draft and settings?'
+    clearConfirm: 'Clear the local draft and settings?',
+    listTitle: 'Drafts',
+    openNamed: 'Open draft {{name}}',
+    deleteNamed: 'Delete draft {{name}}',
+    deleteConfirm: 'Delete “{{name}}”?'
   },
   guide: {
     title: 'Three steps to your avatar',

@@ -48,6 +48,10 @@ const zhTW = {
     use: '使用這張',
     mirrorOn: '鏡像：開',
     mirrorOff: '鏡像：關',
+    burstOn: '連拍：開',
+    burstOff: '連拍：關',
+    burstShots: '連拍照片',
+    shotN: '第 {{n}} 張',
     device: '相機裝置',
     defaultDevice: '預設相機',
     deviceN: '相機 {{n}}',
@@ -258,7 +262,11 @@ const zhTW = {
     restart: '重新開始',
     clear: '清除本機資料',
     cleared: '已清除本機資料',
-    clearConfirm: '確定要清除本機草稿與設定嗎？'
+    clearConfirm: '確定要清除本機草稿與設定嗎？',
+    listTitle: '草稿',
+    openNamed: '開啟草稿 {{name}}',
+    deleteNamed: '刪除草稿 {{name}}',
+    deleteConfirm: '確定要刪除「{{name}}」嗎？'
   },
   guide: {
     title: '三步驟完成大頭貼',

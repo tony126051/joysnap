@@ -1,11 +1,18 @@
 import { app, dialog, Menu, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
-import { IPC, type MenuAction } from '../../src/types/ipc'
+import { readFile } from 'node:fs/promises'
+import { basename } from 'node:path'
+import { IPC, type MenuAction, type OpenedImageFile } from '../../src/types/ipc'
+import { mimeTypeFromFileName } from '../../src/types/image'
+import { addRecentFile, clearRecentFiles, getRecentFiles, removeRecentFile } from './recentFiles'
 
 export type MenuLanguage = 'zh-TW' | 'zh-CN' | 'en' | 'ja'
 
 interface MenuMessages {
   file: string
   open: string
+  openRecent: string
+  noRecent: string
+  clearRecent: string
   saveAs: string
   edit: string
   view: string
@@ -22,6 +29,9 @@ function messagesFor(language: MenuLanguage): MenuMessages {
       return {
         file: '檔案',
         open: '開啟照片…',
+        openRecent: '開啟最近使用…',
+        noRecent: '沒有最近使用的檔案',
+        clearRecent: '清除最近使用',
         saveAs: '另存新檔…',
         edit: '編輯',
         view: '檢視',
@@ -35,6 +45,9 @@ function messagesFor(language: MenuLanguage): MenuMessages {
       return {
         file: '文件',
         open: '打开照片…',
+        openRecent: '打开最近使用…',
+        noRecent: '没有最近使用的文件',
+        clearRecent: '清除最近使用',
         saveAs: '另存为…',
         edit: '编辑',
         view: '视图',
@@ -48,6 +61,9 @@ function messagesFor(language: MenuLanguage): MenuMessages {
       return {
         file: 'ファイル',
         open: '画像を開く…',
+        openRecent: '最近使ったファイルを開く…',
+        noRecent: '最近使ったファイルはありません',
+        clearRecent: '最近使ったファイルを消去',
         saveAs: '名前を付けて保存…',
         edit: '編集',
         view: '表示',
@@ -61,6 +77,9 @@ function messagesFor(language: MenuLanguage): MenuMessages {
       return {
         file: 'File',
         open: 'Open Image…',
+        openRecent: 'Open Recent…',
+        noRecent: 'No recent files',
+        clearRecent: 'Clear Recent',
         saveAs: 'Save As…',
         edit: 'Edit',
         view: 'View',
@@ -75,6 +94,54 @@ function messagesFor(language: MenuLanguage): MenuMessages {
 
 let explicitLanguage: MenuLanguage | null = null
 let getWindowRef: (() => BrowserWindow | null) | null = null
+
+async function openRecentFile(filePath: string): Promise<void> {
+  const window = getWindowRef?.() ?? null
+  try {
+    const name = basename(filePath)
+    const data = await readFile(filePath)
+    if (!window) {
+      return
+    }
+    const file: OpenedImageFile = {
+      path: filePath,
+      name,
+      mimeType: mimeTypeFromFileName(name),
+      data: new Uint8Array(data)
+    }
+    window.webContents.send(IPC.openRecentFile, file)
+    addRecentFile(filePath)
+  } catch {
+    removeRecentFile(filePath)
+  }
+  refreshApplicationMenu()
+}
+
+function recentSubmenu(text: MenuMessages): MenuItemConstructorOptions[] {
+  const files = getRecentFiles()
+  if (files.length === 0) {
+    return [{ id: 'recent-empty', label: text.noRecent, enabled: false }]
+  }
+  return [
+    ...files.map((file, index) => ({
+      id: `recent-${index}`,
+      label: basename(file),
+      toolTip: file,
+      click: () => {
+        void openRecentFile(file)
+      }
+    })),
+    { type: 'separator' as const },
+    {
+      id: 'recent-clear',
+      label: text.clearRecent,
+      click: () => {
+        clearRecentFiles()
+        refreshApplicationMenu()
+      }
+    }
+  ]
+}
 
 function resolveLanguage(): MenuLanguage {
   if (explicitLanguage) {
@@ -107,6 +174,8 @@ function buildMenu(): void {
           accelerator: 'CmdOrCtrl+O',
           click: () => sendMenuAction('open-image')
         },
+        { label: text.openRecent, submenu: recentSubmenu(text) },
+        { type: 'separator' },
         {
           label: text.saveAs,
           accelerator: 'CmdOrCtrl+Shift+S',
@@ -152,4 +221,49 @@ export function setMenuLanguage(language: MenuLanguage): void {
 
 export function currentMenuLanguage(): MenuLanguage {
   return resolveLanguage()
+}
+
+export function refreshApplicationMenu(): void {
+  if (getWindowRef) {
+    buildMenu()
+  }
+}
+
+/** 右鍵選單：編輯欄位提供剪貼簿操作，其餘位置提供開啟／最近使用／匯出 */
+export function attachContextMenu(window: BrowserWindow): void {
+  window.webContents.on('context-menu', (_event, params) => {
+    const text = messagesFor(resolveLanguage())
+    const template: MenuItemConstructorOptions[] = []
+
+    if (params.isEditable) {
+      template.push(
+        { role: 'undo' },
+        { role: 'redo' },
+        { type: 'separator' },
+        { role: 'cut' },
+        { role: 'copy' },
+        { role: 'paste' },
+        { role: 'selectAll' }
+      )
+    } else if (params.selectionText.trim().length > 0) {
+      template.push({ role: 'copy' })
+    }
+
+    if (template.length > 0) {
+      template.push({ type: 'separator' })
+    }
+    template.push(
+      {
+        label: text.open,
+        click: () => window.webContents.send(IPC.menuAction, 'open-image')
+      },
+      { label: text.openRecent, submenu: recentSubmenu(text) },
+      {
+        label: text.saveAs,
+        click: () => window.webContents.send(IPC.menuAction, 'save-image')
+      }
+    )
+
+    Menu.buildFromTemplate(template).popup({ window })
+  })
 }

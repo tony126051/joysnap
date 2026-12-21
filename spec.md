@@ -200,6 +200,7 @@ JoySnap 是一個以 **TypeScript** 開發的跨平台桌面「大頭貼製作�
 | FR-SYS-06 | 語言：zh-TW（預設）、zh-CN、en、ja                                 | S      |
 | FR-SYS-07 | 無障礙：所有控件可鍵盤操作、ARIA 標籤、處理狀態以 live region 播報 | M      |
 | FR-SYS-08 | 首次使用引導（3 步驟提示）                                         | C      |
+| FR-SYS-09 | 多草稿管理：列出、開啟、刪除本機草稿                               | S      |
 
 ### 6.8 PureSignal（專業降噪）
 
@@ -276,13 +277,15 @@ src/
     cutout/       # 去背 worker、遮罩、筆刷、邊緣
     background/   # 背景模式與渲染
     adjustments/  # 濾鏡、滑桿、預設集
-    export/       # 尺寸範本、編碼、原生存檔
-    drafts/       # IndexedDB 草稿
+    masks/        # 局部遮罩（線性／徑向／主體／筆刷）
+    denoise/      # PureSignal 降噪
+    export/       # 尺寸範本、編碼、原生存檔、批次匯出
+    drafts/       # IndexedDB 多草稿管理
   components/     # 通用 UI
   stores/         # Zustand slices
   lib/            # 影像工具（canvas、blob、顏色）
   workers/        # segmentation.worker.ts
-  i18n/
+  i18n/           # zh-TW／zh-CN／en／ja
   types/
 ```
 

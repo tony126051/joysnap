@@ -32,20 +32,28 @@ function createState(overrides: Partial<DraftableState> = {}): DraftableState {
 
 describe('serializeDraft', () => {
   it('returns null without a source', () => {
-    expect(serializeDraft(createState({ source: null }))).toBeNull()
+    expect(serializeDraft(createState({ source: null }), 'draft-1', 'Draft')).toBeNull()
   })
 
   it('serializes the source and editor state', () => {
-    const draft = serializeDraft(createState({ filterId: 'mono' }))
+    const draft = serializeDraft(createState({ filterId: 'mono' }), 'draft-1', '我的大頭貼')
+    expect(draft?.id).toBe('draft-1')
+    expect(draft?.name).toBe('我的大頭貼')
     expect(draft?.version).toBe(7)
     expect(draft?.source.name).toBe('portrait.jpg')
     expect(draft?.filterId).toBe('mono')
     expect(draft?.backgroundImageDataUrl).toBeNull()
   })
 
+  it('falls back to the source name when the draft name is blank', () => {
+    expect(serializeDraft(createState(), 'draft-2', '   ')?.name).toBe('portrait.jpg')
+  })
+
   it('sanitizes the cutout status based on the mask', () => {
     const loading = serializeDraft(
-      createState({ cutout: { ...DEFAULT_CUTOUT, status: 'loading', progress: 0.5 } })
+      createState({ cutout: { ...DEFAULT_CUTOUT, status: 'loading', progress: 0.5 } }),
+      'draft-1',
+      'Draft'
     )
     expect(loading?.cutout.status).toBe('idle')
     expect(loading?.cutout.progress).toBe(0)
@@ -54,7 +62,9 @@ describe('serializeDraft', () => {
       createState({
         mask: { dataUrl: 'data:image/png;base64,AAA', width: 10, height: 10 },
         cutout: { ...DEFAULT_CUTOUT, status: 'loading' }
-      })
+      }),
+      'draft-1',
+      'Draft'
     )
     expect(withMask?.cutout.status).toBe('ready')
   })

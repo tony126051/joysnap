@@ -43,6 +43,15 @@ async function mockOpenDirectoryDialog(app: ElectronApplication, directory: stri
   }, directory)
 }
 
+async function mockOpenDialog(app: ElectronApplication, filePath: string): Promise<void> {
+  await app.evaluate(async ({ dialog }, path) => {
+    dialog.showOpenDialog = (async () => ({
+      canceled: false,
+      filePaths: [path]
+    })) as typeof dialog.showOpenDialog
+  }, filePath)
+}
+
 async function exportOnce(appWindow: Page): Promise<void> {
   await appWindow.getByRole('button', { name: /匯出/ }).click()
   await appWindow.getByRole('button', { name: '儲存檔案' }).click()
@@ -138,6 +147,36 @@ test('captures a photo from the fake camera', async () => {
   })
   await appWindow.getByRole('button', { name: '拍照' }).click()
 
+  await appWindow.getByRole('button', { name: '使用這張' }).click()
+  await expect(appWindow.getByText(/camera-\d+\.png/).first()).toBeVisible()
+
+  await app.close()
+})
+
+test('captures a burst and lets the user pick a shot', async () => {
+  const { app, appWindow } = await launchApp([
+    '--use-fake-ui-for-media-stream',
+    '--use-fake-device-for-media-stream',
+    '--autoplay-policy=no-user-gesture-required'
+  ])
+
+  await appWindow.getByRole('button', { name: /使用相機拍攝/ }).click()
+  await appWindow.waitForFunction(() => {
+    const video = document.querySelector('video')
+    return video instanceof HTMLVideoElement && video.videoWidth > 0
+  })
+
+  await appWindow.getByRole('button', { name: '連拍：關' }).click()
+  await expect(appWindow.getByRole('button', { name: '連拍：開' })).toBeVisible()
+  await appWindow.getByRole('button', { name: '拍照' }).click()
+
+  for (const n of [1, 2, 3]) {
+    await expect(appWindow.getByRole('button', { name: `第 ${n} 張` })).toBeVisible()
+  }
+
+  const secondShot = appWindow.getByRole('button', { name: '第 2 張' })
+  await secondShot.click()
+  await expect(secondShot).toHaveAttribute('aria-pressed', 'true')
   await appWindow.getByRole('button', { name: '使用這張' }).click()
   await expect(appWindow.getByText(/camera-\d+\.png/).first()).toBeVisible()
 
@@ -315,6 +354,33 @@ test('batch exports multiple preset sizes into a folder', async () => {
   await app.close()
 })
 
+test('opens recent files from the application menu', async () => {
+  const { app, appWindow } = await launchApp()
+
+  const clickMenuItem = async (id: string): Promise<void> => {
+    await app.evaluate(({ Menu }, itemId) => {
+      Menu.getApplicationMenu()?.getMenuItemById(itemId)?.click()
+    }, id)
+  }
+
+  await clickMenuItem('recent-clear')
+
+  await mockOpenDialog(app, join(process.cwd(), 'e2e/fixtures/portrait.jpg'))
+  await appWindow.getByRole('button', { name: /^匯入照片/ }).click()
+  await expect(appWindow.getByText('portrait.jpg').first()).toBeVisible()
+
+  await mockOpenDialog(app, join(process.cwd(), 'e2e/fixtures/landscape-6.jpg'))
+  await appWindow.getByRole('button', { name: '匯入', exact: true }).click()
+  await expect(appWindow.getByText(/1800 × 1200/)).toBeVisible()
+
+  // recent-0 = landscape-6.jpg，recent-1 = portrait.jpg
+  await clickMenuItem('recent-1')
+  await expect(appWindow.getByText('portrait.jpg').first()).toBeVisible()
+
+  await clickMenuItem('recent-clear')
+  await app.close()
+})
+
 test('applies filter presets and reset on export', async () => {
   test.setTimeout(60_000)
   const { app, appWindow } = await launchApp()
@@ -417,6 +483,7 @@ async function analyzeAccessibility(
 
 async function clearDraftStore(appWindow: Page): Promise<void> {
   await appWindow.evaluate(async () => {
+    localStorage.removeItem('joysnap-active-draft')
     await new Promise<void>((resolve) => {
       const request = indexedDB.open('joysnap', 1)
       request.onupgradeneeded = () => {
@@ -457,6 +524,31 @@ test('autosaves a draft and restores it after relaunch', async () => {
   await expect(second.appWindow.getByText('portrait.jpg').first()).toBeVisible()
   await clearDraftStore(second.appWindow)
   await second.app.close()
+})
+
+test('keeps multiple drafts and reopens one from the list', async () => {
+  test.setTimeout(60_000)
+  const { app, appWindow } = await launchApp()
+  await clearDraftStore(appWindow)
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await expect(appWindow.getByRole('button', { name: /匯出/ })).toBeEnabled()
+  await appWindow.waitForTimeout(2500)
+  await appWindow.getByRole('button', { name: '返回首頁' }).click()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/landscape-6.jpg')
+  await expect(appWindow.getByText(/1800 × 1200/)).toBeVisible()
+  await appWindow.waitForTimeout(2500)
+  await appWindow.getByRole('button', { name: '返回首頁' }).click()
+
+  await expect(appWindow.getByRole('button', { name: '開啟草稿 portrait.jpg' })).toBeVisible()
+  await expect(appWindow.getByRole('button', { name: '開啟草稿 landscape-6.jpg' })).toBeVisible()
+
+  await appWindow.getByRole('button', { name: '開啟草稿 portrait.jpg' }).click()
+  await expect(appWindow.getByText('portrait.jpg').first()).toBeVisible()
+
+  await clearDraftStore(appWindow)
+  await app.close()
 })
 
 test('has no critical accessibility violations', async () => {
