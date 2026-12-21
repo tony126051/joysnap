@@ -5,7 +5,18 @@ import { Header } from '../components/layout/Header'
 import { ToastProvider, useToast } from '../components/ui/toast'
 import { CameraView } from '../features/capture/CameraView'
 import { DraftBanner } from '../features/drafts/DraftBanner'
-import { clearDraft, loadDraft, materializeDraft, type DraftRecord } from '../features/drafts/draft'
+import {
+  beginDraft,
+  clearDrafts,
+  deleteDraft,
+  listDrafts,
+  loadDraft,
+  loadLatestDraft,
+  materializeDraft,
+  setActiveDraftId,
+  type DraftRecord,
+  type DraftSummary
+} from '../features/drafts/draft'
 import { useDraftAutosave } from '../features/drafts/useDraftAutosave'
 import { ImageLoadError, loadImageSource, type LoadedImage } from '../features/import/imageFile'
 import { useEditorStore, clearHistory } from '../stores/editorStore'
@@ -21,6 +32,7 @@ function AppContent() {
   const [exportOpen, setExportOpen] = useState(false)
   const [importing, setImporting] = useState(false)
   const [pendingDraft, setPendingDraft] = useState<DraftRecord | null>(null)
+  const [drafts, setDrafts] = useState<DraftSummary[]>([])
   const [restoringDraft, setRestoringDraft] = useState(false)
   const setSource = useEditorStore((state) => state.setSource)
   const { toast } = useToast()
@@ -29,9 +41,17 @@ function AppContent() {
 
   useDraftAutosave()
 
+  const refreshDrafts = useCallback(async () => {
+    try {
+      setDrafts(await listDrafts())
+    } catch (error) {
+      console.warn('Draft list failed', error)
+    }
+  }, [])
+
   useEffect(() => {
     let cancelled = false
-    loadDraft()
+    loadLatestDraft()
       .then((draft) => {
         if (!cancelled && draft) {
           setPendingDraft(draft)
@@ -46,6 +66,12 @@ function AppContent() {
   }, [])
 
   useEffect(() => {
+    if (view === 'home') {
+      void refreshDrafts()
+    }
+  }, [view, refreshDrafts])
+
+  useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false
       return
@@ -55,6 +81,7 @@ function AppContent() {
 
   const showSource = useCallback(
     (loaded: LoadedImage) => {
+      beginDraft()
       setSource(loaded)
       clearHistory()
       setPendingDraft(null)
@@ -96,56 +123,91 @@ function AppContent() {
     }
   }, [handleFile, t, toast])
 
-  const continueDraft = useCallback(async () => {
-    if (!pendingDraft) {
-      return
-    }
-    setRestoringDraft(true)
-    try {
-      const { source, backgroundImage } = await materializeDraft(pendingDraft)
-      const current = useEditorStore.getState()
-      current.source?.bitmap.close()
-      current.backgroundImage?.close()
-      useEditorStore.setState({
-        source,
-        crop: pendingDraft.crop,
-        mask: pendingDraft.mask,
-        localMasks: pendingDraft.localMasks ?? [],
-        cutout: {
-          ...pendingDraft.cutout,
-          status: pendingDraft.mask ? 'ready' : 'idle',
-          progress: 0,
-          errorCode: null
-        },
-        background: pendingDraft.background,
-        backgroundImage,
-        brush: pendingDraft.brush,
-        adjustments: pendingDraft.adjustments,
-        filterId: pendingDraft.filterId,
-        exportSettings: pendingDraft.exportSettings
-      })
-      clearHistory()
-      setPendingDraft(null)
-      setView('editor')
-    } catch {
-      toast(t('toast.photoLoadFailed'), t('toast.unknownError'))
-    } finally {
-      setRestoringDraft(false)
-    }
-  }, [pendingDraft, t, toast])
+  const continueDraft = useCallback(
+    async (draft: DraftRecord | null = pendingDraft) => {
+      if (!draft) {
+        return
+      }
+      setRestoringDraft(true)
+      try {
+        setActiveDraftId(draft.id)
+        const { source, backgroundImage } = await materializeDraft(draft)
+        const current = useEditorStore.getState()
+        current.source?.bitmap.close()
+        current.backgroundImage?.close()
+        useEditorStore.setState({
+          source,
+          crop: draft.crop,
+          mask: draft.mask,
+          localMasks: draft.localMasks ?? [],
+          cutout: {
+            ...draft.cutout,
+            status: draft.mask ? 'ready' : 'idle',
+            progress: 0,
+            errorCode: null
+          },
+          background: draft.background,
+          backgroundImage,
+          brush: draft.brush,
+          adjustments: draft.adjustments,
+          filterId: draft.filterId,
+          exportSettings: draft.exportSettings
+        })
+        clearHistory()
+        setPendingDraft(null)
+        setView('editor')
+      } catch {
+        toast(t('toast.photoLoadFailed'), t('toast.unknownError'))
+      } finally {
+        setRestoringDraft(false)
+      }
+    },
+    [pendingDraft, t, toast]
+  )
 
-  const discardDraft = useCallback(async () => {
-    await clearDraft().catch(() => undefined)
+  const discardDraft = useCallback(() => {
+    // 保留草稿在清單中，只停止自動續用
+    setActiveDraftId(null)
     setPendingDraft(null)
   }, [])
+
+  const openDraft = useCallback(
+    async (id: string) => {
+      try {
+        const draft = await loadDraft(id)
+        if (draft) {
+          await continueDraft(draft)
+        }
+      } catch {
+        toast(t('toast.photoLoadFailed'), t('toast.unknownError'))
+      }
+    },
+    [continueDraft, t, toast]
+  )
+
+  const removeDraft = useCallback(
+    async (id: string) => {
+      const target = drafts.find((draft) => draft.id === id)
+      if (!window.confirm(t('draft.deleteConfirm', { name: target?.name ?? '' }))) {
+        return
+      }
+      await deleteDraft(id).catch(() => undefined)
+      if (pendingDraft?.id === id) {
+        setPendingDraft(null)
+      }
+      await refreshDrafts()
+    },
+    [drafts, pendingDraft, refreshDrafts, t]
+  )
 
   const clearLocalData = useCallback(async () => {
     if (!window.confirm(t('draft.clearConfirm'))) {
       return
     }
-    await clearDraft().catch(() => undefined)
+    await clearDrafts().catch(() => undefined)
     localStorage.removeItem('joysnap-guide-dismissed')
     setPendingDraft(null)
+    setDrafts([])
     toast(t('draft.cleared'))
   }, [t, toast])
 
@@ -210,6 +272,9 @@ function AppContent() {
               onImport={handleNativeImport}
               onSelectFile={handleFile}
               onClearLocalData={() => void clearLocalData()}
+              drafts={drafts}
+              onOpenDraft={(id) => void openDraft(id)}
+              onDeleteDraft={(id) => void removeDraft(id)}
             />
           </>
         ) : null}

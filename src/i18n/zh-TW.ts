@@ -262,7 +262,11 @@ const zhTW = {
     restart: '重新開始',
     clear: '清除本機資料',
     cleared: '已清除本機資料',
-    clearConfirm: '確定要清除本機草稿與設定嗎？'
+    clearConfirm: '確定要清除本機草稿與設定嗎？',
+    listTitle: '草稿',
+    openNamed: '開啟草稿 {{name}}',
+    deleteNamed: '刪除草稿 {{name}}',
+    deleteConfirm: '確定要刪除「{{name}}」嗎？'
   },
   guide: {
     title: '三步驟完成大頭貼',

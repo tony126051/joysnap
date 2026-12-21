@@ -447,6 +447,7 @@ async function analyzeAccessibility(
 
 async function clearDraftStore(appWindow: Page): Promise<void> {
   await appWindow.evaluate(async () => {
+    localStorage.removeItem('joysnap-active-draft')
     await new Promise<void>((resolve) => {
       const request = indexedDB.open('joysnap', 1)
       request.onupgradeneeded = () => {
@@ -487,6 +488,31 @@ test('autosaves a draft and restores it after relaunch', async () => {
   await expect(second.appWindow.getByText('portrait.jpg').first()).toBeVisible()
   await clearDraftStore(second.appWindow)
   await second.app.close()
+})
+
+test('keeps multiple drafts and reopens one from the list', async () => {
+  test.setTimeout(60_000)
+  const { app, appWindow } = await launchApp()
+  await clearDraftStore(appWindow)
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await expect(appWindow.getByRole('button', { name: /匯出/ })).toBeEnabled()
+  await appWindow.waitForTimeout(2500)
+  await appWindow.getByRole('button', { name: '返回首頁' }).click()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/landscape-6.jpg')
+  await expect(appWindow.getByText(/1800 × 1200/)).toBeVisible()
+  await appWindow.waitForTimeout(2500)
+  await appWindow.getByRole('button', { name: '返回首頁' }).click()
+
+  await expect(appWindow.getByRole('button', { name: '開啟草稿 portrait.jpg' })).toBeVisible()
+  await expect(appWindow.getByRole('button', { name: '開啟草稿 landscape-6.jpg' })).toBeVisible()
+
+  await appWindow.getByRole('button', { name: '開啟草稿 portrait.jpg' }).click()
+  await expect(appWindow.getByText('portrait.jpg').first()).toBeVisible()
+
+  await clearDraftStore(appWindow)
+  await app.close()
 })
 
 test('has no critical accessibility violations', async () => {

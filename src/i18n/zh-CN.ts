@@ -264,7 +264,11 @@ const zhCN: TranslationResources = {
     restart: '重新开始',
     clear: '清除本机数据',
     cleared: '已清除本机数据',
-    clearConfirm: '确定要清除本机草稿与设置吗？'
+    clearConfirm: '确定要清除本机草稿与设置吗？',
+    listTitle: '草稿',
+    openNamed: '打开草稿 {{name}}',
+    deleteNamed: '删除草稿 {{name}}',
+    deleteConfirm: '确定要删除“{{name}}”吗？'
   },
   guide: {
     title: '三步完成头像',

@@ -268,7 +268,11 @@ const en: TranslationResources = {
     restart: 'Start over',
     clear: 'Clear local data',
     cleared: 'Local data cleared',
-    clearConfirm: 'Clear the local draft and settings?'
+    clearConfirm: 'Clear the local draft and settings?',
+    listTitle: 'Drafts',
+    openNamed: 'Open draft {{name}}',
+    deleteNamed: 'Delete draft {{name}}',
+    deleteConfirm: 'Delete “{{name}}”?'
   },
   guide: {
     title: 'Three steps to your avatar',

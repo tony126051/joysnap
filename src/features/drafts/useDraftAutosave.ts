@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useEditorStore } from '@/stores/editorStore'
-import { saveDraft, serializeDraft } from './draft'
+import { getActiveDraftId, saveDraft, serializeDraft } from './draft'
 
 const AUTOSAVE_DELAY_MS = 2000
 
@@ -17,7 +17,12 @@ export function useDraftAutosave(): void {
       }
       timer = window.setTimeout(() => {
         timer = null
-        const draft = serializeDraft(useEditorStore.getState())
+        const state = useEditorStore.getState()
+        const draftId = getActiveDraftId()
+        if (!state.source || !draftId) {
+          return
+        }
+        const draft = serializeDraft(state, draftId, state.source.name)
         if (draft) {
           void saveDraft(draft).catch((error: unknown) => {
             console.warn('Draft autosave failed', error)
