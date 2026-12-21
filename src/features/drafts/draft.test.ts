@@ -18,6 +18,7 @@ function createState(overrides: Partial<DraftableState> = {}): DraftableState {
     },
     crop: DEFAULT_CROP,
     mask: null,
+    localMasks: [],
     cutout: DEFAULT_CUTOUT,
     background: DEFAULT_BACKGROUND,
     backgroundImage: null,

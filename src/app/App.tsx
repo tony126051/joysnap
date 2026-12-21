@@ -110,6 +110,7 @@ function AppContent() {
         source,
         crop: pendingDraft.crop,
         mask: pendingDraft.mask,
+        localMasks: pendingDraft.localMasks ?? [],
         cutout: {
           ...pendingDraft.cutout,
           status: pendingDraft.mask ? 'ready' : 'idle',

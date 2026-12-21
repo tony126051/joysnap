@@ -74,6 +74,7 @@ const en: TranslationResources = {
     cutout: 'Cutout',
     adjust: 'Adjust',
     pureSignalShort: 'Pure',
+    masks: 'Masks',
     aspect: 'Aspect ratio',
     zoom: 'Zoom',
     rotate: 'Rotate',
@@ -276,6 +277,35 @@ const en: TranslationResources = {
     rawApplying: 'Decoding…',
     rawApplied: 'RAW denoise applied',
     rawHint: 'Denoises during RAW decoding (FBDD), takes 10–20s and keeps your edits.'
+  },
+  masks: {
+    title: 'Local masks',
+    linear: 'Linear gradient',
+    radial: 'Radial gradient',
+    types: { linear: 'Linear', radial: 'Radial' },
+    empty: 'No masks yet.',
+    remove: 'Remove mask',
+    invert: 'Invert mask',
+    geometry: 'Geometry',
+    adjustments: 'Local adjustments',
+    geometryFields: {
+      x1: 'Start X',
+      y1: 'Start Y',
+      x2: 'End X',
+      y2: 'End Y',
+      cx: 'Center X',
+      cy: 'Center Y',
+      rx: 'Radius X',
+      ry: 'Radius Y',
+      rotation: 'Rotation',
+      feather: 'Feather'
+    },
+    adjustmentFields: {
+      exposure: 'Exposure',
+      contrast: 'Contrast',
+      saturation: 'Saturation',
+      temperature: 'Temperature'
+    }
   },
   a11y: {
     notificationClose: 'Close notification',

@@ -48,6 +48,7 @@ export function CropStage({ compare }: CropStageProps) {
   const source = useEditorStore((state) => state.source)
   const crop = useEditorStore((state) => state.crop)
   const maskSnapshot = useEditorStore((state) => state.mask)
+  const localMasks = useEditorStore((state) => state.localMasks)
   const cutout = useEditorStore((state) => state.cutout)
   const background = useEditorStore((state) => state.background)
   const backgroundImage = useEditorStore((state) => state.backgroundImage)
@@ -121,11 +122,12 @@ export function CropStage({ compare }: CropStageProps) {
       mask: cutout.enabled && !compare ? processedMaskRef.current : null,
       cutoutEnabled: cutout.enabled && !compare,
       adjustments: compare ? DEFAULT_ADJUSTMENTS : resolveAdjustments(filterId, adjustments),
+      localMasks: compare ? [] : localMasks,
       width: foregroundCanvas.width,
       height: foregroundCanvas.height
     })
     foregroundLayerRef.current?.batchDraw()
-  }, [source, foregroundCanvas, compare, crop, cutout.enabled, adjustments, filterId])
+  }, [source, foregroundCanvas, compare, crop, cutout.enabled, adjustments, filterId, localMasks])
 
   const drawForegroundRef = useRef(drawForegroundNow)
 

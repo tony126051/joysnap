@@ -71,6 +71,7 @@ const zhTW = {
     cutout: '去背',
     adjust: '調整',
     pureSignalShort: '純化',
+    masks: '遮罩',
     aspect: '裁切比例',
     zoom: '縮放',
     rotate: '旋轉',
@@ -271,6 +272,35 @@ const zhTW = {
     rawApplying: '解碼中…',
     rawApplied: '已完成 RAW 降噪',
     rawHint: '在 RAW 解碼時降噪（FBDD），約需 10–20 秒；會保留目前的編輯。'
+  },
+  masks: {
+    title: '局部遮罩',
+    linear: '線性漸層',
+    radial: '徑向漸層',
+    types: { linear: '線性', radial: '徑向' },
+    empty: '尚未建立遮罩。',
+    remove: '刪除遮罩',
+    invert: '反轉遮罩',
+    geometry: '範圍',
+    adjustments: '局部調整',
+    geometryFields: {
+      x1: '起點 X',
+      y1: '起點 Y',
+      x2: '終點 X',
+      y2: '終點 Y',
+      cx: '中心 X',
+      cy: '中心 Y',
+      rx: '半徑 X',
+      ry: '半徑 Y',
+      rotation: '旋轉',
+      feather: '羽化'
+    },
+    adjustmentFields: {
+      exposure: '曝光',
+      contrast: '對比',
+      saturation: '飽和度',
+      temperature: '色溫'
+    }
   },
   a11y: {
     notificationClose: '關閉通知',

@@ -5,6 +5,7 @@ import type { BrushState, CutoutState, MaskSnapshot } from '@/features/cutout/ty
 import type { CropState } from '@/features/editor/transform'
 import type { ExportSettings } from '@/features/export/presets'
 import type { LoadedImage } from '@/features/import/imageFile'
+import type { LocalMask } from '@/features/masks/types'
 import { imageBitmapToDataUrl } from '@/lib/canvas'
 
 const DB_NAME = 'joysnap'
@@ -16,6 +17,7 @@ export interface DraftableState {
   source: LoadedImage | null
   crop: CropState
   mask: MaskSnapshot | null
+  localMasks: LocalMask[]
   cutout: CutoutState
   background: BackgroundState
   backgroundImage: ImageBitmap | null
@@ -33,6 +35,7 @@ export interface DraftRecord {
   source: { name: string; mimeType: string; blob: Blob }
   crop: CropState
   mask: MaskSnapshot | null
+  localMasks: LocalMask[]
   cutout: CutoutState
   background: BackgroundState
   backgroundImageDataUrl: string | null
@@ -81,6 +84,7 @@ export function serializeDraft(state: DraftableState): DraftRecord | null {
     },
     crop: state.crop,
     mask: state.mask,
+    localMasks: state.localMasks,
     cutout,
     background: state.background,
     backgroundImageDataUrl: state.backgroundImage
