@@ -32,9 +32,12 @@ import { DEFAULT_EXPORT_SETTINGS, type ExportSettings } from '@/features/export/
 import type { LoadedImage } from '@/features/import/imageFile'
 import {
   createMask,
+  DEFAULT_MASK_BRUSH,
+  MAX_MASK_BRUSH_SIZE,
   type LocalMask,
   type LocalMaskAdjustmentKey,
-  type LocalMaskType
+  type LocalMaskType,
+  type MaskBrushState
 } from '@/features/masks/types'
 
 interface EditorState {
@@ -47,6 +50,7 @@ interface EditorState {
   background: BackgroundState
   backgroundImage: ImageBitmap | null
   brush: BrushState
+  maskBrush: MaskBrushState
   adjustments: Adjustments
   filterId: FilterId | null
   exportSettings: ExportSettings
@@ -67,7 +71,9 @@ interface EditorState {
   selectMask: (id: string | null) => void
   updateMask: (id: string, partial: Partial<LocalMask>) => void
   updateMaskGeometry: (id: string, partial: Partial<Record<string, number>>) => void
+  setMaskData: (id: string, data: Uint8Array) => void
   setMaskAdjustment: (id: string, key: LocalMaskAdjustmentKey, value: number) => void
+  setMaskBrush: (partial: Partial<MaskBrushState>) => void
   setCutout: (partial: Partial<CutoutState>) => void
   setBackground: (partial: Partial<BackgroundState>) => void
   setBackgroundImage: (image: ImageBitmap | null) => void
@@ -103,6 +109,7 @@ export const useEditorStore = create<EditorState>()(
       background: DEFAULT_BACKGROUND,
       backgroundImage: null,
       brush: DEFAULT_BRUSH,
+      maskBrush: DEFAULT_MASK_BRUSH,
       adjustments: DEFAULT_ADJUSTMENTS,
       filterId: null,
       exportSettings: DEFAULT_EXPORT_SETTINGS,
@@ -121,6 +128,7 @@ export const useEditorStore = create<EditorState>()(
           background: DEFAULT_BACKGROUND,
           backgroundImage: null,
           brush: DEFAULT_BRUSH,
+          maskBrush: DEFAULT_MASK_BRUSH,
           adjustments: DEFAULT_ADJUSTMENTS,
           filterId: null
         })
@@ -176,7 +184,7 @@ export const useEditorStore = create<EditorState>()(
       setMask: (mask) => set({ mask }),
 
       addMask: (type) => {
-        const mask = createMask(type, crypto.randomUUID())
+        const mask = createMask(type, crypto.randomUUID(), get().crop.aspect)
         set((state) => ({
           localMasks: [...state.localMasks, mask],
           selectedMaskId: mask.id
@@ -207,12 +215,29 @@ export const useEditorStore = create<EditorState>()(
           )
         })),
 
+      setMaskData: (id, data) =>
+        set((state) => ({
+          localMasks: state.localMasks.map((mask) =>
+            mask.id === id && mask.type === 'brush'
+              ? { ...mask, geometry: { ...mask.geometry, data } }
+              : mask
+          )
+        })),
+
       setMaskAdjustment: (id, key, value) =>
         set((state) => ({
           localMasks: state.localMasks.map((mask) =>
             mask.id === id ? { ...mask, adjustments: { ...mask.adjustments, [key]: value } } : mask
           )
         })),
+
+      setMaskBrush: (partial) =>
+        set((state) => {
+          const next = { ...state.maskBrush, ...partial }
+          return {
+            maskBrush: { ...next, size: clamp(next.size, 5, MAX_MASK_BRUSH_SIZE) }
+          }
+        }),
 
       setCutout: (partial) => set((state) => ({ cutout: { ...state.cutout, ...partial } })),
 

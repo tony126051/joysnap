@@ -19,6 +19,7 @@ import type Konva from 'konva'
 import { DEFAULT_ADJUSTMENTS, resolveAdjustments } from '@/features/adjustments/types'
 import { drawBackground, drawForeground } from '@/features/background/render'
 import { loadMaskCanvas, processMask } from '@/features/cutout/mask'
+import { BrushMaskOverlay } from '@/features/masks/BrushMaskOverlay'
 import { createCanvas } from '@/lib/canvas'
 import { useTranslation } from 'react-i18next'
 import {
@@ -61,12 +62,15 @@ export function CropStage({ compare }: CropStageProps) {
   const background = useEditorStore((state) => state.background)
   const backgroundImage = useEditorStore((state) => state.backgroundImage)
   const brush = useEditorStore((state) => state.brush)
+  const maskBrush = useEditorStore((state) => state.maskBrush)
   const adjustments = useEditorStore((state) => state.adjustments)
   const filterId = useEditorStore((state) => state.filterId)
   const setOffset = useEditorStore((state) => state.setOffset)
   const setScale = useEditorStore((state) => state.setScale)
   const setMask = useEditorStore((state) => state.setMask)
+  const setMaskData = useEditorStore((state) => state.setMaskData)
   const setBrush = useEditorStore((state) => state.setBrush)
+  const setMaskBrush = useEditorStore((state) => state.setMaskBrush)
   const selectedMaskId = useEditorStore((state) => state.selectedMaskId)
   const updateMaskGeometry = useEditorStore((state) => state.updateMaskGeometry)
 
@@ -343,7 +347,7 @@ export function CropStage({ compare }: CropStageProps) {
             ) : null}
           </Stage>
 
-          {cutout.enabled && brush.mode !== 'off' && !compare ? (
+          {cutout.enabled && brush.mode !== 'off' && !compare && selectedMask?.type !== 'brush' ? (
             <BrushOverlay
               frameWidth={frame.width}
               frameHeight={frame.height}
@@ -369,6 +373,17 @@ export function CropStage({ compare }: CropStageProps) {
               onSizeChange={(delta) =>
                 setBrush({ size: Math.min(120, Math.max(5, brush.size + delta)) })
               }
+            />
+          ) : null}
+
+          {selectedMask?.type === 'brush' && !compare ? (
+            <BrushMaskOverlay
+              geometry={selectedMask.geometry}
+              frameWidth={frame.width}
+              frameHeight={frame.height}
+              brush={maskBrush}
+              onCommit={(data) => setMaskData(selectedMask.id, data)}
+              onSizeChange={(delta) => setMaskBrush({ size: maskBrush.size + delta })}
             />
           ) : null}
 

@@ -23,7 +23,7 @@ export interface ExportInput {
   localMasks: LocalMask[]
 }
 
-export function buildExportFileName(date: Date, extension: string): string {
+export function buildExportFileName(date: Date, extension: string, suffix?: string): string {
   const pad = (value: number): string => String(value).padStart(2, '0')
   const stamp = [
     date.getFullYear(),
@@ -33,7 +33,7 @@ export function buildExportFileName(date: Date, extension: string): string {
     pad(date.getHours()),
     pad(date.getMinutes())
   ].join('')
-  return `joysnap-${stamp}.${extension}`
+  return `joysnap-${stamp}${suffix ? `-${suffix}` : ''}.${extension}`
 }
 
 export function assertExportSize(width: number, height: number): void {

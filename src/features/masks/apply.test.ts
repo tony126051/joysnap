@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyLocalMasks, maskAlphaAt } from './apply'
 import {
+  createBrushGeometry,
   createMask,
   DEFAULT_LOCAL_ADJUSTMENTS,
   type LinearMaskGeometry,
@@ -22,6 +23,14 @@ function radialMask(geometry: Partial<RadialMaskGeometry> = {}): LocalMask {
     throw new Error('expected radial mask')
   }
   return { ...mask, geometry: { ...mask.geometry, ...geometry } }
+}
+
+function brushMask(data: number[], width = 2, height = 2): LocalMask {
+  const mask = createMask('brush', 'b1')
+  if (mask.type !== 'brush') {
+    throw new Error('expected brush mask')
+  }
+  return { ...mask, geometry: { width, height, data: Uint8Array.from(data) } }
 }
 
 function createImageData(width: number, height: number, fill: [number, number, number]) {
@@ -67,6 +76,22 @@ describe('maskAlphaAt', () => {
     expect(maskAlphaAt(mask, 0, 0, 0.4)).toBeCloseTo(0.4)
     expect(maskAlphaAt({ ...mask, inverted: true }, 0, 0, 0.4)).toBeCloseTo(0.6)
   })
+
+  it('samples the painted raster for brush masks and clamps edges', () => {
+    const mask = brushMask([0, 128, 255, 64])
+    expect(maskAlphaAt(mask, 0.25, 0.25)).toBe(0)
+    expect(maskAlphaAt(mask, 0.75, 0.25)).toBeCloseTo(128 / 255)
+    expect(maskAlphaAt(mask, 0.25, 0.75)).toBe(1)
+    expect(maskAlphaAt(mask, 5, 5)).toBeCloseTo(64 / 255)
+    expect(maskAlphaAt({ ...mask, inverted: true }, 0.25, 0.25)).toBe(1)
+  })
+
+  it('builds brush rasters that match the crop aspect', () => {
+    expect(createBrushGeometry('1:1')).toMatchObject({ width: 512, height: 512 })
+    expect(createBrushGeometry('16:9')).toMatchObject({ width: 512, height: 288 })
+    expect(createBrushGeometry('4:5')).toMatchObject({ width: 410, height: 512 })
+    expect(createBrushGeometry('4:5').data).toHaveLength(410 * 512)
+  })
 })
 
 describe('applyLocalMasks', () => {
@@ -108,6 +133,20 @@ describe('applyLocalMasks', () => {
 
     expect(imageData.data[0]).toBeCloseTo(imageData.data[1]!, -1)
     expect(imageData.data[1]).toBeCloseTo(imageData.data[2]!, -1)
+  })
+
+  it('applies adjustments only where the brush mask is painted', () => {
+    const imageData = createImageData(2, 2, [100, 100, 100])
+    const mask = {
+      ...brushMask([255, 0, 0, 0]),
+      adjustments: { ...DEFAULT_LOCAL_ADJUSTMENTS, exposure: 100 }
+    }
+
+    applyLocalMasks(imageData, [mask])
+
+    expect(imageData.data[0] ?? 0).toBeGreaterThan(100)
+    expect(imageData.data[4]).toBe(100)
+    expect(imageData.data[8]).toBe(100)
   })
 
   it('warms with a positive temperature', () => {

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import axe from 'axe-core'
@@ -32,6 +32,15 @@ async function mockSaveDialog(app: ElectronApplication, filePath: string): Promi
       filePath: path
     })) as typeof dialog.showSaveDialog
   }, filePath)
+}
+
+async function mockOpenDirectoryDialog(app: ElectronApplication, directory: string): Promise<void> {
+  await app.evaluate(async ({ dialog }, path) => {
+    dialog.showOpenDialog = (async () => ({
+      canceled: false,
+      filePaths: [path]
+    })) as typeof dialog.showOpenDialog
+  }, directory)
 }
 
 async function exportOnce(appWindow: Page): Promise<void> {
@@ -280,6 +289,32 @@ test('removes the background and exports transparent and solid variants', async 
   await app.close()
 })
 
+test('batch exports multiple preset sizes into a folder', async () => {
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await expect(appWindow.getByRole('button', { name: /匯出/ })).toBeEnabled()
+
+  const directory = outputPath(`joysnap-batch-${Date.now()}`)
+  mkdirSync(directory, { recursive: true })
+  await mockOpenDirectoryDialog(app, directory)
+
+  await appWindow.getByRole('button', { name: /匯出/ }).click()
+  await appWindow.getByRole('button', { name: '批次匯出', exact: true }).click()
+  await expect(appWindow.getByRole('dialog')).toBeHidden({ timeout: 30_000 })
+
+  const files = readdirSync(directory).sort()
+  expect(files).toHaveLength(2)
+  expect(files.some((file) => file.endsWith('-social.png'))).toBe(true)
+  expect(files.some((file) => file.endsWith('-resume.png'))).toBe(true)
+  for (const file of files) {
+    const data = readFileSync(join(directory, file))
+    expect(data.subarray(1, 4).toString()).toBe('PNG')
+  }
+
+  await app.close()
+})
+
 test('applies filter presets and reset on export', async () => {
   test.setTimeout(60_000)
   const { app, appWindow } = await launchApp()
@@ -451,13 +486,22 @@ test('has no critical accessibility violations', async () => {
   await app.close()
 })
 
-test('switches between zh-TW and English', async () => {
+test('switches interface languages', async () => {
   const { app, appWindow } = await launchApp()
+  const languageSelect = appWindow.getByRole('combobox')
 
-  await appWindow.getByRole('button', { name: '切換語言' }).click()
+  await languageSelect.selectOption('en')
   await expect(appWindow.getByRole('heading', { name: 'Take a great profile photo' })).toBeVisible()
 
-  await appWindow.getByRole('button', { name: 'Switch language' }).click()
+  await languageSelect.selectOption('ja')
+  await expect(
+    appWindow.getByRole('heading', { name: '素敵なプロフィール写真を撮ろう' })
+  ).toBeVisible()
+
+  await languageSelect.selectOption('zh-CN')
+  await expect(appWindow.getByRole('heading', { name: '拍一张好看的头像' })).toBeVisible()
+
+  await languageSelect.selectOption('zh-TW')
   await expect(appWindow.getByRole('heading', { name: '拍一張好看的大頭貼' })).toBeVisible()
 
   await app.close()
@@ -535,5 +579,35 @@ test('moves a radial local mask by dragging on the canvas', async () => {
   await appWindow.mouse.up()
 
   await expect(centerX).not.toHaveAttribute('aria-valuenow', before ?? '')
+  await app.close()
+})
+
+test('paints a local brush mask and undoes it', async () => {
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await appWindow.getByRole('tab', { name: '遮罩' }).click()
+  await appWindow.getByRole('button', { name: '筆刷' }).click()
+
+  const coverage = appWindow.getByText(/已塗抹 \d+\.\d+%/)
+  await expect(coverage).toHaveText('已塗抹 0.0%')
+
+  const stage = appWindow.locator('.konvajs-content').first()
+  const box = await stage.boundingBox()
+  if (!box) {
+    throw new Error('找不到畫布')
+  }
+  await appWindow.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await appWindow.mouse.down()
+  await appWindow.mouse.move(box.x + box.width / 2 + 30, box.y + box.height / 2 + 20, {
+    steps: 5
+  })
+  await appWindow.mouse.up()
+
+  await expect(coverage).not.toHaveText('已塗抹 0.0%')
+
+  await appWindow.getByRole('button', { name: '復原' }).click()
+  await expect(coverage).toHaveText('已塗抹 0.0%')
+
   await app.close()
 })

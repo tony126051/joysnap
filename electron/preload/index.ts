@@ -3,6 +3,7 @@ import {
   IPC,
   type JoySnapAPI,
   type MenuAction,
+  type SaveBatchImagesRequest,
   type SaveImageRequest
 } from '../../src/types/ipc'
 
@@ -11,8 +12,9 @@ const api: JoySnapAPI = {
   getVersion: () => ipcRenderer.invoke(IPC.getVersion),
   setLanguage: (language: string) => ipcRenderer.send(IPC.setLanguage, language),
   openImageDialog: () => ipcRenderer.invoke(IPC.openImageDialog),
-  saveImageDialog: (request: SaveImageRequest) =>
-    ipcRenderer.invoke(IPC.saveImageDialog, request),
+  saveImageDialog: (request: SaveImageRequest) => ipcRenderer.invoke(IPC.saveImageDialog, request),
+  saveBatchImages: (request: SaveBatchImagesRequest) =>
+    ipcRenderer.invoke(IPC.saveBatchImages, request),
   onMenuAction: (callback: (action: MenuAction) => void) => {
     const listener = (_event: IpcRendererEvent, action: MenuAction): void => {
       callback(action)

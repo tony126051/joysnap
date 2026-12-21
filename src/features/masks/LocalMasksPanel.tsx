@@ -1,9 +1,10 @@
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { HistorySlider } from '@/components/history-slider'
 import { historyTransactionHandlers, useEditorStore } from '@/stores/editorStore'
-import type { LocalMaskAdjustmentKey } from './types'
+import { MAX_MASK_BRUSH_SIZE, type LocalMaskAdjustmentKey } from './types'
 
 const ADJUSTMENT_ROWS: Array<{ key: LocalMaskAdjustmentKey }> = [
   { key: 'exposure' },
@@ -53,13 +54,30 @@ export function LocalMasksPanel() {
   const selectMask = useEditorStore((state) => state.selectMask)
   const updateMask = useEditorStore((state) => state.updateMask)
   const updateMaskGeometry = useEditorStore((state) => state.updateMaskGeometry)
+  const setMaskData = useEditorStore((state) => state.setMaskData)
   const setMaskAdjustment = useEditorStore((state) => state.setMaskAdjustment)
+  const maskBrush = useEditorStore((state) => state.maskBrush)
+  const setMaskBrush = useEditorStore((state) => state.setMaskBrush)
 
   const selected = localMasks.find((mask) => mask.id === selectedMaskId) ?? null
+  const brushData = selected?.type === 'brush' ? selected.geometry.data : null
+
+  const coverage = useMemo(() => {
+    if (!brushData || brushData.length === 0) {
+      return 0
+    }
+    let painted = 0
+    for (let index = 0; index < brushData.length; index += 1) {
+      if (brushData[index]) {
+        painted += 1
+      }
+    }
+    return (painted / brushData.length) * 100
+  }, [brushData])
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-1">
+      <div className="grid grid-cols-2 gap-1">
         <Button size="sm" variant="outline" onClick={() => addMask('linear')}>
           <Plus aria-hidden="true" />
           {t('masks.linear')}
@@ -71,6 +89,10 @@ export function LocalMasksPanel() {
         <Button size="sm" variant="outline" onClick={() => addMask('subject')}>
           <Plus aria-hidden="true" />
           {t('masks.subject')}
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => addMask('brush')}>
+          <Plus aria-hidden="true" />
+          {t('masks.brush')}
         </Button>
       </div>
 
@@ -117,7 +139,59 @@ export function LocalMasksPanel() {
             {t('masks.invert')}
           </label>
 
-          {selected.type === 'subject' ? null : (
+          {selected.type === 'brush' ? (
+            <div className="space-y-2">
+              <p className="text-xs font-medium">{t('masks.brushControls')}</p>
+              <div className="grid grid-cols-2 gap-1">
+                <Button
+                  size="sm"
+                  variant={maskBrush.mode === 'add' ? 'default' : 'outline'}
+                  onClick={() => setMaskBrush({ mode: 'add' })}
+                >
+                  {t('masks.brushAdd')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant={maskBrush.mode === 'erase' ? 'default' : 'outline'}
+                  onClick={() => setMaskBrush({ mode: 'erase' })}
+                >
+                  {t('masks.brushErase')}
+                </Button>
+              </div>
+              <MaskSlider
+                label={t('masks.brushSize')}
+                value={maskBrush.size}
+                min={5}
+                max={MAX_MASK_BRUSH_SIZE}
+                onChange={(size) => setMaskBrush({ size })}
+              />
+              <MaskSlider
+                label={t('masks.brushHardness')}
+                value={Math.round(maskBrush.hardness * 100)}
+                min={0}
+                max={100}
+                onChange={(hardness) => setMaskBrush({ hardness: hardness / 100 })}
+              />
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>{t('masks.brushCoverage', { percent: coverage.toFixed(1) })}</span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    setMaskData(
+                      selected.id,
+                      new Uint8Array(selected.geometry.width * selected.geometry.height)
+                    )
+                  }
+                >
+                  {t('masks.brushClear')}
+                </Button>
+              </div>
+              <p className="text-[10px] text-muted-foreground">{t('masks.brushHint')}</p>
+            </div>
+          ) : null}
+
+          {selected.type === 'subject' || selected.type === 'brush' ? null : (
             <div className="space-y-2">
               <p className="text-xs font-medium">{t('masks.geometry')}</p>
               {selected.type === 'linear' ? (
