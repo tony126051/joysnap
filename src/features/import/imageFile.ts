@@ -1,6 +1,6 @@
 import { canvasToBlob } from '@/lib/canvas'
 import { extensionOf, isRawFileName, isRawMimeType, MIME_BY_EXTENSION } from '@/types/image'
-import { decodeRawFile } from './rawFile'
+import { decodeRawFile, type RawDenoiseLevel } from './rawFile'
 
 export { extensionOf }
 
@@ -51,6 +51,12 @@ export interface LoadedImage {
   bitmap: ImageBitmap
   width: number
   height: number
+  /** RAW 原始檔（僅本次工作階段保留，不進草稿） */
+  rawOriginal?: File | null
+}
+
+export interface LoadImageOptions {
+  rawDenoise?: RawDenoiseLevel
 }
 
 export function mimeTypeFromName(name: string): string | null {
@@ -120,8 +126,12 @@ async function normalizeBitmap(
   return { mimeType, blob, bitmap, width, height }
 }
 
-export async function loadImageSource(file: File): Promise<LoadedImage> {
+export async function loadImageSource(
+  file: File,
+  options: LoadImageOptions = {}
+): Promise<LoadedImage> {
   const mimeType = validateImageFile(file)
+  const isRaw = isRawFileName(file.name) || isRawMimeType(mimeType)
 
   let decoded: ImageBitmap
   let sourceMimeType = mimeType
@@ -137,10 +147,10 @@ export async function loadImageSource(file: File): Promise<LoadedImage> {
         { cause }
       )
     }
-  } else if (isRawFileName(file.name) || isRawMimeType(mimeType)) {
+  } else if (isRaw) {
     let rawBlob: Blob
     try {
-      rawBlob = (await decodeRawFile(file)).blob
+      rawBlob = (await decodeRawFile(file, { denoise: options.rawDenoise })).blob
     } catch (cause) {
       throw new ImageLoadError('RAW_DECODE_FAILED', 'RAW 解碼失敗，檔案可能不支援或損毀。', {
         cause
@@ -163,6 +173,7 @@ export async function loadImageSource(file: File): Promise<LoadedImage> {
   const normalized = await normalizeBitmap(decoded, sourceMimeType)
   return {
     ...normalized,
-    name: file.name || `貼上的圖片-${Date.now()}`
+    name: file.name || `貼上的圖片-${Date.now()}`,
+    rawOriginal: isRaw ? file : null
   }
 }

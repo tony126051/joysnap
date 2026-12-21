@@ -1,5 +1,11 @@
-import LibRaw from 'libraw-wasm'
+import LibRaw, { type LibRawSettings } from 'libraw-wasm'
 import { canvasToBlob, createCanvas } from '@/lib/canvas'
+
+export type RawDenoiseLevel = 'off' | 'light' | 'strong'
+
+export interface DecodeRawOptions {
+  denoise?: RawDenoiseLevel
+}
 
 export interface DecodedRaw {
   blob: Blob
@@ -11,18 +17,29 @@ export interface DecodedRaw {
  * 以 LibRaw WASM 解碼 RAW（ARW／CR2／NEF／DNG…），輸出 sRGB PNG。
  * 解碼在套件內部的 Web Worker 執行，不會阻塞 UI。
  */
-export async function decodeRawFile(file: File): Promise<DecodedRaw> {
+export async function decodeRawFile(
+  file: File,
+  options: DecodeRawOptions = {}
+): Promise<DecodedRaw> {
   const bytes = new Uint8Array(await file.arrayBuffer())
   const decoder = new LibRaw()
+  const denoise = options.denoise ?? 'off'
+
+  const settings: LibRawSettings = {
+    outputBps: 8,
+    outputColor: 1, // sRGB
+    useCameraWb: true,
+    useCameraMatrix: 1,
+    userQual: 3
+  }
+  if (denoise === 'light') {
+    settings.fbddNoiserd = 1
+  } else if (denoise === 'strong') {
+    settings.fbddNoiserd = 2
+  }
 
   try {
-    await decoder.open(bytes, {
-      outputBps: 8,
-      outputColor: 1, // sRGB
-      useCameraWb: true,
-      useCameraMatrix: 1,
-      userQual: 3
-    })
+    await decoder.open(bytes, settings)
 
     const result = await decoder.imageData()
     if (!result) {

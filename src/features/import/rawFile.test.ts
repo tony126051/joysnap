@@ -96,3 +96,28 @@ describe('decodeRawFile', () => {
     await expect(decodeRawFile(new File(['x'], 'a.arw'))).rejects.toThrow(/canvas/)
   })
 })
+
+describe('decodeRawFile denoise options', () => {
+  it('passes the RAW denoise level to LibRaw', async () => {
+    librawMocks.open.mockResolvedValue(undefined)
+    librawMocks.imageData.mockResolvedValue({
+      width: 1,
+      height: 1,
+      colors: 3,
+      bits: 8,
+      dataSize: 3,
+      data: new Uint8Array([1, 2, 3])
+    })
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(createContext())
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) =>
+      callback(new Blob(['x'], { type: 'image/png' }))
+    )
+
+    await decodeRawFile(new File(['x'], 'a.arw'), { denoise: 'strong' })
+
+    expect(librawMocks.open).toHaveBeenCalledWith(
+      expect.any(Uint8Array),
+      expect.objectContaining({ fbddNoiserd: 2 })
+    )
+  })
+})
