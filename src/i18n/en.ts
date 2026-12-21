@@ -285,6 +285,10 @@ const en: TranslationResources = {
     hint: 'PureSignal targets high-ISO noise: keep detail while reducing grain and color speckles.',
     presets: 'Presets',
     presetNames: { light: 'Light', medium: 'Medium', strong: 'Strong' },
+    isoProfile: 'ISO noise profile',
+    isoCustom: 'Custom',
+    isoHint:
+      'Applies a starting denoise strength for the shooting ISO; fine-tune with the sliders.',
     reset: 'Turn denoise off',
     detailHint: 'Denoise first, then fine-tune sharpening and clarity in Adjust.',
     rawTitle: 'RAW decode denoise',

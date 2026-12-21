@@ -617,6 +617,16 @@ test('applies a PureSignal preset and exports', async () => {
   await appWindow.getByRole('tab', { name: '純化' }).click()
   await appWindow.getByRole('button', { name: '中度' }).click()
 
+  await appWindow.getByRole('combobox', { name: 'ISO 噪聲設定檔' }).selectOption('3200')
+  await expect(appWindow.getByRole('slider', { name: '雜色減少（亮度）' })).toHaveAttribute(
+    'aria-valuenow',
+    '45'
+  )
+  await expect(appWindow.getByRole('slider', { name: '雜色減少（色彩）' })).toHaveAttribute(
+    'aria-valuenow',
+    '60'
+  )
+
   const savePath = outputPath(`joysnap-puresignal-${Date.now()}.png`)
   await mockSaveDialog(app, savePath)
   await exportOnce(appWindow)
