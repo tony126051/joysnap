@@ -26,7 +26,9 @@ const en: TranslationResources = {
   language: {
     switchTo: 'Switch language',
     zhTW: '繁體中文',
-    en: 'English'
+    zhCN: '简体中文',
+    en: 'English',
+    ja: '日本語'
   },
   home: {
     title: 'Take a great profile photo',
@@ -216,6 +218,12 @@ const en: TranslationResources = {
     saving: 'Saving…',
     estimate: 'Estimate file size',
     estimated: 'Estimate: {{size}}',
+    batchTitle: 'Batch export',
+    batchHint:
+      'Pick a folder to export every checked size at once with the current format and quality.',
+    batchSave: 'Batch export',
+    batchSaving: 'Exporting…',
+    batchSaved: 'Exported {{count}} files',
     customSize: 'Custom size',
     width: 'Width',
     height: 'Height',
@@ -283,7 +291,17 @@ const en: TranslationResources = {
     linear: 'Linear gradient',
     radial: 'Radial gradient',
     subject: 'Subject',
-    types: { linear: 'Linear', radial: 'Radial', subject: 'Subject' },
+    brush: 'Brush',
+    types: { linear: 'Linear', radial: 'Radial', subject: 'Subject', brush: 'Brush' },
+    brushControls: 'Brush settings',
+    brushAdd: 'Paint',
+    brushErase: 'Erase',
+    brushSize: 'Brush size',
+    brushHardness: 'Brush hardness',
+    brushCoverage: 'Painted {{percent}}%',
+    brushClear: 'Clear',
+    brushHint: 'Paint on the canvas; arrow keys move the brush, Enter paints, [ ] changes the size',
+    brushCanvas: 'Mask brush canvas',
     empty: 'No masks yet.',
     remove: 'Remove mask',
     invert: 'Invert mask',

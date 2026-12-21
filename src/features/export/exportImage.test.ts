@@ -88,6 +88,12 @@ describe('buildExportFileName', () => {
       'joysnap-20261217-0905.png'
     )
   })
+
+  it('appends a suffix for batch exports', () => {
+    expect(buildExportFileName(new Date(2026, 11, 17, 9, 5), 'png', 'social')).toBe(
+      'joysnap-20261217-0905-social.png'
+    )
+  })
 })
 
 describe('assertExportSize', () => {

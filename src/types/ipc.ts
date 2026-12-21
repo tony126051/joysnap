@@ -4,6 +4,7 @@ export const IPC = {
   setLanguage: 'app:set-language',
   openImageDialog: 'dialog:open-image',
   saveImageDialog: 'dialog:save-image',
+  saveBatchImages: 'dialog:save-batch-images',
   menuAction: 'menu:action'
 } as const
 
@@ -24,11 +25,21 @@ export interface SaveImageRequest {
   data: Uint8Array
 }
 
+export interface BatchImageFile {
+  name: string
+  data: Uint8Array
+}
+
+export interface SaveBatchImagesRequest {
+  files: BatchImageFile[]
+}
+
 export interface JoySnapAPI {
   ping: () => Promise<string>
   getVersion: () => Promise<string>
   setLanguage: (language: string) => void
   openImageDialog: () => Promise<OpenedImageFile | null>
   saveImageDialog: (request: SaveImageRequest) => Promise<string | null>
+  saveBatchImages: (request: SaveBatchImagesRequest) => Promise<string[] | null>
   onMenuAction: (callback: (action: MenuAction) => void) => () => void
 }

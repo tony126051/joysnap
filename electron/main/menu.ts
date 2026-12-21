@@ -1,7 +1,7 @@
 import { app, dialog, Menu, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
 import { IPC, type MenuAction } from '../../src/types/ipc'
 
-export type MenuLanguage = 'zh-TW' | 'en'
+export type MenuLanguage = 'zh-TW' | 'zh-CN' | 'en' | 'ja'
 
 interface MenuMessages {
   file: string
@@ -17,31 +17,59 @@ interface MenuMessages {
 }
 
 function messagesFor(language: MenuLanguage): MenuMessages {
-  if (language === 'zh-TW') {
-    return {
-      file: '檔案',
-      open: '開啟照片…',
-      saveAs: '另存新檔…',
-      edit: '編輯',
-      view: '檢視',
-      window: '視窗',
-      help: '說明',
-      about: `關於 JoySnap ${app.getVersion()}`,
-      close: '關閉',
-      quit: '結束'
-    }
-  }
-  return {
-    file: 'File',
-    open: 'Open Image…',
-    saveAs: 'Save As…',
-    edit: 'Edit',
-    view: 'View',
-    window: 'Window',
-    help: 'Help',
-    about: `About JoySnap ${app.getVersion()}`,
-    close: 'Close',
-    quit: 'Quit'
+  switch (language) {
+    case 'zh-TW':
+      return {
+        file: '檔案',
+        open: '開啟照片…',
+        saveAs: '另存新檔…',
+        edit: '編輯',
+        view: '檢視',
+        window: '視窗',
+        help: '說明',
+        about: `關於 JoySnap ${app.getVersion()}`,
+        close: '關閉',
+        quit: '結束'
+      }
+    case 'zh-CN':
+      return {
+        file: '文件',
+        open: '打开照片…',
+        saveAs: '另存为…',
+        edit: '编辑',
+        view: '视图',
+        window: '窗口',
+        help: '帮助',
+        about: `关于 JoySnap ${app.getVersion()}`,
+        close: '关闭',
+        quit: '退出'
+      }
+    case 'ja':
+      return {
+        file: 'ファイル',
+        open: '画像を開く…',
+        saveAs: '名前を付けて保存…',
+        edit: '編集',
+        view: '表示',
+        window: 'ウィンドウ',
+        help: 'ヘルプ',
+        about: `JoySnap について ${app.getVersion()}`,
+        close: '閉じる',
+        quit: '終了'
+      }
+    default:
+      return {
+        file: 'File',
+        open: 'Open Image…',
+        saveAs: 'Save As…',
+        edit: 'Edit',
+        view: 'View',
+        window: 'Window',
+        help: 'Help',
+        about: `About JoySnap ${app.getVersion()}`,
+        close: 'Close',
+        quit: 'Quit'
+      }
   }
 }
 
@@ -52,7 +80,14 @@ function resolveLanguage(): MenuLanguage {
   if (explicitLanguage) {
     return explicitLanguage
   }
-  return app.getLocale().toLowerCase().startsWith('zh') ? 'zh-TW' : 'en'
+  const locale = app.getLocale().toLowerCase()
+  if (locale.startsWith('ja')) {
+    return 'ja'
+  }
+  if (locale.startsWith('zh')) {
+    return /cn|sg|hans/.test(locale) ? 'zh-CN' : 'zh-TW'
+  }
+  return 'en'
 }
 
 function buildMenu(): void {

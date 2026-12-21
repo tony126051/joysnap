@@ -22,7 +22,7 @@ import {
 } from '@/features/export/exportImage'
 import { EXPORT_PRESETS, EXTENSION_BY_MIME, type ExportSettings } from '@/features/export/presets'
 import { useEditorStore } from '@/stores/editorStore'
-import type { ImageMimeType } from '@/types/ipc'
+import type { BatchImageFile, ImageMimeType } from '@/types/ipc'
 
 interface ExportDialogProps {
   open: boolean
@@ -56,6 +56,8 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
   const [saving, setSaving] = useState(false)
   const [estimating, setEstimating] = useState(false)
   const [estimatedSize, setEstimatedSize] = useState<number | null>(null)
+  const [batchSaving, setBatchSaving] = useState(false)
+  const [batchPresetIds, setBatchPresetIds] = useState<string[]>(['social', 'resume'])
 
   const updateSettings = (partial: Partial<ExportSettings>): void => {
     setEstimatedSize(null)
@@ -106,6 +108,47 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
       toast(t('export.failed'), error instanceof Error ? error.message : t('toast.unknownError'))
     } finally {
       setSaving(false)
+    }
+  }
+
+  const toggleBatchPreset = (id: string): void => {
+    setBatchPresetIds((ids) =>
+      ids.includes(id) ? ids.filter((candidate) => candidate !== id) : [...ids, id]
+    )
+  }
+
+  const handleBatchSave = async (): Promise<void> => {
+    const presets = EXPORT_PRESETS.filter((preset) => batchPresetIds.includes(preset.id))
+    if (!exportInput || batchSaving || presets.length === 0) {
+      return
+    }
+    setBatchSaving(true)
+    try {
+      const now = new Date()
+      const files: BatchImageFile[] = []
+      for (const preset of presets) {
+        const blob = await renderExportImage(exportInput, {
+          ...settings,
+          presetId: preset.id,
+          width: preset.width,
+          height: preset.height
+        })
+        const mimeType = blob.type as ImageMimeType
+        const extension = EXTENSION_BY_MIME[mimeType] ?? 'png'
+        files.push({
+          name: buildExportFileName(now, extension, preset.id),
+          data: new Uint8Array(await blob.arrayBuffer())
+        })
+      }
+      const saved = await window.joysnap.saveBatchImages({ files })
+      if (saved) {
+        toast(t('export.batchSaved', { count: saved.length }), saved[0])
+        onOpenChange(false)
+      }
+    } catch (error) {
+      toast(t('export.failed'), error instanceof Error ? error.message : t('toast.unknownError'))
+    } finally {
+      setBatchSaving(false)
     }
   }
 
@@ -278,6 +321,38 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
                 {t('export.estimated', { size: formatBytes(estimatedSize) })}
               </span>
             ) : null}
+          </div>
+
+          <div className="space-y-2 rounded-md border p-2">
+            <p className="text-xs font-medium">{t('export.batchTitle')}</p>
+            <div className="grid grid-cols-2 gap-1">
+              {EXPORT_PRESETS.map((preset) => (
+                <label key={preset.id} className="flex items-center gap-1.5 text-[11px]">
+                  <input
+                    type="checkbox"
+                    className="accent-primary"
+                    checked={batchPresetIds.includes(preset.id)}
+                    onChange={() => toggleBatchPreset(preset.id)}
+                  />
+                  <span className="flex-1">{t(`export.presets.${preset.id}`)}</span>
+                  <span className="text-muted-foreground">
+                    {preset.width}×{preset.height}
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p className="text-[10px] text-muted-foreground">{t('export.batchHint')}</p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="w-full"
+              onClick={() => void handleBatchSave()}
+              disabled={!exportInput || batchSaving || batchPresetIds.length === 0}
+            >
+              {batchSaving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+              {batchSaving ? t('export.batchSaving') : t('export.batchSave')}
+            </Button>
           </div>
         </div>
 

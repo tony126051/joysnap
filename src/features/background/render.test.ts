@@ -3,6 +3,7 @@ import { DEFAULT_ADJUSTMENTS } from '@/features/adjustments/types'
 import { DEFAULT_BACKGROUND } from '@/features/background/types'
 import { DEFAULT_CROP } from '@/features/editor/transform'
 import type { LoadedImage } from '@/features/import/imageFile'
+import { createMask } from '@/features/masks/types'
 import { drawBackground, drawForeground, drawMaskWithPlacement } from './render'
 
 function createContext() {
@@ -27,6 +28,12 @@ function createContext() {
     scale: vi.fn(),
     drawImage: vi.fn(() => operations.push('drawImage')),
     fillRect: vi.fn(() => operations.push('fillRect')),
+    getImageData: vi.fn(() => ({
+      data: new Uint8ClampedArray(4),
+      width: 1,
+      height: 1
+    })),
+    putImageData: vi.fn(),
     createLinearGradient: vi.fn(() => gradient)
   }
   return context as unknown as CanvasRenderingContext2D & typeof context
@@ -179,5 +186,26 @@ describe('drawForeground', () => {
 
     // drawCrop + mask + final composite
     expect(context.drawImage).toHaveBeenCalledTimes(3)
+  })
+
+  it('applies local masks after the cutout so subject masks see its alpha', () => {
+    const context = createContext()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context)
+    const mask = { width: 50, height: 50 } as HTMLCanvasElement
+
+    drawForeground(context, {
+      source,
+      crop: DEFAULT_CROP,
+      mask,
+      cutoutEnabled: true,
+      adjustments: DEFAULT_ADJUSTMENTS,
+      localMasks: [createMask('subject', 's1')],
+      width: 100,
+      height: 100
+    })
+
+    const maskDrawOrder = context.drawImage.mock.invocationCallOrder[1] ?? 0
+    const readOrder = context.getImageData.mock.invocationCallOrder[0] ?? 0
+    expect(readOrder).toBeGreaterThan(maskDrawOrder)
   })
 })

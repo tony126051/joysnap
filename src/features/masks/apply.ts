@@ -21,6 +21,15 @@ export function maskAlphaAt(mask: LocalMask, x: number, y: number, pixelAlpha = 
     const distance = Math.hypot(rotatedX / Math.max(0.001, rx), rotatedY / Math.max(0.001, ry))
     const inner = 1 - Math.min(1, Math.max(0, feather))
     alpha = distance <= inner ? 1 : distance >= 1 ? 0 : (1 - distance) / Math.max(0.001, 1 - inner)
+  } else if (mask.type === 'brush') {
+    const { width, height, data } = mask.geometry
+    if (width <= 0 || height <= 0) {
+      alpha = 0
+    } else {
+      const px = Math.min(width - 1, Math.max(0, Math.floor(x * width)))
+      const py = Math.min(height - 1, Math.max(0, Math.floor(y * height)))
+      alpha = (data[py * width + px] ?? 0) / 255
+    }
   } else {
     alpha = pixelAlpha
   }

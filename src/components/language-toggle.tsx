@@ -1,21 +1,29 @@
-import { Languages } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
-import { currentLanguage, setLanguage } from '@/i18n'
+import { currentLanguage, setLanguage, type AppLanguage } from '@/i18n'
+
+const OPTIONS: Array<{ language: AppLanguage; labelKey: 'zhTW' | 'zhCN' | 'en' | 'ja' }> = [
+  { language: 'zh-TW', labelKey: 'zhTW' },
+  { language: 'zh-CN', labelKey: 'zhCN' },
+  { language: 'en', labelKey: 'en' },
+  { language: 'ja', labelKey: 'ja' }
+]
 
 export function LanguageToggle() {
   const { t } = useTranslation()
   const language = currentLanguage()
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
+    <select
       aria-label={t('language.switchTo')}
-      onClick={() => setLanguage(language === 'en' ? 'zh-TW' : 'en')}
+      value={language}
+      onChange={(event) => setLanguage(event.target.value as AppLanguage)}
+      className="h-8 rounded-md border bg-background px-2 text-xs"
     >
-      <Languages aria-hidden="true" />
-      {language === 'en' ? 'EN' : '中'}
-    </Button>
+      {OPTIONS.map((option) => (
+        <option key={option.language} value={option.language}>
+          {t(`language.${option.labelKey}`)}
+        </option>
+      ))}
+    </select>
   )
 }

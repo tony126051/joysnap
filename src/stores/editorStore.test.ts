@@ -3,6 +3,7 @@ import { DEFAULT_BACKGROUND } from '@/features/background/types'
 import { DEFAULT_CUTOUT } from '@/features/cutout/types'
 import { DEFAULT_CROP } from '@/features/editor/transform'
 import { DEFAULT_EXPORT_SETTINGS } from '@/features/export/presets'
+import { DEFAULT_MASK_BRUSH } from '@/features/masks/types'
 import { useEditorStore, beginHistoryTransaction, endHistoryTransaction } from './editorStore'
 
 beforeEach(() => {
@@ -13,6 +14,7 @@ beforeEach(() => {
     background: DEFAULT_BACKGROUND,
     backgroundImage: null,
     localMasks: [],
+    maskBrush: DEFAULT_MASK_BRUSH,
     exportSettings: DEFAULT_EXPORT_SETTINGS
   })
   useEditorStore.temporal.getState().clear()
@@ -129,5 +131,28 @@ describe('editorStore', () => {
 
     useEditorStore.temporal.getState().undo()
     expect(useEditorStore.getState().localMasks).toHaveLength(0)
+  })
+
+  it('creates a brush mask sized to the crop aspect and tracks painting', () => {
+    const store = useEditorStore.getState()
+    store.setAspect('16:9')
+    store.addMask('brush')
+
+    const created = useEditorStore.getState().localMasks[0]
+    if (created?.type !== 'brush') {
+      throw new Error('expected a brush mask')
+    }
+    expect(created.geometry).toMatchObject({ width: 512, height: 288 })
+
+    const painted = new Uint8Array(created.geometry.data.length)
+    painted[0] = 255
+    store.setMaskData(created.id, painted)
+
+    const updated = useEditorStore.getState().localMasks[0]
+    expect(updated?.type === 'brush' ? updated.geometry.data[0] : -1).toBe(255)
+
+    useEditorStore.temporal.getState().undo()
+    const undone = useEditorStore.getState().localMasks[0]
+    expect(undone?.type === 'brush' ? undone.geometry.data[0] : -1).toBe(0)
   })
 })

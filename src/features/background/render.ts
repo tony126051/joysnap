@@ -155,16 +155,17 @@ export function drawForeground(
   drawCrop(foregroundContext, source.bitmap, crop, width, height)
   applyAdjustments(foreground, adjustments)
 
-  if (localMasks.length > 0) {
-    const pixels = foregroundContext.getImageData(0, 0, width, height)
-    applyLocalMasks(pixels, localMasks)
-    foregroundContext.putImageData(pixels, 0, 0)
-  }
-
+  // 先套用去背，主體遮罩才能取樣到去背結果的 alpha
   if (cutoutEnabled && mask) {
     foregroundContext.globalCompositeOperation = 'destination-in'
     drawMaskWithPlacement(foregroundContext, mask, mask.width, mask.height, crop, width, height)
     foregroundContext.globalCompositeOperation = 'source-over'
+  }
+
+  if (localMasks.length > 0) {
+    const pixels = foregroundContext.getImageData(0, 0, width, height)
+    applyLocalMasks(pixels, localMasks)
+    foregroundContext.putImageData(pixels, 0, 0)
   }
 
   context.drawImage(foreground, 0, 0)

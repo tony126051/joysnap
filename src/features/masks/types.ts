@@ -1,4 +1,6 @@
-export type LocalMaskType = 'linear' | 'radial' | 'subject'
+import { ASPECT_VALUES, type AspectRatio } from '@/features/editor/transform'
+
+export type LocalMaskType = 'linear' | 'radial' | 'subject' | 'brush'
 
 export interface LinearMaskGeometry {
   x1: number
@@ -14,6 +16,13 @@ export interface RadialMaskGeometry {
   ry: number
   rotation: number
   feather: number
+}
+
+export interface BrushMaskGeometry {
+  width: number
+  height: number
+  /** 每像素遮罩強度 0–255（row-major，索引 y * width + x） */
+  data: Uint8Array
 }
 
 export interface LocalMaskAdjustments {
@@ -35,6 +44,7 @@ export type LocalMask =
   | (LocalMaskBase & { type: 'linear'; geometry: LinearMaskGeometry })
   | (LocalMaskBase & { type: 'radial'; geometry: RadialMaskGeometry })
   | (LocalMaskBase & { type: 'subject'; geometry: Record<string, never> })
+  | (LocalMaskBase & { type: 'brush'; geometry: BrushMaskGeometry })
 
 export const DEFAULT_LOCAL_ADJUSTMENTS: LocalMaskAdjustments = {
   exposure: 0,
@@ -59,7 +69,38 @@ export const DEFAULT_RADIAL_GEOMETRY: RadialMaskGeometry = {
   feather: 0.5
 }
 
-export function createMask(type: LocalMaskType, id: string): LocalMask {
+/** 筆刷遮罩的點陣解析度上限（最長邊） */
+export const BRUSH_MASK_MAX_SIZE = 512
+
+export const MAX_MASK_BRUSH_SIZE = 160
+
+export interface MaskBrushState {
+  size: number
+  hardness: number
+  mode: 'add' | 'erase'
+}
+
+export const DEFAULT_MASK_BRUSH: MaskBrushState = {
+  size: 48,
+  hardness: 0.6,
+  mode: 'add'
+}
+
+/** 依裁切比例建立筆刷點陣，讓畫布上的筆刷保持圓形 */
+export function createBrushGeometry(aspect: AspectRatio = '1:1'): BrushMaskGeometry {
+  const ratio = ASPECT_VALUES[aspect]
+  const width =
+    ratio >= 1 ? BRUSH_MASK_MAX_SIZE : Math.max(1, Math.round(BRUSH_MASK_MAX_SIZE * ratio))
+  const height =
+    ratio >= 1 ? Math.max(1, Math.round(BRUSH_MASK_MAX_SIZE / ratio)) : BRUSH_MASK_MAX_SIZE
+  return { width, height, data: new Uint8Array(width * height) }
+}
+
+export function createMask(
+  type: LocalMaskType,
+  id: string,
+  aspect: AspectRatio = '1:1'
+): LocalMask {
   if (type === 'linear') {
     return {
       id,
@@ -75,6 +116,15 @@ export function createMask(type: LocalMaskType, id: string): LocalMask {
       type,
       inverted: false,
       geometry: { ...DEFAULT_RADIAL_GEOMETRY },
+      adjustments: { ...DEFAULT_LOCAL_ADJUSTMENTS }
+    }
+  }
+  if (type === 'brush') {
+    return {
+      id,
+      type,
+      inverted: false,
+      geometry: createBrushGeometry(aspect),
       adjustments: { ...DEFAULT_LOCAL_ADJUSTMENTS }
     }
   }
