@@ -27,7 +27,8 @@ export function PureSignalPanel() {
 
   const rows = [
     { key: 'noiseLuma', label: t('adjust.noiseLuma') },
-    { key: 'noiseColor', label: t('adjust.noiseColor') }
+    { key: 'noiseColor', label: t('adjust.noiseColor') },
+    { key: 'wavelet', label: t('adjust.waveletDenoise') }
   ] as const
 
   const applyRawDenoise = async (): Promise<void> => {

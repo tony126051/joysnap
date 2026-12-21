@@ -171,6 +171,7 @@ const en: TranslationResources = {
     noiseLuma: 'Noise reduction (luma)',
     noiseColor: 'Noise reduction (color)',
     sharpenMask: 'Sharpening mask',
+    waveletDenoise: 'Multi-scale denoise',
     curve: 'Curve',
     channels: { rgb: 'RGB', red: 'R', green: 'G', blue: 'B' },
     hsl: 'HSL color',

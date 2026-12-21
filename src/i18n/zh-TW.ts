@@ -168,6 +168,7 @@ const zhTW = {
     noiseLuma: '雜色減少（亮度）',
     noiseColor: '雜色減少（色彩）',
     sharpenMask: '銳利化遮罩',
+    waveletDenoise: '多尺度降噪',
     curve: '曲線',
     channels: { rgb: 'RGB', red: '紅', green: '綠', blue: '藍' },
     hsl: 'HSL 色彩',
