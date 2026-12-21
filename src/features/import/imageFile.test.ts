@@ -188,9 +188,10 @@ describe('RAW files', () => {
     )
     setUpCanvas()
 
-    const loaded = await loadImageSource(new File(['data'], 'IMG_0001.ARW'))
+    const file = new File(['data'], 'IMG_0001.ARW')
+    const loaded = await loadImageSource(file, { rawDenoise: 'strong' })
 
-    expect(decodeRawFile).toHaveBeenCalled()
+    expect(decodeRawFile).toHaveBeenCalledWith(file, { denoise: 'strong' })
     expect(loaded.mimeType).toBe('image/png')
   })
 

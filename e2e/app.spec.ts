@@ -500,5 +500,14 @@ test('imports a Sony ARW file', async () => {
   await expect(appWindow.getByText(/×/).first()).toBeVisible({ timeout: 120_000 })
   await expect(appWindow.getByRole('button', { name: /匯出/ })).toBeEnabled()
 
+  // RAW 域降噪（LibRaw FBDD）
+  await appWindow.getByRole('tab', { name: '純化' }).click()
+  await expect(appWindow.getByText('RAW 解碼降噪')).toBeVisible()
+  await appWindow.getByRole('button', { name: '強', exact: true }).click()
+  await appWindow.getByRole('button', { name: '重新解碼' }).click()
+  await expect(appWindow.getByText('已完成 RAW 降噪').first()).toBeVisible({
+    timeout: 150_000
+  })
+
   await app.close()
 })

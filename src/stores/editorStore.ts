@@ -43,6 +43,7 @@ interface EditorState {
   filterId: FilterId | null
   exportSettings: ExportSettings
   setSource: (source: LoadedImage) => void
+  replaceSource: (source: LoadedImage) => void
   setAspect: (aspect: AspectRatio) => void
   setScale: (scale: number) => void
   setOffset: (offsetX: number, offsetY: number) => void
@@ -104,6 +105,12 @@ export const useEditorStore = create<EditorState>()(
           adjustments: DEFAULT_ADJUSTMENTS,
           filterId: null
         })
+      },
+
+      // 重新解碼 RAW 時保留所有編輯
+      replaceSource: (source) => {
+        get().source?.bitmap.close()
+        set({ source })
       },
 
       setAspect: (aspect) => set((state) => ({ crop: { ...state.crop, aspect } })),

@@ -341,7 +341,7 @@
 
 ### PureSignal（專業降噪，獨立功能）
 - [ ] 專用降噪面板（獨立於一般調整滑桿）
-- [ ] RAW 域降噪（去馬賽克前）：色彩雜訊、脈衝雜訊、亮度降噪
+- [x] RAW 域降噪（去馬賽克前）：LibRaw FBDD（關／輕／強）
 - [ ] 高 ISO 預設與 AI 去噪模型評估
 - [ ] 效能、記憶體與基準測試
 
@@ -379,6 +379,19 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-21 — PureSignal：RAW 域降噪（FBDD）
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | RAW 來源可在 PureSignal 選擇 關／輕／強，重新解碼時套用 LibRaw FBDD，並保留目前的編輯 |
+| 檔案 | `rawFile.ts`、`imageFile.ts`、`PureSignalPanel.tsx`、`editorStore`（`replaceSource`）、i18n |
+| 驗證 | **161 單元測試** ✅、覆蓋率 96.2% statements／82.8% branches ✅、E2E：真實 Sony ARW 重新解碼降噪成功（約 38 秒含兩次解碼） |
+
+**已知事項**
+
+- `rawOriginal` 只保留在本次工作階段；草稿還原後需重新匯入 RAW 才能再次解碼降噪。
+- AI 去噪模型仍未實作。
 
 ### 2026-12-21 — RAW 匯入（Sony ARW 等）
 

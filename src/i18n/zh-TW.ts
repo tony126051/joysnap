@@ -263,7 +263,13 @@ const zhTW = {
     presets: '預設',
     presetNames: { light: '輕度', medium: '中度', strong: '強度' },
     reset: '關閉降噪',
-    detailHint: '建議先降噪，再到「調整」微調銳化與清晰度。'
+    detailHint: '建議先降噪，再到「調整」微調銳化與清晰度。',
+    rawTitle: 'RAW 解碼降噪',
+    rawLevels: { off: '關', light: '輕', strong: '強' },
+    rawApply: '重新解碼',
+    rawApplying: '解碼中…',
+    rawApplied: '已完成 RAW 降噪',
+    rawHint: '在 RAW 解碼時降噪（FBDD），約需 10–20 秒；會保留目前的編輯。'
   },
   a11y: {
     notificationClose: '關閉通知',

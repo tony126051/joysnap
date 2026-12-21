@@ -1,6 +1,10 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { HistorySlider } from '@/components/history-slider'
+import { useToast } from '@/components/ui/toast'
+import { loadImageSource } from '@/features/import/imageFile'
+import type { RawDenoiseLevel } from '@/features/import/rawFile'
 import { historyTransactionHandlers, useEditorStore } from '@/stores/editorStore'
 
 const PRESETS = [
@@ -9,15 +13,38 @@ const PRESETS = [
   { id: 'strong', luma: 75, color: 70 }
 ] as const
 
+const RAW_LEVELS: RawDenoiseLevel[] = ['off', 'light', 'strong']
+
 export function PureSignalPanel() {
   const { t } = useTranslation()
   const adjustments = useEditorStore((state) => state.adjustments)
   const setAdjustment = useEditorStore((state) => state.setAdjustment)
+  const source = useEditorStore((state) => state.source)
+  const replaceSource = useEditorStore((state) => state.replaceSource)
+  const { toast } = useToast()
+  const [rawLevel, setRawLevel] = useState<RawDenoiseLevel>('off')
+  const [applyingRaw, setApplyingRaw] = useState(false)
 
   const rows = [
     { key: 'noiseLuma', label: t('adjust.noiseLuma') },
     { key: 'noiseColor', label: t('adjust.noiseColor') }
   ] as const
+
+  const applyRawDenoise = async (): Promise<void> => {
+    if (!source?.rawOriginal || applyingRaw) {
+      return
+    }
+    setApplyingRaw(true)
+    try {
+      const loaded = await loadImageSource(source.rawOriginal, { rawDenoise: rawLevel })
+      replaceSource(loaded)
+      toast(t('pureSignal.rawApplied'))
+    } catch {
+      toast(t('toast.photoLoadFailed'), t('errors.RAW_DECODE_FAILED'))
+    } finally {
+      setApplyingRaw(false)
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -27,6 +54,34 @@ export function PureSignalPanel() {
           {t('pureSignal.hint')}
         </p>
       </div>
+
+      {source?.rawOriginal ? (
+        <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
+          <p className="text-xs font-medium">{t('pureSignal.rawTitle')}</p>
+          <div className="grid grid-cols-3 gap-1">
+            {RAW_LEVELS.map((level) => (
+              <Button
+                key={level}
+                size="sm"
+                variant={rawLevel === level ? 'default' : 'outline'}
+                disabled={applyingRaw}
+                onClick={() => setRawLevel(level)}
+              >
+                {t(`pureSignal.rawLevels.${level}`)}
+              </Button>
+            ))}
+          </div>
+          <Button
+            size="sm"
+            className="w-full"
+            disabled={applyingRaw}
+            onClick={() => void applyRawDenoise()}
+          >
+            {applyingRaw ? t('pureSignal.rawApplying') : t('pureSignal.rawApply')}
+          </Button>
+          <p className="text-[10px] text-muted-foreground">{t('pureSignal.rawHint')}</p>
+        </div>
+      ) : null}
 
       <div className="space-y-2">
         <p className="text-xs font-medium">{t('pureSignal.presets')}</p>

@@ -268,7 +268,13 @@ const en: TranslationResources = {
     presets: 'Presets',
     presetNames: { light: 'Light', medium: 'Medium', strong: 'Strong' },
     reset: 'Turn denoise off',
-    detailHint: 'Denoise first, then fine-tune sharpening and clarity in Adjust.'
+    detailHint: 'Denoise first, then fine-tune sharpening and clarity in Adjust.',
+    rawTitle: 'RAW decode denoise',
+    rawLevels: { off: 'Off', light: 'Light', strong: 'Strong' },
+    rawApply: 'Re-decode',
+    rawApplying: 'Decoding…',
+    rawApplied: 'RAW denoise applied',
+    rawHint: 'Denoises during RAW decoding (FBDD), takes 10–20s and keeps your edits.'
   },
   a11y: {
     notificationClose: 'Close notification',
