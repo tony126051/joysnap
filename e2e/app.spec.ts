@@ -37,7 +37,7 @@ async function mockSaveDialog(app: ElectronApplication, filePath: string): Promi
 async function exportOnce(appWindow: Page): Promise<void> {
   await appWindow.getByRole('button', { name: /匯出/ }).click()
   await appWindow.getByRole('button', { name: '儲存檔案' }).click()
-  await expect(appWindow.getByRole('dialog')).toBeHidden()
+  await expect(appWindow.getByRole('dialog')).toBeHidden({ timeout: 15_000 })
 }
 
 async function readAverageColor(
@@ -281,6 +281,7 @@ test('removes the background and exports transparent and solid variants', async 
 })
 
 test('applies filter presets and reset on export', async () => {
+  test.setTimeout(60_000)
   const { app, appWindow } = await launchApp()
 
   await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
@@ -315,6 +316,23 @@ test('applies filter presets and reset on export', async () => {
   const sketch = await readAverageColor(app, sketchPath)
   expect(Math.abs(sketch.r - sketch.g)).toBeLessThan(0.5)
   expect(Math.abs(sketch.g - sketch.b)).toBeLessThan(0.5)
+
+  await appWindow.getByRole('button', { name: '網點' }).click()
+  const halftonePath = outputPath(`joysnap-halftone-${Date.now()}.png`)
+  await mockSaveDialog(app, halftonePath)
+  await exportOnce(appWindow)
+
+  const halftoneColor = await readAverageColor(app, halftonePath)
+  expect(Math.abs(halftoneColor.r - halftoneColor.g)).toBeLessThan(0.5)
+  expect(Math.abs(halftoneColor.g - halftoneColor.b)).toBeLessThan(0.5)
+
+  await appWindow.getByRole('button', { name: '復古' }).click()
+  const vintagePath = outputPath(`joysnap-vintage-${Date.now()}.png`)
+  await mockSaveDialog(app, vintagePath)
+  await exportOnce(appWindow)
+
+  const vintageColor = await readAverageColor(app, vintagePath)
+  expect(vintageColor.r).toBeGreaterThan(vintageColor.b)
 
   await appWindow.getByRole('button', { name: '重設全部' }).click()
 
