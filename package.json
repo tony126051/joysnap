@@ -19,6 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "verify": "npm run typecheck && npm run lint && npm run test:coverage && npm run build",
     "test:e2e": "playwright test",
     "icon": "node scripts/generate-icon.mjs",
     "dist": "npm run build && electron-builder --publish never",

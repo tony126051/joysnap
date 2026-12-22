@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "subagent", "resource": "*", "effect": "deny" },
+    { "action": "subagent", "resource": "planner", "effect": "allow" },
+    { "action": "subagent", "resource": "verifier", "effect": "allow" },
+    { "action": "subagent", "resource": "executor", "effect": "allow" },
+    { "action": "subagent", "resource": "reviewer", "effect": "allow" },
+    { "action": "edit", "resource": "release/**", "effect": "deny" },
+    { "action": "edit", "resource": "out/**", "effect": "deny" },
+    { "action": "edit", "resource": "coverage/**", "effect": "deny" },
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git tag *", "effect": "ask" },
+    { "action": "shell", "resource": "git reset --hard *", "effect": "ask" },
+    { "action": "shell", "resource": "git clean *", "effect": "ask" },
+    { "action": "shell", "resource": "npm run dist*", "effect": "ask" }
+  ],
+  "watcher": {
+    "ignore": ["out/**", "release/**", "coverage/**", "test-results/**", "playwright-report/**"]
+  }
+}

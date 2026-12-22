@@ -16,10 +16,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run test:coverage
-      - run: npm run build
+      - run: npm run verify
 
   e2e:
     # Electron E2E 需要虛擬顯示器；尚未在遠端 CI 實際跑過（本機已通過）
