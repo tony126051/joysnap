@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_ADJUSTMENTS } from '@/features/adjustments/types'
+import {
+  DEFAULT_GALLERY_ID,
+  GALLERY_BACKGROUNDS,
+  getGalleryBackground,
+  type GalleryBackgroundId
+} from '@/features/background/gallery'
 import { DEFAULT_BACKGROUND } from '@/features/background/types'
 import { DEFAULT_CROP } from '@/features/editor/transform'
 import type { LoadedImage } from '@/features/import/imageFile'
@@ -134,6 +140,48 @@ describe('drawBackground', () => {
       background: { ...DEFAULT_BACKGROUND, mode: 'image' }
     })
     expect(context.drawImage).toHaveBeenCalled()
+  })
+
+  it('draws the selected gallery preset at the requested size', () => {
+    const context = createContext()
+    const draw = vi.spyOn(getGalleryBackground('aurora'), 'draw').mockImplementation(() => {})
+    drawBackground(context, {
+      ...baseInput,
+      background: { ...DEFAULT_BACKGROUND, mode: 'gallery', galleryId: 'aurora' }
+    })
+    expect(draw).toHaveBeenCalledWith(context, 200, 200)
+    expect(context.drawImage).not.toHaveBeenCalled()
+  })
+
+  it('draws each gallery preset by id', () => {
+    for (const preset of GALLERY_BACKGROUNDS) {
+      const context = createContext()
+      const draw = vi.spyOn(preset, 'draw').mockImplementation(() => {})
+      drawBackground(context, {
+        ...baseInput,
+        background: { ...DEFAULT_BACKGROUND, mode: 'gallery', galleryId: preset.id }
+      })
+      expect(draw, preset.id).toHaveBeenCalledWith(context, 200, 200)
+    }
+  })
+
+  it('falls back to the default preset for an unknown gallery id', () => {
+    const context = createContext()
+    const draw = vi
+      .spyOn(getGalleryBackground(DEFAULT_GALLERY_ID), 'draw')
+      .mockImplementation(() => {})
+    expect(() =>
+      drawBackground(context, {
+        ...baseInput,
+        background: {
+          ...DEFAULT_BACKGROUND,
+          mode: 'gallery',
+          galleryId: 'does-not-exist' as GalleryBackgroundId
+        }
+      })
+    ).not.toThrow()
+    expect(draw).toHaveBeenCalledWith(context, 200, 200)
+    expect(context.drawImage).not.toHaveBeenCalled()
   })
 })
 

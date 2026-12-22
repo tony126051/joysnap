@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_ADJUSTMENTS } from '@/features/adjustments/types'
-import { DEFAULT_BACKGROUND } from '@/features/background/types'
+import { DEFAULT_GALLERY_ID } from '@/features/background/gallery'
+import { DEFAULT_BACKGROUND, type BackgroundState } from '@/features/background/types'
 import { DEFAULT_BRUSH, DEFAULT_CUTOUT } from '@/features/cutout/types'
 import { DEFAULT_CROP } from '@/features/editor/transform'
 import { DEFAULT_EXPORT_SETTINGS } from '@/features/export/presets'
-import { serializeDraft, type DraftableState } from './draft'
+import { normalizeDraft, serializeDraft, type DraftableState, type DraftRecord } from './draft'
 
 function createState(overrides: Partial<DraftableState> = {}): DraftableState {
   return {
@@ -49,6 +50,21 @@ describe('serializeDraft', () => {
     expect(serializeDraft(createState(), 'draft-2', '   ')?.name).toBe('portrait.jpg')
   })
 
+  it('round-trips the gallery background selection', () => {
+    const draft = serializeDraft(
+      createState({
+        background: { ...DEFAULT_BACKGROUND, mode: 'gallery', galleryId: 'waves' }
+      }),
+      'draft-1',
+      'Gallery'
+    )
+    expect(draft?.background.mode).toBe('gallery')
+    expect(draft?.background.galleryId).toBe('waves')
+
+    const restored = JSON.parse(JSON.stringify(draft)) as typeof draft
+    expect(restored?.background.galleryId).toBe('waves')
+  })
+
   it('sanitizes the cutout status based on the mask', () => {
     const loading = serializeDraft(
       createState({ cutout: { ...DEFAULT_CUTOUT, status: 'loading', progress: 0.5 } }),
@@ -67,5 +83,45 @@ describe('serializeDraft', () => {
       'Draft'
     )
     expect(withMask?.cutout.status).toBe('ready')
+  })
+})
+
+function createRecord(): DraftRecord {
+  const record = serializeDraft(createState(), 'draft-1', 'Draft')
+  if (!record) {
+    throw new Error('draft serialization failed')
+  }
+  return record
+}
+
+describe('normalizeDraft', () => {
+  it('fills galleryId for a legacy record without one', () => {
+    const record = createRecord()
+    const legacyBackground: BackgroundState = {
+      mode: 'gallery',
+      color: record.background.color,
+      gradientFrom: record.background.gradientFrom,
+      gradientTo: record.background.gradientTo,
+      gradientAngle: record.background.gradientAngle,
+      blurAmount: record.background.blurAmount
+    }
+    expect('galleryId' in legacyBackground).toBe(false)
+
+    const normalized = normalizeDraft({ ...record, background: legacyBackground })
+    expect(normalized.background.galleryId).toBe(DEFAULT_GALLERY_ID)
+    expect(normalized.background.mode).toBe('gallery')
+    expect(normalized.id).toBe(record.id)
+    expect(normalized.crop).toBe(record.crop)
+    expect(normalized.exportSettings).toBe(record.exportSettings)
+  })
+
+  it('keeps an existing galleryId', () => {
+    const record = createRecord()
+    const normalized = normalizeDraft({
+      ...record,
+      background: { ...record.background, mode: 'gallery', galleryId: 'confetti' }
+    })
+    expect(normalized.background.galleryId).toBe('confetti')
+    expect(normalized.background.mode).toBe('gallery')
   })
 })

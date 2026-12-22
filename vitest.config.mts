@@ -19,6 +19,7 @@ export default defineConfig({
         'src/lib/**/*.ts',
         'src/features/adjustments/*.ts',
         'src/features/background/render.ts',
+        'src/features/background/gallery.ts',
         'src/features/cutout/mask.ts',
         'src/features/denoise/*.ts',
         'src/features/masks/*.ts',

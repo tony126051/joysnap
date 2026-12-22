@@ -125,7 +125,18 @@ const en: TranslationResources = {
       gradient: 'Gradient',
       blur: 'Blur',
       original: 'Original',
-      image: 'Image'
+      image: 'Image',
+      gallery: 'Gallery'
+    },
+    gallery: {
+      aurora: 'Aurora',
+      bokeh: 'Bokeh',
+      mesh: 'Mesh',
+      waves: 'Waves',
+      dots: 'Dots',
+      stripes: 'Stripes',
+      rays: 'Rays',
+      confetti: 'Confetti'
     },
     backgroundColor: 'Background color',
     gradientFrom: 'Start color',

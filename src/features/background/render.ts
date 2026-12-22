@@ -10,6 +10,7 @@ import type { LoadedImage } from '@/features/import/imageFile'
 import { applyLocalMasks } from '@/features/masks/apply'
 import type { LocalMask } from '@/features/masks/types'
 import { createCanvas } from '@/lib/canvas'
+import { getGalleryBackground } from './gallery'
 import type { BackgroundState } from './types'
 
 export interface BackgroundRenderInput {
@@ -129,6 +130,9 @@ export function drawBackground(
       } else {
         drawCrop(context, source.bitmap, crop, width, height)
       }
+      break
+    case 'gallery':
+      getGalleryBackground(background.galleryId).draw(context, width, height)
       break
   }
 }

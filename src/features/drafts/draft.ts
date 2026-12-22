@@ -1,6 +1,6 @@
 import { openDB, type IDBPDatabase } from 'idb'
 import type { Adjustments, FilterId } from '@/features/adjustments/types'
-import type { BackgroundState } from '@/features/background/types'
+import { normalizeBackground, type BackgroundState } from '@/features/background/types'
 import type { BrushState, CutoutState, MaskSnapshot } from '@/features/cutout/types'
 import type { CropState } from '@/features/editor/transform'
 import type { ExportSettings } from '@/features/export/presets'
@@ -155,6 +155,11 @@ async function normalizeDrafts(database: IDBPDatabase<DraftDB>): Promise<void> {
   }
 }
 
+/** 舊版草稿缺欄位（例如 background.galleryId）時，補上預設值 */
+export function normalizeDraft(record: DraftRecord): DraftRecord {
+  return { ...record, background: normalizeBackground(record.background) }
+}
+
 export async function saveDraft(draft: DraftRecord): Promise<void> {
   const database = await getDb()
   await database.put(STORE, draft, draft.id)
@@ -192,7 +197,7 @@ export async function loadDraft(id: string): Promise<DraftRecord | null> {
     await database.delete(STORE, id)
     return null
   }
-  return draft
+  return normalizeDraft(draft)
 }
 
 /** 優先用上次開啟的草稿，否則取最近更新的一筆 */

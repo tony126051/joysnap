@@ -122,7 +122,18 @@ const zhTW = {
       gradient: '漸層',
       blur: '模糊',
       original: '原圖',
-      image: '圖片'
+      image: '圖片',
+      gallery: '圖庫'
+    },
+    gallery: {
+      aurora: '極光',
+      bokeh: '散景',
+      mesh: '網格',
+      waves: '波浪',
+      dots: '點點',
+      stripes: '斜紋',
+      rays: '放射線',
+      confetti: '紙花'
     },
     backgroundColor: '背景顏色',
     gradientFrom: '起始色',
