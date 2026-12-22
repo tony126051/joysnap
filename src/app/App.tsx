@@ -18,6 +18,7 @@ import {
   type DraftSummary
 } from '../features/drafts/draft'
 import { useDraftAutosave } from '../features/drafts/useDraftAutosave'
+import { normalizeBackground } from '../features/background/types'
 import { ImageLoadError, loadImageSource, type LoadedImage } from '../features/import/imageFile'
 import { useEditorStore, clearHistory } from '../stores/editorStore'
 import { EditorView } from './views/EditorView'
@@ -146,7 +147,7 @@ function AppContent() {
             progress: 0,
             errorCode: null
           },
-          background: draft.background,
+          background: normalizeBackground(draft.background),
           backgroundImage,
           brush: draft.brush,
           adjustments: draft.adjustments,

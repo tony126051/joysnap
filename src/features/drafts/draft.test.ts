@@ -49,6 +49,21 @@ describe('serializeDraft', () => {
     expect(serializeDraft(createState(), 'draft-2', '   ')?.name).toBe('portrait.jpg')
   })
 
+  it('round-trips the gallery background selection', () => {
+    const draft = serializeDraft(
+      createState({
+        background: { ...DEFAULT_BACKGROUND, mode: 'gallery', galleryId: 'waves' }
+      }),
+      'draft-1',
+      'Gallery'
+    )
+    expect(draft?.background.mode).toBe('gallery')
+    expect(draft?.background.galleryId).toBe('waves')
+
+    const restored = JSON.parse(JSON.stringify(draft)) as typeof draft
+    expect(restored?.background.galleryId).toBe('waves')
+  })
+
   it('sanitizes the cutout status based on the mask', () => {
     const loading = serializeDraft(
       createState({ cutout: { ...DEFAULT_CUTOUT, status: 'loading', progress: 0.5 } }),
