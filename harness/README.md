@@ -112,4 +112,4 @@ Commander（主 agent）
 
 - 改 harness 規則時，同步更新本目錄相關文件與 `roadmap.md` 的進度記錄。
 - 權限的實際設定在 `opencode.jsonc`；本目錄只描述政策。
-- Agent 定義在 `.opencode/agents/`；本目錄描述契約。
+- Agent 定義在 `.opencode/agents/`；指令在 `.opencode/commands/`；skills 在 `.opencode/skills/`。本目錄描述契約。

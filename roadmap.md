@@ -382,11 +382,12 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 
 ## 進度記錄
 
-### 2026-12-22 — AI 協作 Harness（P1–P3）
+### 2026-12-22 — AI 協作 Harness（P1–P4）
 
 | 項目 | 內容 |
 |------|------|
 | 內容 | `AGENTS.md` 入口；`harness/`（playbook、角色契約、驗證矩陣、模型路由）；`opencode.jsonc` Gateway（subagent 白名單、edit／shell 權限）；`.opencode/agents/` 四個角色；`npm run verify` 並接入 CI |
+| 延伸 | P4：`/verify` command、`joysnap-release` skill；模型路由可依環境調整（bake-off 可選） |
 | 驗證 | P1–P3 各由獨立 verifier 驗收通過；`npm run verify` 綠燈（187 測試、96.67% statements／83.67% branches） |
 | 路由 | Commander（session 模型）→ planner（nemotron，重）、verifier（big-pickle，中）、executor（deepseek，重）、reviewer（muse，重） |
 | 備註 | `default-harness/` 為供其它專案使用的空白模板 |

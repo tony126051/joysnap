@@ -1,7 +1,7 @@
 # Harness 討論紀錄與計畫
 
 - 日期：2026-12-22
-- 狀態：P1–P3 完成（2026-12-22；verifier 均 PASS）；P4 可選
+- 狀態：P1–P4 完成（2026-12-22；verifier／reviewer 均 PASS）；bake-off 留為可選
 - 專案：JoySnap（Electron + React + TypeScript，`funthumbnail`）
 - 討論素材：Q2「如何建立 Harness」架構圖
 
@@ -138,7 +138,8 @@ harness/
 opencode.jsonc                 # Gateway 權限、watcher
 .opencode/
   agents/{planner,verifier,executor,reviewer}.md
-  commands/verify.md           # /verify：跑驗證階梯並回報證據（P4，尚未建立）
+  commands/verify.md           # /verify：跑驗證階梯並回報證據
+  skills/joysnap-release/SKILL.md  # 發布前置條件與 human gate
 package.json                   # 新增 verify script
 .github/workflows/ci.yml       # quality job 改呼叫 npm run verify
 default-harness/               # 供其它專案使用的空白模板（僅 .gitkeep）
@@ -151,7 +152,7 @@ default-harness/               # 供其它專案使用的空白模板（僅 .git
 | P1 | `harness/` 四份文件＋`AGENTS.md` 入口 | 新 session 能正確說出指令、不變量、DoD |
 | P2 | `opencode.jsonc` 權限＋watcher | git push 需核准；release/ 無法編輯 |
 | P3 | 四個 agent 定義＋`npm run verify`＋CI 改用 verify | verify 一條指令綠燈；verifier／reviewer 能獨立回報 |
-| P4 | 模型路由、`/verify` command、bake-off 調整 | 完整跑一次循環並記錄於 roadmap |
+| P4 | `/verify` command、發布 skill、模型路由（bake-off 可選） | command／skill 經 verifier PASS |
 
 Harness 本身驗收：新的 agent session 能自己回答四件事——指令是什麼、什麼不能碰、怎麼證明完成、什麼時候該停下來問人。
 
@@ -166,5 +167,5 @@ Harness 本身驗收：新的 agent session 能自己回答四件事——指令
 - 文件漂移：harness/ 只放規則與連結，不複製 spec／roadmap。
 - 權限摩擦：只有不可逆操作用 ask，其餘 allow。
 - Verifier 造假：權限上讓它自己跑 shell，報告須附指令輸出。
-- 過度工程：P1–P3 足夠，P4 視需要。
+- 過度工程：P1–P3 已足夠；P4 只做可重用資產（command／skill），bake-off 視需要。
 - 模型能力未知：路由是起始值，以 bake-off 調整。
