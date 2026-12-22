@@ -7,6 +7,7 @@ import type { ExportSettings } from '@/features/export/presets'
 import type { LoadedImage } from '@/features/import/imageFile'
 import { DEFAULT_REDEYE_INTENSITY, type LocalMask } from '@/features/masks/types'
 import { imageBitmapToDataUrl } from '@/lib/canvas'
+import { clamp } from '@/lib/math'
 
 const DB_NAME = 'joysnap'
 const DB_VERSION = 1
@@ -159,11 +160,13 @@ function normalizeLocalMask(mask: LocalMask): LocalMask {
   if (mask.type !== 'redeye') {
     return mask
   }
-  // 紅眼強度是 v7 的 additive 欄位：舊 v7 草稿缺漏時補預設值，不升版
+  // 紅眼強度是 v7 的 additive 欄位：舊 v7 草稿缺漏或非有限數時補預設值，有限數 clamp 0–100，不升版
   const intensity = (mask as { redeyeIntensity?: unknown }).redeyeIntensity
-  return typeof intensity === 'number'
-    ? mask
-    : { ...mask, redeyeIntensity: DEFAULT_REDEYE_INTENSITY }
+  if (typeof intensity !== 'number' || !Number.isFinite(intensity)) {
+    return { ...mask, redeyeIntensity: DEFAULT_REDEYE_INTENSITY }
+  }
+  const clamped = clamp(intensity, 0, 100)
+  return clamped === intensity ? mask : { ...mask, redeyeIntensity: clamped }
 }
 
 /** 舊版草稿缺欄位（例如 background.galleryId、redeye.redeyeIntensity）時，補上預設值 */

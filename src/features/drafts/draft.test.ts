@@ -211,4 +211,28 @@ describe('normalizeDraft', () => {
     expect(first?.type === 'redeye' ? first.redeyeIntensity : -1).toBe(55)
     expect(normalized.localMasks[1]).toBe(linear)
   })
+
+  it('clamps redeyeIntensity and replaces non-finite values', () => {
+    const redeye = createMask('redeye', 'redeye-1')
+    if (redeye.type !== 'redeye') {
+      throw new Error('expected a redeye mask')
+    }
+    const normalizeIntensity = (value: unknown): number => {
+      const normalized = normalizeDraft({
+        ...createRecord(),
+        localMasks: [{ ...redeye, redeyeIntensity: value } as unknown as LocalMask]
+      })
+      const mask = normalized.localMasks[0]
+      if (mask?.type !== 'redeye') {
+        throw new Error('expected a redeye mask')
+      }
+      return mask.redeyeIntensity
+    }
+
+    expect(normalizeIntensity(150)).toBe(100)
+    expect(normalizeIntensity(-20)).toBe(0)
+    expect(normalizeIntensity(Number.NaN)).toBe(100)
+    expect(normalizeIntensity(Number.POSITIVE_INFINITY)).toBe(100)
+    expect(normalizeIntensity(42)).toBe(42)
+  })
 })

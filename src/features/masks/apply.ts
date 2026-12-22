@@ -1,4 +1,4 @@
-import { clampByte } from '@/lib/math'
+import { clamp, clampByte } from '@/lib/math'
 import { DEFAULT_REDEYE_INTENSITY, type LocalMask } from './types'
 
 type RedeyeMask = Extract<LocalMask, { type: 'redeye' }>
@@ -49,10 +49,18 @@ export function isRedDominant(r: number, g: number, b: number): boolean {
   return r > 90 && r > 1.8 * maxGreenBlue && r - maxGreenBlue > 60
 }
 
-/** 在遮罩範圍內降低紅主導像素的紅色；每次由來源像素重算，為非破壞性處理 */
+/**
+ * 在遮罩範圍內降低紅主導像素的紅色；每次由來源像素重算，為非破壞性處理。
+ *
+ * 多個紅眼遮罩重疊時就地套用：只改 R，G／B 與 target=(g+b)/2 不變，
+ * 等效強度為 1-(1-s1)(1-s2)，R 單調趨近 target 且不會過衝；
+ * 與既有 adjustment 遮罩「依陣列順序就地套用」的語義一致。
+ */
 export function applyRedeye(imageData: ImageData, mask: RedeyeMask): ImageData {
   const { width, height, data } = imageData
-  const strength = (mask.redeyeIntensity ?? DEFAULT_REDEYE_INTENSITY) / 100
+  const rawIntensity = mask.redeyeIntensity ?? DEFAULT_REDEYE_INTENSITY
+  const intensity = Number.isFinite(rawIntensity) ? rawIntensity : DEFAULT_REDEYE_INTENSITY
+  const strength = clamp(intensity / 100, 0, 1)
   if (strength <= 0) {
     return imageData
   }
@@ -97,6 +105,8 @@ export function applyLocalMasks(imageData: ImageData, masks: LocalMask[]): Image
     return imageData
   }
 
+  // 紅眼遮罩依陣列順序就地疊加：只降 R、G／B 與 target 不變，
+  // 等效強度 1-(1-s1)(1-s2) 單調趨近 target 且不會過衝（與 adjustment 遮罩相同順序語義）
   for (const mask of masks) {
     if (mask.type === 'redeye') {
       applyRedeye(imageData, mask)

@@ -148,6 +148,20 @@ describe('applyRedeye', () => {
     applyRedeye(imageData, mask)
     expect(mask.geometry.data).toEqual(snapshot)
   })
+
+  it('clamps out-of-range and non-finite intensity so red never drops below the target', () => {
+    const over = createImageData([200, 30, 30])
+    applyRedeye(over, redeyeMask(255, { intensity: 150 }))
+    expect(over.data[0]).toBe(30)
+
+    const negative = createImageData([200, 30, 30])
+    applyRedeye(negative, redeyeMask(255, { intensity: -50 }))
+    expect(negative.data[0]).toBe(200)
+
+    const notANumber = createImageData([200, 30, 30])
+    applyRedeye(notANumber, redeyeMask(255, { intensity: Number.NaN }))
+    expect(notANumber.data[0]).toBe(30)
+  })
 })
 
 describe('applyLocalMasks with redeye', () => {
@@ -158,19 +172,44 @@ describe('applyLocalMasks with redeye', () => {
     expect([imageData.data[0], imageData.data[1], imageData.data[2]]).toEqual([30, 30, 30])
   })
 
-  it('applies redeye before other adjustment masks', () => {
+  it('stacks overlapping redeye masks monotonically without overshooting the target', () => {
+    const imageData = createImageData([200, 30, 30])
+    const first = redeyeMask(128, { intensity: 100 })
+    const second = redeyeMask(128, { intensity: 100 })
+
+    applyLocalMasks(imageData, [first])
+    const afterFirst = imageData.data[0] ?? 0
+    expect(afterFirst).toBe(115)
+
+    applyLocalMasks(imageData, [second])
+    const afterSecond = imageData.data[0] ?? 0
+    expect(afterSecond).toBe(72)
+    expect(afterSecond).toBeLessThan(afterFirst)
+    expect(afterSecond).toBeGreaterThanOrEqual(30)
+    expect(imageData.data[1]).toBe(30)
+    expect(imageData.data[2]).toBe(30)
+  })
+
+  it('applies redeye before other adjustment masks (non-commutative order)', () => {
     const imageData = createImageData([200, 30, 30])
     const redeye = redeyeMask(255, { intensity: 100 })
     const exposureMask = createMask('linear', 'linear-1')
+    if (exposureMask.type !== 'linear') {
+      throw new Error('expected a linear mask')
+    }
+    // 讓線性遮罩在 1×1 像素（0.5, 0.5）取樣為 alpha=1
     const adjusted: LocalMask = {
       ...exposureMask,
-      adjustments: { ...exposureMask.adjustments, exposure: 100 }
+      geometry: { x1: 0, y1: 0.5, x2: 0.5, y2: 0.5 },
+      adjustments: { ...exposureMask.adjustments, exposure: -100 }
     }
 
     applyLocalMasks(imageData, [adjusted, redeye])
 
-    // redeye 先把 R 從 200 降到 30，後續曝光只放大已修正的像素
-    expect(imageData.data[0] ?? 0).toBeGreaterThan(30)
-    expect(imageData.data[0] ?? 0).toBeLessThan(150)
+    // 若 redeye 先：(200,30,30)→(30,30,30)→曝光 ×2^-1.5≈0.354→約 (11,11,11)
+    // 若曝光先：R≈71 < 90 不再紅主導，會停在約 (71,11,11)
+    expect(imageData.data[0] ?? 0).toBeLessThan(20)
+    expect(imageData.data[1] ?? 0).toBeLessThan(20)
+    expect(imageData.data[2] ?? 0).toBeLessThan(20)
   })
 })
