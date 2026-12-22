@@ -72,6 +72,7 @@ interface EditorState {
   updateMask: (id: string, partial: Partial<LocalMask>) => void
   updateMaskGeometry: (id: string, partial: Partial<Record<string, number>>) => void
   setMaskData: (id: string, data: Uint8Array) => void
+  setRedeyeIntensity: (id: string, value: number) => void
   setMaskAdjustment: (id: string, key: LocalMaskAdjustmentKey, value: number) => void
   setMaskBrush: (partial: Partial<MaskBrushState>) => void
   setCutout: (partial: Partial<CutoutState>) => void
@@ -218,8 +219,17 @@ export const useEditorStore = create<EditorState>()(
       setMaskData: (id, data) =>
         set((state) => ({
           localMasks: state.localMasks.map((mask) =>
-            mask.id === id && mask.type === 'brush'
+            mask.id === id && (mask.type === 'brush' || mask.type === 'redeye')
               ? { ...mask, geometry: { ...mask.geometry, data } }
+              : mask
+          )
+        })),
+
+      setRedeyeIntensity: (id, value) =>
+        set((state) => ({
+          localMasks: state.localMasks.map((mask) =>
+            mask.id === id && mask.type === 'redeye'
+              ? { ...mask, redeyeIntensity: clamp(value, 0, 100) }
               : mask
           )
         })),

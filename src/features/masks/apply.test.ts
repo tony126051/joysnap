@@ -92,6 +92,21 @@ describe('maskAlphaAt', () => {
     expect(createBrushGeometry('4:5')).toMatchObject({ width: 410, height: 512 })
     expect(createBrushGeometry('4:5').data).toHaveLength(410 * 512)
   })
+
+  it('treats redeye masks as an un-inverted raster mask', () => {
+    const mask = createMask('redeye', 'r1')
+    if (mask.type !== 'redeye') {
+      throw new Error('expected a redeye mask')
+    }
+    const painted = {
+      ...mask,
+      geometry: { width: 2, height: 2, data: Uint8Array.from([0, 128, 255, 64]) }
+    }
+    expect(maskAlphaAt(painted, 0.25, 0.25)).toBe(0)
+    expect(maskAlphaAt(painted, 0.75, 0.25)).toBeCloseTo(128 / 255)
+    expect(maskAlphaAt({ ...painted, inverted: true }, 0.25, 0.25)).toBe(0)
+    expect(maskAlphaAt({ ...painted, inverted: true }, 0.25, 0.75)).toBe(1)
+  })
 })
 
 describe('applyLocalMasks', () => {

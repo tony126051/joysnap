@@ -75,6 +75,8 @@ CI 的 quality job 跑 `npm run verify`；e2e job 跑 `xvfb-run --auto-servernum
 | AC-12 | HEIC 匯入 → 編輯 → 匯出 | E2E fixture | ✅ |
 | AC-13 | 原生存檔對話框；取消不報錯 | E2E | ✅ |
 
+> FR-MSK-07（v1 後）證據對應 AC-8/9/10/11 及 E2E 像素檢查。
+
 ## 里程碑 Gate
 
 - M0–M5：完成，少數 Gate 未勾（三平台實機、去背效能、滑桿 FPS 等）。

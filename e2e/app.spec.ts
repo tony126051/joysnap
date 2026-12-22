@@ -88,6 +88,44 @@ async function readAverageColor(
   }, filePath)
 }
 
+async function readPixelColor(
+  app: ElectronApplication,
+  filePath: string,
+  x: number,
+  y: number
+): Promise<{ r: number; g: number; b: number; a: number }> {
+  return app.evaluate(({ nativeImage }, { path, x, y }) => {
+    const image = nativeImage.createFromPath(path)
+    const { width } = image.getSize()
+    const bitmap = image.toBitmap()
+    const index = (y * width + x) * 4
+    return {
+      b: bitmap[index] ?? 0,
+      g: bitmap[index + 1] ?? 0,
+      r: bitmap[index + 2] ?? 0,
+      a: bitmap[index + 3] ?? 0
+    }
+  }, { path: filePath, x, y })
+}
+
+async function createRedeyeFixture(appWindow: Page): Promise<Buffer> {
+  const dataUrl = await appWindow.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 200
+    canvas.height = 200
+    const context = canvas.getContext('2d')
+    if (!context) {
+      throw new Error('無法建立測試畫布')
+    }
+    context.fillStyle = 'rgb(210, 160, 130)'
+    context.fillRect(0, 0, 200, 200)
+    context.fillStyle = 'rgb(200, 30, 30)'
+    context.fillRect(88, 88, 24, 24)
+    return canvas.toDataURL('image/png')
+  })
+  return Buffer.from(dataUrl.split(',')[1] ?? '', 'base64')
+}
+
 // 需先執行 `npm run build`（Playwright 啟動 out/main/index.js）
 test('launches the desktop shell and completes the IPC handshake', async () => {
   const { app, appWindow } = await launchApp()
@@ -754,6 +792,69 @@ test('paints a local brush mask and undoes it', async () => {
 
   await appWindow.getByRole('button', { name: '復原' }).click()
   await expect(coverage).toHaveText('已塗抹 0.0%')
+
+  await app.close()
+})
+
+test('removes red-eye and restores it with the mask eraser', async () => {
+  test.setTimeout(60_000)
+  const { app, appWindow } = await launchApp()
+
+  const fixture = await createRedeyeFixture(appWindow)
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles({
+    name: 'redeye.png',
+    mimeType: 'image/png',
+    buffer: fixture
+  })
+  await expect(appWindow.getByText('redeye.png').first()).toBeVisible()
+  await expect(appWindow.getByText(/200 × 200/)).toBeVisible()
+
+  await appWindow.getByRole('tab', { name: '遮罩' }).click()
+  await appWindow.getByRole('button', { name: '紅眼去除', exact: true }).click()
+  await expect(appWindow.getByRole('slider', { name: '紅眼去除強度' })).toHaveAttribute(
+    'aria-valuenow',
+    '100'
+  )
+
+  const overlay = appWindow.locator('.cursor-crosshair')
+  const box = await overlay.boundingBox()
+  if (!box) {
+    throw new Error('找不到紅眼遮罩畫布')
+  }
+  const centerX = box.x + box.width / 2
+  const centerY = box.y + box.height / 2
+
+  await appWindow.mouse.move(centerX, centerY)
+  await appWindow.mouse.down()
+  await appWindow.mouse.up()
+
+  // 匯出預設 800×800：來源 200×200 放大 4×，中央紅眼中心為 (400, 400)
+  const removedPath = outputPath(`joysnap-redeye-removed-${Date.now()}.png`)
+  await mockSaveDialog(app, removedPath)
+  await exportOnce(appWindow)
+
+  const removedCenter = await readPixelColor(app, removedPath, 400, 400)
+  const removedSkin = await readPixelColor(app, removedPath, 80, 80)
+  expect(removedCenter.r).toBeLessThan(100)
+  expect(removedCenter.g).toBeLessThan(100)
+  expect(removedCenter.b).toBeLessThan(100)
+  expect(Math.abs(removedSkin.r - 210)).toBeLessThanOrEqual(5)
+  expect(Math.abs(removedSkin.g - 160)).toBeLessThanOrEqual(5)
+  expect(Math.abs(removedSkin.b - 130)).toBeLessThanOrEqual(5)
+
+  // 擦除後重塗同一點，中央應還原為紅色像素
+  await appWindow.getByRole('button', { name: '擦除', exact: true }).click()
+  await appWindow.mouse.move(centerX, centerY)
+  await appWindow.mouse.down()
+  await appWindow.mouse.up()
+
+  const restoredPath = outputPath(`joysnap-redeye-restored-${Date.now()}.png`)
+  await mockSaveDialog(app, restoredPath)
+  await exportOnce(appWindow)
+
+  const restoredCenter = await readPixelColor(app, restoredPath, 400, 400)
+  expect(restoredCenter.r).toBeGreaterThan(180)
+  expect(restoredCenter.r).toBeGreaterThan(removedCenter.r + 80)
 
   await app.close()
 })

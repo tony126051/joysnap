@@ -1,6 +1,6 @@
 import { ASPECT_VALUES, type AspectRatio } from '@/features/editor/transform'
 
-export type LocalMaskType = 'linear' | 'radial' | 'subject' | 'brush'
+export type LocalMaskType = 'linear' | 'radial' | 'subject' | 'brush' | 'redeye'
 
 export interface LinearMaskGeometry {
   x1: number
@@ -45,6 +45,7 @@ export type LocalMask =
   | (LocalMaskBase & { type: 'radial'; geometry: RadialMaskGeometry })
   | (LocalMaskBase & { type: 'subject'; geometry: Record<string, never> })
   | (LocalMaskBase & { type: 'brush'; geometry: BrushMaskGeometry })
+  | (LocalMaskBase & { type: 'redeye'; geometry: BrushMaskGeometry; redeyeIntensity: number })
 
 export const DEFAULT_LOCAL_ADJUSTMENTS: LocalMaskAdjustments = {
   exposure: 0,
@@ -73,6 +74,9 @@ export const DEFAULT_RADIAL_GEOMETRY: RadialMaskGeometry = {
 export const BRUSH_MASK_MAX_SIZE = 512
 
 export const MAX_MASK_BRUSH_SIZE = 160
+
+/** 紅眼去除的預設強度（0–100） */
+export const DEFAULT_REDEYE_INTENSITY = 100
 
 export interface MaskBrushState {
   size: number
@@ -125,6 +129,16 @@ export function createMask(
       type,
       inverted: false,
       geometry: createBrushGeometry(aspect),
+      adjustments: { ...DEFAULT_LOCAL_ADJUSTMENTS }
+    }
+  }
+  if (type === 'redeye') {
+    return {
+      id,
+      type,
+      inverted: false,
+      geometry: createBrushGeometry(aspect),
+      redeyeIntensity: DEFAULT_REDEYE_INTENSITY,
       adjustments: { ...DEFAULT_LOCAL_ADJUSTMENTS }
     }
   }

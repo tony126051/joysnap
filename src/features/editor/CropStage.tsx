@@ -347,7 +347,11 @@ export function CropStage({ compare }: CropStageProps) {
             ) : null}
           </Stage>
 
-          {cutout.enabled && brush.mode !== 'off' && !compare && selectedMask?.type !== 'brush' ? (
+          {cutout.enabled &&
+          brush.mode !== 'off' &&
+          !compare &&
+          selectedMask?.type !== 'brush' &&
+          selectedMask?.type !== 'redeye' ? (
             <BrushOverlay
               frameWidth={frame.width}
               frameHeight={frame.height}
@@ -376,7 +380,7 @@ export function CropStage({ compare }: CropStageProps) {
             />
           ) : null}
 
-          {selectedMask?.type === 'brush' && !compare ? (
+          {(selectedMask?.type === 'brush' || selectedMask?.type === 'redeye') && !compare ? (
             <BrushMaskOverlay
               geometry={selectedMask.geometry}
               frameWidth={frame.width}
