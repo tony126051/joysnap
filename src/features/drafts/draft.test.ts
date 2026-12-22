@@ -5,7 +5,18 @@ import { DEFAULT_BACKGROUND, type BackgroundState } from '@/features/background/
 import { DEFAULT_BRUSH, DEFAULT_CUTOUT } from '@/features/cutout/types'
 import { DEFAULT_CROP } from '@/features/editor/transform'
 import { DEFAULT_EXPORT_SETTINGS } from '@/features/export/presets'
-import { normalizeDraft, serializeDraft, type DraftableState, type DraftRecord } from './draft'
+import {
+  createMask,
+  DEFAULT_REDEYE_INTENSITY,
+  type LocalMask
+} from '@/features/masks/types'
+import {
+  DRAFT_VERSION,
+  normalizeDraft,
+  serializeDraft,
+  type DraftableState,
+  type DraftRecord
+} from './draft'
 
 function createState(overrides: Partial<DraftableState> = {}): DraftableState {
   return {
@@ -123,5 +134,81 @@ describe('normalizeDraft', () => {
     })
     expect(normalized.background.galleryId).toBe('confetti')
     expect(normalized.background.mode).toBe('gallery')
+  })
+
+  it('round-trips a redeye mask raster through structuredClone', () => {
+    const mask = createMask('redeye', 'redeye-1')
+    if (mask.type !== 'redeye') {
+      throw new Error('expected a redeye mask')
+    }
+    const painted: LocalMask = {
+      ...mask,
+      geometry: { width: 2, height: 1, data: Uint8Array.from([0, 200]) }
+    }
+    const record = serializeDraft(
+      createState({ localMasks: [painted] }),
+      'draft-1',
+      'Redeye'
+    )
+    expect(record?.version).toBe(7)
+    expect(record?.localMasks[0]?.type).toBe('redeye')
+
+    const restored = structuredClone(record) as DraftRecord
+    const restoredMask = restored.localMasks[0]
+    if (restoredMask?.type !== 'redeye') {
+      throw new Error('expected a redeye mask after cloning')
+    }
+    expect(Object.prototype.toString.call(restoredMask.geometry.data)).toBe('[object Uint8Array]')
+    expect(Array.from(restoredMask.geometry.data)).toEqual([0, 200])
+    expect(restoredMask.redeyeIntensity).toBe(DEFAULT_REDEYE_INTENSITY)
+    expect(restoredMask.inverted).toBe(false)
+  })
+
+  it('fills redeyeIntensity for an older v7 record without changing the schema version', () => {
+    // 草稿維持 v7：redeyeIntensity 是 additive 欄位，舊 v7 草稿即使沒有也要能讀
+    const redeye = createMask('redeye', 'redeye-1')
+    if (redeye.type !== 'redeye') {
+      throw new Error('expected a redeye mask')
+    }
+    const legacyMask = {
+      id: redeye.id,
+      type: redeye.type,
+      inverted: redeye.inverted,
+      geometry: redeye.geometry,
+      adjustments: redeye.adjustments
+    }
+    expect('redeyeIntensity' in legacyMask).toBe(false)
+
+    const record = createRecord()
+    const normalized = normalizeDraft({
+      ...record,
+      localMasks: [legacyMask as unknown as LocalMask]
+    })
+
+    expect(DRAFT_VERSION).toBe(7)
+    expect(normalized.version).toBe(7)
+    const normalizedMask = normalized.localMasks[0]
+    if (normalizedMask?.type !== 'redeye') {
+      throw new Error('expected a redeye mask')
+    }
+    expect(normalizedMask.redeyeIntensity).toBe(DEFAULT_REDEYE_INTENSITY)
+    expect(Object.prototype.toString.call(normalizedMask.geometry.data)).toBe('[object Uint8Array]')
+  })
+
+  it('keeps an existing redeyeIntensity and leaves other masks untouched', () => {
+    const redeye = createMask('redeye', 'redeye-1')
+    const linear = createMask('linear', 'linear-1')
+    if (redeye.type !== 'redeye') {
+      throw new Error('expected a redeye mask')
+    }
+    const customized: LocalMask = { ...redeye, redeyeIntensity: 55 }
+    const normalized = normalizeDraft({
+      ...createRecord(),
+      localMasks: [customized, linear]
+    })
+
+    const first = normalized.localMasks[0]
+    expect(first?.type === 'redeye' ? first.redeyeIntensity : -1).toBe(55)
+    expect(normalized.localMasks[1]).toBe(linear)
   })
 })

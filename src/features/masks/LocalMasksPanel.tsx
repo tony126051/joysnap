@@ -4,7 +4,11 @@ import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { HistorySlider } from '@/components/history-slider'
 import { historyTransactionHandlers, useEditorStore } from '@/stores/editorStore'
-import { MAX_MASK_BRUSH_SIZE, type LocalMaskAdjustmentKey } from './types'
+import {
+  DEFAULT_REDEYE_INTENSITY,
+  MAX_MASK_BRUSH_SIZE,
+  type LocalMaskAdjustmentKey
+} from './types'
 
 const ADJUSTMENT_ROWS: Array<{ key: LocalMaskAdjustmentKey }> = [
   { key: 'exposure' },
@@ -55,12 +59,14 @@ export function LocalMasksPanel() {
   const updateMask = useEditorStore((state) => state.updateMask)
   const updateMaskGeometry = useEditorStore((state) => state.updateMaskGeometry)
   const setMaskData = useEditorStore((state) => state.setMaskData)
+  const setRedeyeIntensity = useEditorStore((state) => state.setRedeyeIntensity)
   const setMaskAdjustment = useEditorStore((state) => state.setMaskAdjustment)
   const maskBrush = useEditorStore((state) => state.maskBrush)
   const setMaskBrush = useEditorStore((state) => state.setMaskBrush)
 
   const selected = localMasks.find((mask) => mask.id === selectedMaskId) ?? null
-  const brushData = selected?.type === 'brush' ? selected.geometry.data : null
+  const brushData =
+    selected?.type === 'brush' || selected?.type === 'redeye' ? selected.geometry.data : null
 
   const coverage = useMemo(() => {
     if (!brushData || brushData.length === 0) {
@@ -93,6 +99,10 @@ export function LocalMasksPanel() {
         <Button size="sm" variant="outline" onClick={() => addMask('brush')}>
           <Plus aria-hidden="true" />
           {t('masks.brush')}
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => addMask('redeye')}>
+          <Plus aria-hidden="true" />
+          {t('masks.types.redeye')}
         </Button>
       </div>
 
@@ -130,16 +140,18 @@ export function LocalMasksPanel() {
 
       {selected ? (
         <>
-          <label className="flex items-center gap-2 text-xs">
-            <input
-              type="checkbox"
-              checked={selected.inverted}
-              onChange={(event) => updateMask(selected.id, { inverted: event.target.checked })}
-            />
-            {t('masks.invert')}
-          </label>
+          {selected.type === 'redeye' ? null : (
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={selected.inverted}
+                onChange={(event) => updateMask(selected.id, { inverted: event.target.checked })}
+              />
+              {t('masks.invert')}
+            </label>
+          )}
 
-          {selected.type === 'brush' ? (
+          {selected.type === 'brush' || selected.type === 'redeye' ? (
             <div className="space-y-2">
               <p className="text-xs font-medium">{t('masks.brushControls')}</p>
               <div className="grid grid-cols-2 gap-1">
@@ -172,6 +184,15 @@ export function LocalMasksPanel() {
                 max={100}
                 onChange={(hardness) => setMaskBrush({ hardness: hardness / 100 })}
               />
+              {selected.type === 'redeye' ? (
+                <MaskSlider
+                  label={t('masks.redeyeIntensity')}
+                  value={selected.redeyeIntensity ?? DEFAULT_REDEYE_INTENSITY}
+                  min={0}
+                  max={100}
+                  onChange={(value) => setRedeyeIntensity(selected.id, value)}
+                />
+              ) : null}
               <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                 <span>{t('masks.brushCoverage', { percent: coverage.toFixed(1) })}</span>
                 <Button
@@ -191,7 +212,9 @@ export function LocalMasksPanel() {
             </div>
           ) : null}
 
-          {selected.type === 'subject' || selected.type === 'brush' ? null : (
+          {selected.type === 'subject' ||
+          selected.type === 'brush' ||
+          selected.type === 'redeye' ? null : (
             <div className="space-y-2">
               <p className="text-xs font-medium">{t('masks.geometry')}</p>
               {selected.type === 'linear' ? (
@@ -240,19 +263,21 @@ export function LocalMasksPanel() {
             </div>
           )}
 
-          <div className="space-y-2">
-            <p className="text-xs font-medium">{t('masks.adjustments')}</p>
-            {ADJUSTMENT_ROWS.map(({ key }) => (
-              <MaskSlider
-                key={key}
-                label={t(`masks.adjustmentFields.${key}`)}
-                value={selected.adjustments[key]}
-                min={-100}
-                max={100}
-                onChange={(value) => setMaskAdjustment(selected.id, key, value)}
-              />
-            ))}
-          </div>
+          {selected.type === 'redeye' ? null : (
+            <div className="space-y-2">
+              <p className="text-xs font-medium">{t('masks.adjustments')}</p>
+              {ADJUSTMENT_ROWS.map(({ key }) => (
+                <MaskSlider
+                  key={key}
+                  label={t(`masks.adjustmentFields.${key}`)}
+                  value={selected.adjustments[key]}
+                  min={-100}
+                  max={100}
+                  onChange={(value) => setMaskAdjustment(selected.id, key, value)}
+                />
+              ))}
+            </div>
+          )}
         </>
       ) : null}
     </div>

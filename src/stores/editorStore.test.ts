@@ -3,7 +3,7 @@ import { DEFAULT_BACKGROUND } from '@/features/background/types'
 import { DEFAULT_CUTOUT } from '@/features/cutout/types'
 import { DEFAULT_CROP } from '@/features/editor/transform'
 import { DEFAULT_EXPORT_SETTINGS } from '@/features/export/presets'
-import { DEFAULT_MASK_BRUSH } from '@/features/masks/types'
+import { DEFAULT_MASK_BRUSH, DEFAULT_REDEYE_INTENSITY } from '@/features/masks/types'
 import { useEditorStore, beginHistoryTransaction, endHistoryTransaction } from './editorStore'
 
 beforeEach(() => {
@@ -154,5 +154,61 @@ describe('editorStore', () => {
     useEditorStore.temporal.getState().undo()
     const undone = useEditorStore.getState().localMasks[0]
     expect(undone?.type === 'brush' ? undone.geometry.data[0] : -1).toBe(0)
+  })
+
+  it('creates a redeye mask sized to the crop aspect and tracks painting', () => {
+    const store = useEditorStore.getState()
+    store.setAspect('4:5')
+    store.addMask('redeye')
+
+    const created = useEditorStore.getState().localMasks[0]
+    if (created?.type !== 'redeye') {
+      throw new Error('expected a redeye mask')
+    }
+    expect(created.inverted).toBe(false)
+    expect(created.redeyeIntensity).toBe(DEFAULT_REDEYE_INTENSITY)
+    expect(created.geometry).toMatchObject({ width: 410, height: 512 })
+
+    const painted = new Uint8Array(created.geometry.data.length)
+    painted[0] = 255
+    store.setMaskData(created.id, painted)
+
+    const updated = useEditorStore.getState().localMasks[0]
+    expect(updated?.type === 'redeye' ? updated.geometry.data[0] : -1).toBe(255)
+
+    useEditorStore.temporal.getState().undo()
+    const undone = useEditorStore.getState().localMasks[0]
+    expect(undone?.type === 'redeye' ? undone.geometry.data[0] : -1).toBe(0)
+
+    useEditorStore.temporal.getState().redo()
+    const redone = useEditorStore.getState().localMasks[0]
+    expect(redone?.type === 'redeye' ? redone.geometry.data[0] : -1).toBe(255)
+  })
+
+  it('clamps and tracks redeye intensity in the undo history', () => {
+    const store = useEditorStore.getState()
+    store.addMask('redeye')
+    const created = useEditorStore.getState().localMasks[0]
+    if (created?.type !== 'redeye') {
+      throw new Error('expected a redeye mask')
+    }
+    const readIntensity = (): number => {
+      const mask = useEditorStore.getState().localMasks[0]
+      return mask?.type === 'redeye' ? mask.redeyeIntensity : -1
+    }
+
+    store.setRedeyeIntensity(created.id, 40)
+    expect(readIntensity()).toBe(40)
+
+    useEditorStore.temporal.getState().undo()
+    expect(readIntensity()).toBe(100)
+
+    useEditorStore.temporal.getState().redo()
+    expect(readIntensity()).toBe(40)
+
+    store.setRedeyeIntensity(created.id, 150)
+    expect(readIntensity()).toBe(100)
+    store.setRedeyeIntensity(created.id, -20)
+    expect(readIntensity()).toBe(0)
   })
 })
