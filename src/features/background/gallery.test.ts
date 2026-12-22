@@ -1,25 +1,65 @@
 import { describe, expect, it, vi } from 'vitest'
-import { GALLERY_BACKGROUNDS } from './gallery'
+import {
+  DEFAULT_GALLERY_ID,
+  GALLERY_BACKGROUNDS,
+  getGalleryBackground,
+  isGalleryBackgroundId
+} from './gallery'
 
 type Operation = [string, ...unknown[]]
 
+interface GradientStub {
+  id: number
+  addColorStop: (offset: number, color: string) => void
+}
+
 function createContext() {
   const operations: Operation[] = []
-  const gradient = {
-    addColorStop: (offset: number, color: string) => {
-      operations.push(['addColorStop', offset, color])
+  let gradientCount = 0
+  let fillStyle: string | CanvasGradient = ''
+  let globalAlpha = 1
+
+  const createGradient =
+    (kind: 'createLinearGradient' | 'createRadialGradient') =>
+    (...args: unknown[]): CanvasGradient => {
+      gradientCount += 1
+      const id = gradientCount
+      operations.push([kind, id, ...args])
+      const gradient: GradientStub = {
+        id,
+        addColorStop: (offset: number, color: string) => {
+          operations.push(['addColorStop', id, offset, color])
+        }
+      }
+      return gradient as unknown as CanvasGradient
     }
-  }
+
   const record =
     (name: string) =>
     (...args: unknown[]): void => {
       operations.push([name, ...args])
     }
+
   const context = {
     operations,
-    fillStyle: '',
-    strokeStyle: '',
-    globalAlpha: 1,
+    get fillStyle(): string | CanvasGradient {
+      return fillStyle
+    },
+    set fillStyle(value: string | CanvasGradient) {
+      fillStyle = value
+      const described =
+        typeof value === 'string'
+          ? value
+          : `gradient:${(value as unknown as GradientStub).id}`
+      operations.push(['set fillStyle', described])
+    },
+    get globalAlpha(): number {
+      return globalAlpha
+    },
+    set globalAlpha(value: number) {
+      globalAlpha = value
+      operations.push(['set globalAlpha', value])
+    },
     globalCompositeOperation: 'source-over',
     lineWidth: 1,
     save: vi.fn(record('save')),
@@ -32,21 +72,62 @@ function createContext() {
     moveTo: vi.fn(record('moveTo')),
     lineTo: vi.fn(record('lineTo')),
     arc: vi.fn(record('arc')),
-    ellipse: vi.fn(record('ellipse')),
     fill: vi.fn(record('fill')),
-    stroke: vi.fn(record('stroke')),
     fillRect: vi.fn(record('fillRect')),
     clearRect: vi.fn(record('clearRect')),
-    createLinearGradient: vi.fn((...args: unknown[]) => {
-      operations.push(['createLinearGradient', ...args])
-      return gradient
-    }),
-    createRadialGradient: vi.fn((...args: unknown[]) => {
-      operations.push(['createRadialGradient', ...args])
-      return gradient
-    })
+    createLinearGradient: vi.fn(createGradient('createLinearGradient')),
+    createRadialGradient: vi.fn(createGradient('createRadialGradient'))
   }
   return context as unknown as CanvasRenderingContext2D & { operations: Operation[] }
+}
+
+function stateAtFirstFullCanvasFill(
+  operations: Operation[],
+  width: number,
+  height: number
+): { alpha: number; fillStyle: string } {
+  let fillStyle = ''
+  let globalAlpha = 1
+  for (const operation of operations) {
+    const [name, first] = operation
+    if (name === 'set fillStyle') {
+      fillStyle = String(first)
+      continue
+    }
+    if (name === 'set globalAlpha') {
+      globalAlpha = Number(first)
+      continue
+    }
+    if (
+      name === 'fillRect' &&
+      operation[1] === 0 &&
+      operation[2] === 0 &&
+      operation[3] === width &&
+      operation[4] === height
+    ) {
+      return { alpha: globalAlpha, fillStyle }
+    }
+  }
+  throw new Error('no full-canvas fillRect found')
+}
+
+function gradientStops(operations: Operation[], gradientId: number): string[] {
+  return operations
+    .filter(([name, id]) => name === 'addColorStop' && id === gradientId)
+    .map((operation) => String(operation[3]))
+}
+
+function isOpaqueColor(color: string): boolean {
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(color)
+  if (hex) {
+    const digits = hex[1] ?? ''
+    return digits.length < 8 || digits.slice(6).toLowerCase() === 'ff'
+  }
+  const rgba = /^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*([\d.]+)\s*\)$/i.exec(color)
+  if (rgba) {
+    return Number(rgba[1]) === 1
+  }
+  return /^rgb\(/i.test(color)
 }
 
 const EXPECTED_IDS = [
@@ -70,6 +151,24 @@ describe('GALLERY_BACKGROUNDS', () => {
     }
   })
 
+  it('validates gallery ids and resolves unknown ids to the default preset', () => {
+    expect(DEFAULT_GALLERY_ID).toBe('aurora')
+    for (const preset of GALLERY_BACKGROUNDS) {
+      expect(isGalleryBackgroundId(preset.id), preset.id).toBe(true)
+    }
+    for (const value of ['nope', '', undefined, null, 42, {}]) {
+      expect(isGalleryBackgroundId(value)).toBe(false)
+    }
+
+    const fallback = getGalleryBackground('nope')
+    expect(fallback.id).toBe(DEFAULT_GALLERY_ID)
+    expect(getGalleryBackground(undefined).id).toBe(DEFAULT_GALLERY_ID)
+    expect(getGalleryBackground('waves').id).toBe('waves')
+    expect(getGalleryBackground('waves')).toBe(
+      GALLERY_BACKGROUNDS.find((preset) => preset.id === 'waves')
+    )
+  })
+
   it('covers the whole canvas with an opaque base at both sizes', () => {
     for (const preset of GALLERY_BACKGROUNDS) {
       for (const [width, height] of [
@@ -78,10 +177,19 @@ describe('GALLERY_BACKGROUNDS', () => {
       ] as const) {
         const context = createContext()
         preset.draw(context, width, height)
-        const fills = context.operations.filter(
-          ([name, x, y, w, h]) => name === 'fillRect' && x === 0 && y === 0 && w === width && h === height
-        )
-        expect(fills.length, `${preset.id} at ${width}x${height}`).toBeGreaterThan(0)
+        const label = `${preset.id} at ${width}x${height}`
+        const snapshot = stateAtFirstFullCanvasFill(context.operations, width, height)
+        expect(snapshot.alpha, label).toBe(1)
+        if (snapshot.fillStyle.startsWith('gradient:')) {
+          const gradientId = Number(snapshot.fillStyle.slice('gradient:'.length))
+          const stops = gradientStops(context.operations, gradientId)
+          expect(stops.length, label).toBeGreaterThan(1)
+          for (const stop of stops) {
+            expect(isOpaqueColor(stop), `${label} stop ${stop}`).toBe(true)
+          }
+        } else {
+          expect(isOpaqueColor(snapshot.fillStyle), `${label} ${snapshot.fillStyle}`).toBe(true)
+        }
       }
     }
   })

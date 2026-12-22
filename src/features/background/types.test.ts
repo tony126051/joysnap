@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { GALLERY_BACKGROUNDS } from './gallery'
+import { DEFAULT_GALLERY_ID, GALLERY_BACKGROUNDS, type GalleryBackgroundId } from './gallery'
 import { DEFAULT_BACKGROUND, normalizeBackground, type BackgroundState } from './types'
 
 describe('normalizeBackground', () => {
   it('returns the defaults when nothing is stored', () => {
     expect(normalizeBackground(undefined)).toEqual(DEFAULT_BACKGROUND)
+    expect(DEFAULT_BACKGROUND.galleryId).toBe(DEFAULT_GALLERY_ID)
+    expect(GALLERY_BACKGROUNDS.some((preset) => preset.id === DEFAULT_GALLERY_ID)).toBe(true)
   })
 
-  it('fills galleryId with the first preset for legacy drafts', () => {
+  it('fills galleryId with the default preset for legacy drafts', () => {
     // 舊 v7 草稿的 background 沒有 galleryId
     const legacy: Omit<BackgroundState, 'galleryId'> = {
       mode: 'gallery',
@@ -18,7 +20,7 @@ describe('normalizeBackground', () => {
       blurAmount: 8
     }
     const normalized = normalizeBackground(legacy)
-    expect(normalized.galleryId).toBe(GALLERY_BACKGROUNDS[0].id)
+    expect(normalized.galleryId).toBe(DEFAULT_GALLERY_ID)
     expect(normalized.mode).toBe('gallery')
     expect(normalized.color).toBe('#ffffff')
     expect(normalized.gradientAngle).toBe(90)
@@ -36,6 +38,16 @@ describe('normalizeBackground', () => {
 
   it('falls back when galleryId is explicitly undefined', () => {
     const normalized = normalizeBackground({ ...DEFAULT_BACKGROUND, galleryId: undefined })
-    expect(normalized.galleryId).toBe(GALLERY_BACKGROUNDS[0].id)
+    expect(normalized.galleryId).toBe(DEFAULT_GALLERY_ID)
+  })
+
+  it('replaces an unknown galleryId with the default preset', () => {
+    const normalized = normalizeBackground({
+      ...DEFAULT_BACKGROUND,
+      mode: 'gallery',
+      galleryId: 'nope' as GalleryBackgroundId
+    })
+    expect(normalized.galleryId).toBe(DEFAULT_GALLERY_ID)
+    expect(normalized.mode).toBe('gallery')
   })
 })

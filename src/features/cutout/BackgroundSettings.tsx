@@ -45,7 +45,7 @@ function GalleryThumbnail({ preset, selected, onSelect }: GalleryThumbnailProps)
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
-      className={`flex flex-col items-center gap-1 rounded-md border p-1 text-[11px] leading-tight transition-colors ${
+      className={`flex flex-col items-center gap-1 rounded-md border p-1 text-[11px] leading-tight transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none ${
         selected ? 'border-primary ring-2 ring-ring ring-offset-1' : 'border-border'
       }`}
     >
@@ -97,6 +97,7 @@ export function BackgroundSettings() {
             key={mode}
             size="sm"
             variant={background.mode === mode ? 'default' : 'outline'}
+            aria-pressed={background.mode === mode}
             onClick={() => setBackground({ mode })}
           >
             {t(`cutout.backgrounds.${mode}`)}

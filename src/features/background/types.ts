@@ -1,4 +1,4 @@
-import { GALLERY_BACKGROUNDS } from './gallery'
+import { DEFAULT_GALLERY_ID, isGalleryBackgroundId, type GalleryBackgroundId } from './gallery'
 
 export type BackgroundMode =
   | 'original'
@@ -16,7 +16,7 @@ export interface BackgroundState {
   gradientTo: string
   gradientAngle: number
   blurAmount: number
-  galleryId?: string
+  galleryId?: GalleryBackgroundId
 }
 
 export const DEFAULT_BACKGROUND: BackgroundState = {
@@ -26,14 +26,16 @@ export const DEFAULT_BACKGROUND: BackgroundState = {
   gradientTo: '#fbbf24',
   gradientAngle: 135,
   blurAmount: 12,
-  galleryId: GALLERY_BACKGROUNDS[0].id
+  galleryId: DEFAULT_GALLERY_ID
 }
 
-/** 舊版草稿沒有新增欄位（例如 galleryId）時，以預設值補齊 */
-export function normalizeBackground(background: Partial<BackgroundState> | undefined): BackgroundState {
+/** 舊版草稿沒有新增欄位（例如 galleryId）時，以預設值補齊；未知 id 一律回退預設 preset */
+export function normalizeBackground(
+  background: Partial<BackgroundState> | undefined
+): BackgroundState {
   const merged = { ...DEFAULT_BACKGROUND, ...background }
   return {
     ...merged,
-    galleryId: merged.galleryId ?? DEFAULT_BACKGROUND.galleryId
+    galleryId: isGalleryBackgroundId(merged.galleryId) ? merged.galleryId : DEFAULT_GALLERY_ID
   }
 }

@@ -1,6 +1,35 @@
+export type GalleryBackgroundId =
+  | 'aurora'
+  | 'bokeh'
+  | 'mesh'
+  | 'waves'
+  | 'dots'
+  | 'stripes'
+  | 'rays'
+  | 'confetti'
+
 export interface GalleryBackground {
-  id: string
+  id: GalleryBackgroundId
   draw: (context: CanvasRenderingContext2D, width: number, height: number) => void
+}
+
+export const DEFAULT_GALLERY_ID: GalleryBackgroundId = 'aurora'
+
+const GALLERY_IDS: readonly GalleryBackgroundId[] = [
+  'aurora',
+  'bokeh',
+  'mesh',
+  'waves',
+  'dots',
+  'stripes',
+  'rays',
+  'confetti'
+]
+
+const GALLERY_ID_SET: ReadonlySet<string> = new Set<string>(GALLERY_IDS)
+
+export function isGalleryBackgroundId(value: unknown): value is GalleryBackgroundId {
+  return typeof value === 'string' && GALLERY_ID_SET.has(value)
 }
 
 /** 固定種子的 LCG，確保程序化背景可重現（不使用 Math.random） */
@@ -56,16 +85,15 @@ function drawBokeh(context: CanvasRenderingContext2D, width: number, height: num
   context.save()
   fillBase(context, width, height, '#1e1b4b')
   const random = createRandom(0x5eed1234)
-  const colors = ['#f472b6', '#60a5fa', '#fbbf24', '#a78bfa', '#34d399', '#f87171']
   const minSide = Math.min(width, height)
   const count = 26
   for (let index = 0; index < count; index += 1) {
     const x = random() * width
     const y = random() * height
     const radius = (0.04 + random() * 0.12) * minSide
-    const color = colors[Math.floor(random() * colors.length) % colors.length] ?? '#ffffff'
+    const hue = Math.floor(random() * 360)
     context.globalAlpha = 0.15 + random() * 0.35
-    context.fillStyle = color
+    context.fillStyle = `hsl(${hue}, 70%, 65%)`
     context.beginPath()
     context.arc(x, y, radius, 0, Math.PI * 2)
     context.fill()
@@ -129,7 +157,6 @@ function drawWaves(context: CanvasRenderingContext2D, width: number, height: num
 function drawDots(context: CanvasRenderingContext2D, width: number, height: number): void {
   context.save()
   fillBase(context, width, height, '#fef3c7')
-  const colors = ['#fb7185', '#38bdf8', '#34d399', '#a78bfa']
   const columns = 8
   const rows = Math.max(1, Math.round((columns * height) / width))
   const stepX = width / columns
@@ -141,7 +168,8 @@ function drawDots(context: CanvasRenderingContext2D, width: number, height: numb
       const offset = row % 2 === 0 ? 0 : stepX / 2
       const x = (column + 0.5) * stepX + offset
       const y = (row + 0.5) * stepY
-      context.fillStyle = colors[index % colors.length] ?? '#ffffff'
+      const hue = (index * 61) % 360
+      context.fillStyle = `hsl(${hue}, 75%, 70%)`
       context.beginPath()
       context.arc(x, y, radius, 0, Math.PI * 2)
       context.fill()
@@ -154,14 +182,14 @@ function drawDots(context: CanvasRenderingContext2D, width: number, height: numb
 function drawStripes(context: CanvasRenderingContext2D, width: number, height: number): void {
   context.save()
   fillBase(context, width, height, '#f43f5e')
-  const colors = ['#fb923c', '#facc15']
   const size = Math.max(width, height)
   const total = size * 2
   const stripeWidth = size / 8
   context.translate(width / 2, height / 2)
   context.rotate(-Math.PI / 4)
   for (let index = 0; index < 16; index += 1) {
-    context.fillStyle = colors[index % colors.length] ?? '#ffffff'
+    const hue = 24 + (index % 2) * 26
+    context.fillStyle = `hsl(${hue}, 92%, 60%)`
     context.fillRect(-total / 2 + index * stripeWidth, -total / 2, stripeWidth / 2, total)
   }
   context.restore()
@@ -175,11 +203,11 @@ function drawRays(context: CanvasRenderingContext2D, width: number, height: numb
   const radius = Math.hypot(width, height)
   const rayCount = 16
   const sweep = (Math.PI * 2) / rayCount / 2
-  const colors = ['#a78bfa', '#ec4899', '#f9a8d4']
   context.globalAlpha = 0.45
   for (let index = 0; index < rayCount; index += 1) {
     const start = (index / rayCount) * Math.PI * 2
-    context.fillStyle = colors[index % colors.length] ?? '#ffffff'
+    const hue = (index * 47 + 280) % 360
+    context.fillStyle = `hsl(${hue}, 80%, 70%)`
     context.beginPath()
     context.moveTo(centerX, centerY)
     context.lineTo(centerX + Math.cos(start) * radius, centerY + Math.sin(start) * radius)
@@ -197,15 +225,6 @@ function drawConfetti(context: CanvasRenderingContext2D, width: number, height: 
   context.save()
   fillBase(context, width, height, '#fefce8')
   const random = createRandom(0xc0ffee)
-  const colors = [
-    '#ef4444',
-    '#f97316',
-    '#eab308',
-    '#22c55e',
-    '#3b82f6',
-    '#a855f7',
-    '#ec4899'
-  ]
   const minSide = Math.min(width, height)
   const pieceCount = 42
   for (let index = 0; index < pieceCount; index += 1) {
@@ -214,27 +233,35 @@ function drawConfetti(context: CanvasRenderingContext2D, width: number, height: 
     const pieceWidth = (0.03 + random() * 0.03) * minSide
     const pieceHeight = (0.015 + random() * 0.02) * minSide
     const rotation = random() * Math.PI * 2
-    const color = colors[Math.floor(random() * colors.length) % colors.length] ?? '#ffffff'
+    const hue = Math.floor(random() * 360)
     context.save()
     context.translate(x, y)
     context.rotate(rotation)
     context.globalAlpha = 0.85
-    context.fillStyle = color
+    context.fillStyle = `hsl(${hue}, 85%, 55%)`
     context.fillRect(-pieceWidth / 2, -pieceHeight / 2, pieceWidth, pieceHeight)
     context.restore()
   }
   context.restore()
 }
 
-export const GALLERY_BACKGROUNDS = [
-  { id: 'aurora', draw: drawAurora },
-  { id: 'bokeh', draw: drawBokeh },
-  { id: 'mesh', draw: drawMesh },
-  { id: 'waves', draw: drawWaves },
-  { id: 'dots', draw: drawDots },
-  { id: 'stripes', draw: drawStripes },
-  { id: 'rays', draw: drawRays },
-  { id: 'confetti', draw: drawConfetti }
-] as const satisfies readonly GalleryBackground[]
+const GALLERY_PRESETS: Record<GalleryBackgroundId, GalleryBackground> = {
+  aurora: { id: 'aurora', draw: drawAurora },
+  bokeh: { id: 'bokeh', draw: drawBokeh },
+  mesh: { id: 'mesh', draw: drawMesh },
+  waves: { id: 'waves', draw: drawWaves },
+  dots: { id: 'dots', draw: drawDots },
+  stripes: { id: 'stripes', draw: drawStripes },
+  rays: { id: 'rays', draw: drawRays },
+  confetti: { id: 'confetti', draw: drawConfetti }
+}
 
-export type GalleryBackgroundId = (typeof GALLERY_BACKGROUNDS)[number]['id']
+export const GALLERY_BACKGROUNDS: readonly GalleryBackground[] = GALLERY_IDS.map(
+  (id) => GALLERY_PRESETS[id]
+)
+
+/** 依 id 取得 preset；未知或未設定時回退到預設 preset */
+export function getGalleryBackground(id: string | undefined): GalleryBackground {
+  const resolved: GalleryBackgroundId = isGalleryBackgroundId(id) ? id : DEFAULT_GALLERY_ID
+  return GALLERY_PRESETS[resolved]
+}

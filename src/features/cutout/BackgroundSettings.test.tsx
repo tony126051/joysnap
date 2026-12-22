@@ -39,6 +39,20 @@ describe('BackgroundSettings gallery', () => {
     expect(within(group).getByRole('button', { name: '紙花' })).toBeInTheDocument()
   })
 
+  it('marks the active background mode with aria-pressed', async () => {
+    const user = userEvent.setup()
+    renderSettings()
+
+    const transparent = screen.getByRole('button', { name: '透明' })
+    const gallery = screen.getByRole('button', { name: '圖庫' })
+    expect(transparent).toHaveAttribute('aria-pressed', 'true')
+    expect(gallery).toHaveAttribute('aria-pressed', 'false')
+
+    await user.click(gallery)
+    expect(gallery).toHaveAttribute('aria-pressed', 'true')
+    expect(transparent).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('stores the selected preset in the background state', async () => {
     const user = userEvent.setup()
     renderSettings()
