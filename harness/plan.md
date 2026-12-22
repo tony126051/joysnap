@@ -28,7 +28,7 @@ JoySnap 是桌面影像編輯器，不是 agent 產品（`src` 內沒有 LLM／a
 | Workflow | M0–M6 里程碑＋Gate、PR 流程 | 每個任務的固定循環未明文化 |
 | Tool Registry／Gateway | npm scripts、preload 白名單、sandbox、CSP | 工具 Scope／Timeout／Retry 清單、agent 權限政策 |
 | Git／CI/CD／DB／API／Cloud | ci.yml、release.yml、IndexedDB 草稿 | v1.0 tag、CI 遠端驗證、branch protection |
-| Verifier | Vitest 187 測試、80% 覆蓋率門檻、Playwright 20 E2E、axe、typecheck、lint、AC-1～13 | AC-5／6／7／10、去背重試 E2E、影像回歸、三平台實機 |
+| Verifier | Vitest 197 測試、80% 覆蓋率門檻、Playwright 20 E2E、axe、typecheck、lint、AC-1～13 | AC-5／6／7／10、去背重試 E2E、影像回歸、三平台實機 |
 | 權限 | Electron 安全模型、Human gate | agent 的 allow／deny 政策 |
 | 成本 | 模型選擇、App 預算（300KB gzip、15 秒、120MB 模型） | 任務分級 |
 

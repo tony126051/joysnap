@@ -285,7 +285,7 @@
 
 ### 測試
 
-- [x] 單元測試：裁切座標、匯出尺寸、遮罩合成、色彩參數、HEIC 流程、檔名（目前 187 個測試）
+- [x] 單元測試：裁切座標、匯出尺寸、遮罩合成、色彩參數、HEIC 流程、檔名（目前 197 個測試）
 - [x] 覆蓋率 ≥ 80%（核心影像管線）：98.0% lines／83.6% branches（CI 強制 80% 門檻）
 - [ ] 專屬影像回歸測試框架（目前以 E2E 像素檢查替代）
 - [x] E2E（Playwright Electron）：
@@ -388,7 +388,7 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 |------|------|
 | 內容 | `AGENTS.md` 入口；`harness/`（playbook、角色契約、驗證矩陣、模型路由）；`opencode.jsonc` Gateway（subagent 白名單、edit／shell 權限）；`.opencode/agents/` 四個角色；`npm run verify` 並接入 CI |
 | 延伸 | P4：`/verify` command、`joysnap-release` skill；模型路由可依環境調整（bake-off 可選） |
-| 驗證 | P1–P3 各由獨立 verifier 驗收通過；`npm run verify` 綠燈（187 測試、96.67% statements／83.67% branches） |
+| 驗證 | P1–P3 各由獨立 verifier 驗收通過；`npm run verify` 綠燈（rebased 後 197 測試、96.78% statements／84.27% branches） |
 | 路由 | Commander（session 模型）→ planner（nemotron，重）、verifier（big-pickle，中）、executor（deepseek，重）、reviewer（muse，重） |
 | 備註 | `default-harness/` 為供其它專案使用的空白模板 |
 
