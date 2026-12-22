@@ -1,4 +1,4 @@
-# JoySnap Harness
+# microharness
 
 Agent 在這個 repo 協作開發的規則。這裡不是產品的一部分。
 
@@ -103,10 +103,11 @@ Commander（主 agent）
 
 | 文件 | 內容 |
 |---|---|
-| [plan.md](./plan.md) | 這套 harness 的討論紀錄與落地計畫 |
+| [plan.md](./plan.md) | microharness 的討論紀錄與落地計畫 |
 | [roles.md](./roles.md) | 各角色的權限、brief、輸出契約 |
 | [verification.md](./verification.md) | 證據階梯、AC／Gate 矩陣、指令 |
 | [model-routing.md](./model-routing.md) | 角色 → 模型（含輕重）、任務分級 |
+| [task-prompts.md](./task-prompts.md) | 怎麼交付任務：最短格式、標準 brief、範例與反例 |
 
 ## 修改規則
 

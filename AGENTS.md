@@ -4,7 +4,7 @@ Electron + React 19 + TypeScript 的跨平台桌面大頭貼編輯器。所有�
 
 - 產品規格：[spec.md](./spec.md)
 - 路線圖與狀態：[roadmap.md](./roadmap.md)
-- Agent harness：[harness/README.md](./harness/README.md)
+- microharness：[harness/README.md](./harness/README.md)
 
 ## 開工前
 

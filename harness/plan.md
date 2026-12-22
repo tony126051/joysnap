@@ -1,4 +1,4 @@
-# Harness 討論紀錄與計畫
+# microharness 討論紀錄與計畫
 
 - 日期：2026-12-22
 - 狀態：P1–P4 完成（2026-12-22；verifier／reviewer 均 PASS）；bake-off 留為可選
