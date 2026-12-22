@@ -124,7 +124,18 @@ const ja: TranslationResources = {
       gradient: 'グラデーション',
       blur: 'ぼかし',
       original: '元画像',
-      image: '画像'
+      image: '画像',
+      gallery: 'ギャラリー'
+    },
+    gallery: {
+      aurora: 'オーロラ',
+      bokeh: 'ボケ',
+      mesh: 'メッシュ',
+      waves: '波',
+      dots: 'ドット',
+      stripes: 'ストライプ',
+      rays: '放射線',
+      confetti: '紙吹雪'
     },
     backgroundColor: '背景色',
     gradientFrom: '開始色',

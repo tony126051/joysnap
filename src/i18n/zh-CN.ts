@@ -124,7 +124,18 @@ const zhCN: TranslationResources = {
       gradient: '渐变',
       blur: '模糊',
       original: '原图',
-      image: '图片'
+      image: '图片',
+      gallery: '图库'
+    },
+    gallery: {
+      aurora: '极光',
+      bokeh: '散景',
+      mesh: '网格',
+      waves: '波浪',
+      dots: '点点',
+      stripes: '斜纹',
+      rays: '放射线',
+      confetti: '纸花'
     },
     backgroundColor: '背景颜色',
     gradientFrom: '起始色',
