@@ -328,6 +328,50 @@ test('removes the background and exports transparent and solid variants', async 
   await app.close()
 })
 
+test('applies a procedural gallery background and exports it', async () => {
+  test.setTimeout(240_000)
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await appWindow.getByRole('tab', { name: '去背' }).click()
+  await appWindow.getByRole('button', { name: '一鍵去背' }).click()
+
+  // 首次執行需下載並快取模型
+  await expect(appWindow.getByText(/遮罩 \d+ × \d+/)).toBeVisible({ timeout: 180_000 })
+
+  await appWindow.getByRole('button', { name: '圖庫' }).click()
+  const aurora = appWindow.getByRole('button', { name: '極光' })
+  await expect(aurora).toBeVisible()
+  await aurora.click()
+  await expect(aurora).toHaveAttribute('aria-pressed', 'true')
+
+  const galleryPath = outputPath(`joysnap-gallery-${Date.now()}.png`)
+  await mockSaveDialog(app, galleryPath)
+  await appWindow.getByRole('button', { name: /匯出/ }).click()
+  await appWindow.getByRole('button', { name: '儲存檔案' }).click()
+  await expect(appWindow.getByRole('dialog')).toBeHidden()
+
+  const alpha = await app.evaluate(({ nativeImage }, filePath) => {
+    const image = nativeImage.createFromPath(filePath)
+    const { width, height } = image.getSize()
+    const bitmap = image.toBitmap()
+    const alphaAt = (x: number, y: number): number => bitmap[(y * width + x) * 4 + 3] ?? -1
+    return {
+      width,
+      height,
+      corner: alphaAt(0, 0),
+      center: alphaAt(Math.floor(width / 2), Math.floor(height / 2))
+    }
+  }, galleryPath)
+
+  expect(alpha.width).toBe(800)
+  expect(alpha.height).toBe(800)
+  expect(alpha.corner).toBe(255)
+  expect(alpha.center).toBe(255)
+
+  await app.close()
+})
+
 test('batch exports multiple preset sizes into a folder', async () => {
   const { app, appWindow } = await launchApp()
 
