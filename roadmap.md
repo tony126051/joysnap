@@ -322,7 +322,7 @@
 
 ### 品質提升
 - [x] 進階磨皮（雙邊濾波 / guided filter）
-- [ ] 紅眼去除
+- [x] 紅眼去除（可選區域筆刷＋強度可調＋還原，T3）
 - [ ] 牙齒美白／眼周提亮
 - [ ] 頭髮邊緣 AI 修整（更高階 matting 模型）
 - [ ] 自動白平衡與膚色校正
@@ -382,6 +382,16 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-23 — 紅眼去除（T3）
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | 新增 `redeye` 局部遮罩：筆刷塗抹／擦除選取區域、強度 0–100 可調、不支援 invert；`applyLocalMasks` 兩段式先套用所有紅眼遮罩再套其他調整；`isRedDominant` 僅修正紅主導像素（膚色／非紅不變），非破壞性由來源像素重算 |
+| 檔案 | `src/features/masks/{types,apply,LocalMasksPanel}.tsx?`、`src/features/editor/CropStage.tsx`、`src/stores/editorStore.ts`、`src/features/drafts/draft.ts`、i18n 四語 |
+| 驗證 | **238 單元測試** ✅、覆蓋率 97.18% statements／84.42% branches（`features/masks` 99.07%／86.25%）✅、**20 E2E** ✅（新增：canvas 合成紅眼 PNG → 塗抹去紅 → 匯出中心像素 R 下降、膚色取樣不變 → 擦除後 R 回復） |
+| 相容 | 草稿維持 v7（`redeyeIntensity` 為 additive 欄位，舊 v7 缺漏時 `normalizeDraft` 補 100） |
+| 備註 | 本機未安裝 `xvfb-run`，E2E 以既有 `DISPLAY=:0` 執行通過 |
 
 ### 2026-12-22 — microharness（P1–P4）
 
