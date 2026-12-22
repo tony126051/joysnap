@@ -393,6 +393,15 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 | 相容 | 草稿維持 v7（`redeyeIntensity` 為 additive 欄位，舊 v7 缺漏時 `normalizeDraft` 補 100） |
 | 備註 | 本機未安裝 `xvfb-run`，E2E 以既有 `DISPLAY=:0` 執行通過 |
 
+### 2026-12-23 — nanoharness（單模型模式）
+
+| 項目 | 內容 |
+|------|------|
+| 內容 | `harness/nanoharness.md`：單模型三頂帽子（Plan／Execute／Check）、self-check Gate、誠實標記（不是獨立 verifier）與 Human gate |
+| 差異 | 以程序距離取代模型獨立性：分 pass、從 diff 重讀、重新取證；不派 subagent；每個 Gate 退回上限仍為 2 |
+| 適用 | 只有一個模型可用、單一 feature／bug、文件、小型重構；安全審查、發布／簽章仍走 Human gate |
+| 驗證 | 文件與連結檢查；無程式行為變更 |
+
 ### 2026-12-22 — microharness（P1–P4）
 
 | 項目 | 內容 |

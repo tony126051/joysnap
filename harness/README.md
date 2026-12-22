@@ -2,6 +2,8 @@
 
 Agent 在這個 repo 協作開發的規則。這裡不是產品的一部分。
 
+只有一個模型可用時，改用 [nanoharness](./nanoharness.md)：三頂帽子、三個 pass，不派 subagent。
+
 ## 指揮鏈
 
 ```
@@ -108,6 +110,7 @@ Commander（主 agent）
 | [verification.md](./verification.md) | 證據階梯、AC／Gate 矩陣、指令 |
 | [model-routing.md](./model-routing.md) | 角色 → 模型（含輕重）、任務分級 |
 | [task-prompts.md](./task-prompts.md) | 怎麼交付任務：最短格式、標準 brief、範例與反例 |
+| [nanoharness.md](./nanoharness.md) | 單模型工作模式：三頂帽子、三個 pass、self-check 規則 |
 
 ## 修改規則
 
