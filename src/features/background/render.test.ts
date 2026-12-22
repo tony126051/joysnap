@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_ADJUSTMENTS } from '@/features/adjustments/types'
+import { GALLERY_BACKGROUNDS } from '@/features/background/gallery'
 import { DEFAULT_BACKGROUND } from '@/features/background/types'
 import { DEFAULT_CROP } from '@/features/editor/transform'
 import type { LoadedImage } from '@/features/import/imageFile'
@@ -134,6 +135,41 @@ describe('drawBackground', () => {
       background: { ...DEFAULT_BACKGROUND, mode: 'image' }
     })
     expect(context.drawImage).toHaveBeenCalled()
+  })
+
+  it('draws the selected gallery preset at the requested size', () => {
+    const context = createContext()
+    const draw = vi.spyOn(GALLERY_BACKGROUNDS[0], 'draw').mockImplementation(() => {})
+    drawBackground(context, {
+      ...baseInput,
+      background: { ...DEFAULT_BACKGROUND, mode: 'gallery', galleryId: 'aurora' }
+    })
+    expect(draw).toHaveBeenCalledWith(context, 200, 200)
+    expect(context.drawImage).not.toHaveBeenCalled()
+  })
+
+  it('draws each gallery preset by id', () => {
+    for (const preset of GALLERY_BACKGROUNDS) {
+      const context = createContext()
+      const draw = vi.spyOn(preset, 'draw').mockImplementation(() => {})
+      drawBackground(context, {
+        ...baseInput,
+        background: { ...DEFAULT_BACKGROUND, mode: 'gallery', galleryId: preset.id }
+      })
+      expect(draw, preset.id).toHaveBeenCalledWith(context, 200, 200)
+    }
+  })
+
+  it('draws nothing for an unknown gallery id', () => {
+    const context = createContext()
+    expect(() =>
+      drawBackground(context, {
+        ...baseInput,
+        background: { ...DEFAULT_BACKGROUND, mode: 'gallery', galleryId: 'does-not-exist' }
+      })
+    ).not.toThrow()
+    expect(context.operations).toHaveLength(0)
+    expect(context.drawImage).not.toHaveBeenCalled()
   })
 })
 
