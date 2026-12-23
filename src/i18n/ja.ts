@@ -176,6 +176,8 @@ const ja: TranslationResources = {
     contrast: 'コントラスト',
     saturation: '彩度',
     temperature: '色温度',
+    tint: 'ティント（マゼンタ↔緑）',
+    skinTone: '肌色補正',
     exposure: '露出',
     highlights: 'ハイライト',
     shadows: 'シャドウ',
@@ -219,6 +221,7 @@ const ja: TranslationResources = {
     oilPaint: '油絵',
     watercolor: '水彩',
     resetAll: 'すべてリセット',
+    autoWhiteBalance: 'ホワイトバランス自動調整',
     hint: 'フィルターがベースで、スライダーは上乗せです。スライダーをダブルクリックすると個別にリセットできます。'
   },
   export: {

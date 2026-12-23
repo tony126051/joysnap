@@ -174,6 +174,8 @@ const zhTW = {
     contrast: '對比',
     saturation: '飽和度',
     temperature: '色溫',
+    tint: '品紅↔綠',
+    skinTone: '膚色校正',
     exposure: '曝光',
     highlights: '亮部',
     shadows: '陰影',
@@ -217,6 +219,7 @@ const zhTW = {
     oilPaint: '油畫',
     watercolor: '水彩',
     resetAll: '重設全部',
+    autoWhiteBalance: '自動白平衡',
     hint: '濾鏡為基底，滑桿為疊加。雙擊滑桿可重設單項。'
   },
   export: {

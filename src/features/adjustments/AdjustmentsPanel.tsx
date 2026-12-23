@@ -2,11 +2,13 @@ import { useTranslation } from 'react-i18next'
 import { RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { HistorySlider } from '@/components/history-slider'
+import { createCanvas } from '@/lib/canvas'
 import { useEditorStore, historyTransactionHandlers } from '@/stores/editorStore'
 import { ColorGradePanel } from './ColorGradePanel'
 import { CurveEditor } from './CurveEditor'
 import { Histogram } from './Histogram'
 import { HslPanel } from './HslPanel'
+import { estimateWhiteBalance } from './whiteBalance'
 import { FILTER_PRESETS, type NumericAdjustmentKey } from './types'
 
 interface AdjustmentRow {
@@ -37,6 +39,8 @@ const GROUPS: AdjustmentGroup[] = [
     titleKey: 'adjust.groups.color',
     rows: [
       { key: 'temperature', min: -100, max: 100 },
+      { key: 'tint', min: -100, max: 100 },
+      { key: 'skinTone', min: 0, max: 100 },
       { key: 'vibrance', min: -100, max: 100 },
       { key: 'saturation', min: -100, max: 100 }
     ]
@@ -78,10 +82,31 @@ export function AdjustmentsPanel() {
   const { t } = useTranslation()
   const adjustments = useEditorStore((state) => state.adjustments)
   const filterId = useEditorStore((state) => state.filterId)
+  const source = useEditorStore((state) => state.source)
   const setAdjustment = useEditorStore((state) => state.setAdjustment)
   const setFilter = useEditorStore((state) => state.setFilter)
   const resetAdjustments = useEditorStore((state) => state.resetAdjustments)
+  const applyAutoWhiteBalance = useEditorStore((state) => state.applyAutoWhiteBalance)
   const activeFilter = filterId ?? 'original'
+
+  const handleAutoWhiteBalance = async () => {
+    if (!source) {
+      return
+    }
+    const maxDimension = 256
+    const scale = Math.min(1, maxDimension / Math.max(source.width, source.height, 1))
+    const width = Math.max(1, Math.round(source.width * scale))
+    const height = Math.max(1, Math.round(source.height * scale))
+    const canvas = createCanvas(width, height)
+    const context = canvas.getContext('2d')
+    if (!context) {
+      return
+    }
+    context.drawImage(source.bitmap, 0, 0, width, height)
+    const imageData = context.getImageData(0, 0, width, height)
+    const { temperature, tint } = estimateWhiteBalance(imageData)
+    applyAutoWhiteBalance(temperature, tint)
+  }
 
   return (
     <div className="space-y-5">
@@ -136,6 +161,17 @@ export function AdjustmentsPanel() {
               </div>
             )
           })}
+          {group.titleKey === 'adjust.groups.color' && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!source}
+              aria-label={t('adjust.autoWhiteBalance')}
+              onClick={handleAutoWhiteBalance}
+            >
+              {t('adjust.autoWhiteBalance')}
+            </Button>
+          )}
         </section>
       ))}
 
