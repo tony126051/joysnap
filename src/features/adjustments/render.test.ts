@@ -156,4 +156,26 @@ describe('applyAdjustments', () => {
 
     expect(context.putImageData).toHaveBeenCalled()
   })
+
+  it('tint and skinTone trigger the pixel pass (needsPixelPass)', () => {
+    const canvas = createCanvas(3, 3)
+    const context = createContext()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context)
+
+    applyAdjustments(canvas, { ...DEFAULT_ADJUSTMENTS, tint: 40 })
+
+    expect(context.getImageData).toHaveBeenCalled()
+    expect(context.putImageData).toHaveBeenCalled()
+  })
+
+  it('skinTone triggers the pixel pass (needsPixelPass)', () => {
+    const canvas = createCanvas(3, 3)
+    const context = createContext()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context)
+
+    applyAdjustments(canvas, { ...DEFAULT_ADJUSTMENTS, skinTone: 40 })
+
+    expect(context.getImageData).toHaveBeenCalled()
+    expect(context.putImageData).toHaveBeenCalled()
+  })
 })

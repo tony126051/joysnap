@@ -39,13 +39,13 @@ describe('applySkinTone', () => {
     const result = applySkinTone(imageData, 100)
 
     // 膚色像素：R 提升、B 降低
-    expect(result.data[0]).toBeGreaterThan(before[0])
-    expect(result.data[2]).toBeLessThan(before[2])
+    expect(result.data[0]!).toBeGreaterThan(before[0]!)
+    expect(result.data[2]!).toBeLessThan(before[2]!)
 
     // 純藍不變
-    expect(result.data[4]).toBe(before[4])
-    expect(result.data[5]).toBe(before[5])
-    expect(result.data[6]).toBe(before[6])
+    expect(result.data[4]!).toBe(before[4]!)
+    expect(result.data[5]!).toBe(before[5]!)
+    expect(result.data[6]!).toBe(before[6]!)
 
     // 中性灰不變
     expect(result.data[8]).toBe(before[8])
@@ -58,8 +58,8 @@ describe('applySkinTone', () => {
     const half = applySkinTone(createImageData(1, 1, () => [210, 160, 130]), 50)
     const full = applySkinTone(createImageData(1, 1, () => [210, 160, 130]), 100)
 
-    const halfDelta = Math.abs(half.data[0] - base.data[0])
-    const fullDelta = Math.abs(full.data[0] - base.data[0])
+    const halfDelta = Math.abs(half.data[0]! - base.data[0]!)
+    const fullDelta = Math.abs(full.data[0]! - base.data[0]!)
     expect(halfDelta).toBeGreaterThan(0)
     expect(fullDelta).toBeGreaterThan(halfDelta)
     expect(Math.abs(halfDelta - fullDelta / 2)).toBeLessThanOrEqual(2)

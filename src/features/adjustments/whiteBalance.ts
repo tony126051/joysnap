@@ -20,15 +20,14 @@ export function estimateWhiteBalance(imageData: ImageData): WhiteBalanceEstimate
   let bSum = 0
 
   for (let i = 0; i < data.length; i += 4) {
-    rSum += data[i]
-    gSum += data[i + 1]
-    bSum += data[i + 2]
+    rSum += data[i] ?? 0
+    gSum += data[i + 1] ?? 0
+    bSum += data[i + 2] ?? 0
   }
 
   const r = rSum / len
   const g = gSum / len
   const b = bSum / len
-
   const temperature = clamp(((b - r) / 255) * 100, -100, 100)
   const avgRb = (r + b) / 2
   const tint = clamp(((g - avgRb) / 255) * 100, -100, 100)
@@ -55,9 +54,9 @@ export function applyTint(imageData: ImageData, tint: number): ImageData {
   const strength = Math.abs(tint) / 100
 
   for (let i = 0; i < data.length; i += 4) {
-    const r = data[i]
-    const g = data[i + 1]
-    const b = data[i + 2]
+    const r = data[i] ?? 0
+    const g = data[i + 1] ?? 0
+    const b = data[i + 2] ?? 0
     const luma = 0.299 * r + 0.587 * g + 0.114 * b
 
     if (tint > 0) {

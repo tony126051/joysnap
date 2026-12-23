@@ -15,10 +15,12 @@ import { oilPaint } from './oilPaint'
 import { pixelate } from './pixelate'
 import { applyDehaze, applyVibrance } from './presence'
 import { guidedFilter } from './skinSmoothing'
+import { applySkinTone } from './skinTone'
 import { applyTone, hasToneChanges } from './tone'
 import { DEFAULT_ADJUSTMENTS, isDefaultAdjustments, type Adjustments } from './types'
 import { vintage } from './vintage'
 import { watercolor } from './watercolor'
+import { applyTint } from './whiteBalance'
 
 export function buildFilterString(adjustments: Adjustments): string {
   const brightness = Math.max(0, 1 + adjustments.brightness / 100)
@@ -180,6 +182,8 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
 
   const needsPixelPass =
     hasToneChanges(adjustments) ||
+    adjustments.tint !== 0 ||
+    adjustments.skinTone !== 0 ||
     adjustments.vibrance !== 0 ||
     adjustments.dehaze !== 0 ||
     adjustments.curve !== DEFAULT_ADJUSTMENTS.curve ||
@@ -190,6 +194,8 @@ export function applyAdjustments(canvas: HTMLCanvasElement, adjustments: Adjustm
   if (needsPixelPass) {
     const imageData = workingContext.getImageData(0, 0, width, height)
     applyTone(imageData, adjustments)
+    applyTint(imageData, adjustments.tint)
+    applySkinTone(imageData, adjustments.skinTone)
     applyVibrance(imageData, adjustments.vibrance)
     applyDehaze(imageData, adjustments.dehaze)
     applyHsl(imageData, adjustments.hsl)

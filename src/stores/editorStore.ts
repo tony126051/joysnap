@@ -81,6 +81,7 @@ interface EditorState {
   setBrush: (partial: Partial<BrushState>) => void
   setAdjustment: (key: NumericAdjustmentKey, value: number) => void
   resetAdjustments: () => void
+  applyAutoWhiteBalance: (temperature: number, tint: number) => void
   setFilter: (filterId: FilterId | null) => void
   setCurve: (channel: CurveChannel, points: CurvePoint[]) => void
   setHsl: (range: ColorRange, partial: Partial<HslBand>) => void
@@ -265,6 +266,15 @@ export const useEditorStore = create<EditorState>()(
         set((state) => ({ adjustments: { ...state.adjustments, [key]: value } })),
 
       resetAdjustments: () => set({ adjustments: DEFAULT_ADJUSTMENTS, filterId: null }),
+
+      applyAutoWhiteBalance: (temperature, tint) =>
+        set((state) => ({
+          adjustments: {
+            ...state.adjustments,
+            temperature: clamp(temperature, -100, 100),
+            tint: clamp(tint, -100, 100)
+          }
+        })),
 
       setFilter: (filterId) => set({ filterId }),
 

@@ -16,9 +16,9 @@ export function applySkinTone(imageData: ImageData, strength: number): ImageData
   const delta = (clamped / 100) * 40
 
   for (let i = 0; i < data.length; i += 4) {
-    const r = data[i]
-    const g = data[i + 1]
-    const b = data[i + 2]
+    const r = data[i] ?? 0
+    const g = data[i + 1] ?? 0
+    const b = data[i + 2] ?? 0
 
     const cb = 128 - 0.1687 * r - 0.3313 * g + 0.5 * b
     const cr = 128 + 0.5 * r - 0.4187 * g - 0.0813 * b
