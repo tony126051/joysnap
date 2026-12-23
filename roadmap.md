@@ -288,7 +288,7 @@
 
 - [x] 單元測試：裁切座標、匯出尺寸、遮罩合成、色彩參數、HEIC 流程、檔名（目前 197 個測試）
 - [x] 覆蓋率 ≥ 80%（核心影像管線）：98.0% lines／83.6% branches（CI 強制 80% 門檻）
-- [ ] 專屬影像回歸測試框架（目前以 E2E 像素檢查替代）
+- [x] 專屬影像回歸測試框架（`src/testing/imageRegression.ts` + `src/testing/png.ts` + 14 組核心管線 Golden PNG）
 - [x] E2E（Playwright Electron）：
   - [x] 匯入 → 裁切 → 匯出
   - [x] 相機權限拒絕 → 匯入替代（單元測試）
@@ -382,6 +382,14 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-23 — 專屬影像回歸測試框架（T7）
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | 新增無外部依賴的 RGBA PNG Golden 編解碼（`src/testing/png.ts`）與像素容差比對框架（`src/testing/imageRegression.ts`），支援 `channelTolerance`、`maxMismatchRatio`、MAE／最大色差診斷與 `UPDATE_GOLDEN=1` 更新機制 |
+| 測試 | 新增框架單元測試（`src/testing/imageRegression.test.ts`，7 tests）與核心影像管線 Golden 回歸測試（`src/features/adjustments/imageRegression.test.ts`，14 tests 涵蓋 9 種特效、tone、skinTone/tint、guidedFilter 磨皮、spatial/wavelet 降噪與 radial/redeye 局部遮罩） |
+| 模式 | nanoharness（單模型三 pass 自檢） |
 
 ### 2026-12-23 — T6 全鍵盤流程 E2E
 
