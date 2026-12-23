@@ -89,7 +89,6 @@ CI 的 quality job 跑 `npm run verify`；e2e job 跑 `xvfb-run --auto-servernum
 - AC-6 完整效能量測。
 - AC-7 三平台實機驗證。
 - 去背失敗 → 重試的 E2E。
-- 影像回歸測試框架（目前以 E2E 像素檢查替代）。
 - 遠端 GitHub Actions 的 CI 是否實際跑過。
 
 ## 更新規則
