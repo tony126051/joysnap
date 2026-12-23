@@ -250,7 +250,7 @@
 
 **Gate M5**
 - [x] axe 掃描首頁、編輯器：0 critical / 0 serious
-- [ ] 單純以鍵盤可完成「匯入 → 裁切 → 去背 → 匯出」（skip link、滑桿鍵盤操作、對話框 focus trap 已驗證；完整流程未自動化）
+- [x] 單純以鍵盤可完成「匯入 → 裁切 → 去背 → 匯出」（E2E：`e2e/app.spec.ts` keyboard flow；skip link、滑桿、focus trap 一併涵蓋）
 - [x] zh-TW 與 en 完整切換，無 key 外洩（E2E 切換驗證）
 - [ ] 三平台皆可完成主流程（實機；目前僅 Linux）
 
@@ -303,7 +303,7 @@
 - [ ] v1.0.0 tag（`CHANGELOG.md` 已建立，等待最終驗收）
 
 **Gate M6（= v1.0 驗收，對應 spec §13）**
-- [ ] AC-1 ~ AC-13 全部通過（未達：AC-5 去背效能、AC-6 效能量測、AC-7 三平台、AC-10 全鍵盤）
+- [ ] AC-1 ~ AC-13 全部通過（未達：AC-5 去背效能、AC-6 效能量測、AC-7 三平台）
 - [x] 本機 CI 等價檢查綠燈（typecheck／lint／test／build／E2E）；遠端 GitHub Actions 尚未實際執行
 - [ ] Windows、macOS、Linux 安裝檔皆可下載安裝並通過主流程（Linux ✅）
 
@@ -382,6 +382,16 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-23 — T6 全鍵盤流程 E2E
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | 新增純鍵盤 E2E：匯入（Tab＋Enter；原生開啟對話框以既有 mock 提供檔案）→ 裁切（縮放滑桿方向鍵）→ 去背（分頁方向鍵＋一鍵去背）→ 匯出（Ctrl+E、Tab 到儲存檔案、Enter） |
+| 檔案 | `e2e/app.spec.ts`（`pressTabUntilFocused` helper＋新測試）；`harness/verification.md` AC-10 證據 |
+| 驗證 | **21 E2E passed／2 skipped** ✅（新測試 17.2s）、typecheck／lint ✅、241 單元測試 ✅、coverage 97.18% statements／84.49% branches ✅、build ✅ |
+| 無障礙 | AC-10 全鍵盤流程自動化；Gate M5「匯入 → 裁切 → 去背 → 匯出」勾選 |
+| 備註 | 原生開啟／儲存對話框由既有 Electron mock 提供檔案，觸發按鈕本身仍以鍵盤啟動 |
 
 ### 2026-12-23 — 紅眼去除（T3）
 

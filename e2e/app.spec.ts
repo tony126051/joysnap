@@ -7,6 +7,7 @@ import {
   expect,
   test,
   type ElectronApplication,
+  type Locator,
   type Page
 } from '@playwright/test'
 
@@ -56,6 +57,22 @@ async function exportOnce(appWindow: Page): Promise<void> {
   await appWindow.getByRole('button', { name: /匯出/ }).click()
   await appWindow.getByRole('button', { name: '儲存檔案' }).click()
   await expect(appWindow.getByRole('dialog')).toBeHidden({ timeout: 15_000 })
+}
+
+/** 只用 Tab 巡覽直到目標獲得焦點；超過上限就失敗，避免無限迴圈。 */
+async function pressTabUntilFocused(
+  appWindow: Page,
+  target: Locator,
+  maxTabs = 120
+): Promise<void> {
+  for (let attempt = 0; attempt < maxTabs; attempt += 1) {
+    const focused = await target.evaluate((element) => element === document.activeElement)
+    if (focused) {
+      return
+    }
+    await appWindow.keyboard.press('Tab')
+  }
+  throw new Error(`目標在 ${maxTabs} 次 Tab 後仍未取得焦點`)
 }
 
 async function readAverageColor(
@@ -688,6 +705,56 @@ test('activates the keyboard skip link', async () => {
   await skipLink.focus()
   await appWindow.keyboard.press('Enter')
   await expect(appWindow.locator('#main-content')).toBeFocused()
+
+  await app.close()
+})
+
+test('completes import → crop → cutout → export using only the keyboard', async () => {
+  test.setTimeout(180_000)
+  const { app, appWindow } = await launchApp()
+
+  // 匯入：原生開啟對話框以 mock 提供檔案，按鈕只用 Tab + Enter 啟動
+  await mockOpenDialog(app, join(process.cwd(), 'e2e/fixtures/portrait.jpg'))
+  const importButton = appWindow.getByRole('button', { name: /^匯入照片/ })
+  await pressTabUntilFocused(appWindow, importButton)
+  await appWindow.keyboard.press('Enter')
+
+  const exportButton = appWindow.getByRole('button', { name: /匯出/ })
+  await expect(exportButton).toBeEnabled({ timeout: 15_000 })
+
+  // 裁切：只用 Tab 走到縮放滑桿，方向鍵改值
+  const zoom = appWindow.getByRole('slider', { name: '縮放' })
+  await pressTabUntilFocused(appWindow, zoom)
+  const before = await zoom.getAttribute('aria-valuenow')
+  await appWindow.keyboard.press('ArrowRight')
+  await expect(zoom).not.toHaveAttribute('aria-valuenow', before ?? '')
+
+  // 去背：Tab 回分頁列，方向鍵切到「去背」，再 Tab 到一鍵去背並 Enter
+  const cropTab = appWindow.getByRole('tab', { name: '裁切' })
+  await pressTabUntilFocused(appWindow, cropTab)
+  await appWindow.keyboard.press('ArrowRight')
+  const cutoutButton = appWindow.getByRole('button', { name: '一鍵去背' })
+  await pressTabUntilFocused(appWindow, cutoutButton)
+  await appWindow.keyboard.press('Enter')
+  await expect(appWindow.getByRole('button', { name: '重新去背' })).toBeVisible({
+    timeout: 120_000
+  })
+
+  // 匯出：Ctrl+E 開對話框，Tab 到儲存檔案後 Enter
+  const savePath = outputPath(`joysnap-keyboard-${Date.now()}.png`)
+  await mockSaveDialog(app, savePath)
+  await appWindow.keyboard.press('Control+e')
+  await expect(appWindow.getByRole('dialog')).toBeVisible()
+
+  const saveButton = appWindow.getByRole('button', { name: '儲存檔案' })
+  await pressTabUntilFocused(appWindow, saveButton)
+  await appWindow.keyboard.press('Enter')
+  await expect(appWindow.getByRole('dialog')).toBeHidden({ timeout: 15_000 })
+
+  const data = readFileSync(savePath)
+  expect(data.subarray(1, 4).toString()).toBe('PNG')
+  expect(data.readUInt32BE(16)).toBe(800)
+  expect(data.readUInt32BE(20)).toBe(800)
 
   await app.close()
 })

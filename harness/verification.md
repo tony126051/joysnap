@@ -70,7 +70,7 @@ CI 的 quality job 跑 `npm run verify`；e2e job 跑 `xvfb-run --auto-servernum
 | AC-7 | 三平台安裝檔可安裝並完成主流程 | release.yml＋實機 | 🔶 建置 ✅、實機 ❌ |
 | AC-8 | Undo／Redo ≥ 20 步 | store 測試 | ✅ |
 | AC-9 | zh-TW 與 en 文字完整 | E2E 切換 | ✅（現為四語） |
-| AC-10 | axe 無 critical／serious；核心流程可全鍵盤 | axe／E2E／手動 | 🔶 axe ✅、完整鍵盤流程未自動化 |
+| AC-10 | axe 無 critical／serious；核心流程可全鍵盤 | axe／E2E | ✅ axe＋鍵盤流程 E2E（`e2e/app.spec.ts`） |
 | AC-11 | 核心管線覆蓋率 ≥ 80%、CI 綠 | coverage | ✅ 本機；遠端 CI 待確認 |
 | AC-12 | HEIC 匯入 → 編輯 → 匯出 | E2E fixture | ✅ |
 | AC-13 | 原生存檔對話框；取消不報錯 | E2E | ✅ |
@@ -88,7 +88,6 @@ CI 的 quality job 跑 `npm run verify`；e2e job 跑 `xvfb-run --auto-servernum
 - AC-5 去背效能（約 19.5 秒）。
 - AC-6 完整效能量測。
 - AC-7 三平台實機驗證。
-- AC-10 全鍵盤流程自動化。
 - 去背失敗 → 重試的 E2E。
 - 影像回歸測試框架（目前以 E2E 像素檢查替代）。
 - 遠端 GitHub Actions 的 CI 是否實際跑過。
