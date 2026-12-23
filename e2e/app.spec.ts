@@ -858,3 +858,33 @@ test('removes red-eye and restores it with the mask eraser', async () => {
 
   await app.close()
 })
+
+test('applies auto white balance and reverts with undo', async () => {
+  test.setTimeout(60_000)
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await expect(appWindow.getByRole('button', { name: /匯出/ })).toBeEnabled()
+
+  await appWindow.getByRole('tab', { name: '調整' }).click()
+
+  const temperature = appWindow.getByRole('slider', { name: '色溫' })
+  const tint = appWindow.getByRole('slider', { name: '品紅↔綠' })
+
+  const tempBefore = await temperature.getAttribute('aria-valuenow')
+  const tintBefore = await tint.getAttribute('aria-valuenow')
+
+  await appWindow.getByRole('button', { name: '自動白平衡' }).click()
+
+  // 自動白平衡應該至少改變其中一個白平衡軸
+  const tempAfter = await temperature.getAttribute('aria-valuenow')
+  const tintAfter = await tint.getAttribute('aria-valuenow')
+  expect(tempAfter !== tempBefore || tintAfter !== tintBefore).toBe(true)
+
+  await appWindow.getByRole('button', { name: '復原' }).click()
+
+  await expect(temperature).toHaveAttribute('aria-valuenow', tempBefore!)
+  await expect(tint).toHaveAttribute('aria-valuenow', tintBefore!)
+
+  await app.close()
+})
