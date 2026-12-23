@@ -325,7 +325,7 @@
 - [x] 紅眼去除（可選區域筆刷＋強度可調＋還原，T3）
 - [ ] 牙齒美白／眼周提亮
 - [ ] 頭髮邊緣 AI 修整（更高階 matting 模型）
-- [ ] 自動白平衡與膚色校正
+- [x] 自動白平衡與膚色校正
 - [ ] 姿勢／肩線提示
 
 ### 體驗
@@ -391,6 +391,16 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 | 檔案 | `src/features/masks/{types,apply,LocalMasksPanel}.tsx?`、`src/features/editor/CropStage.tsx`、`src/stores/editorStore.ts`、`src/features/drafts/draft.ts`、i18n 四語 |
 | 驗證 | **238 單元測試** ✅、覆蓋率 97.18% statements／84.42% branches（`features/masks` 99.07%／86.25%）✅、**20 E2E** ✅（新增：canvas 合成紅眼 PNG → 塗抹去紅 → 匯出中心像素 R 下降、膚色取樣不變 → 擦除後 R 回復） |
 | 相容 | 草稿維持 v7（`redeyeIntensity` 為 additive 欄位，舊 v7 缺漏時 `normalizeDraft` 補 100） |
+| 備註 | 本機未安裝 `xvfb-run`，E2E 以既有 `DISPLAY=:0` 執行通過 |
+
+### 2026-12-23 — 自動白平衡與膚色校正（T4）
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | 新增白平衡第二軸 tint 與膚色校正 skinTone，並提供「自動白平衡」一鍵按鈕；`estimateWhiteBalance`（gray-world/白點，偏暖 R>B → temperature 負值；偏綠 G 高 → tint 正值）、`applyTint`（雙向 -100..100）、`applySkinTone`（YCbCr 膚色偵測，僅膚色像素校正）皆為純函數；`Adjustments` 增加 tint/skinTone，`resolveAdjustments` clamp；`render.ts` 像素傳遞順序 tone→tint→skinTone→vibrance→dehaze→hsl→colorGrade→curve→effects，不另寫 preview/export 管線；`applyAutoWhiteBalance` 單一 set（一次 undo）；四語 i18n（tint/skinTone/autoWhiteBalance）。 |
+| 檔案 | `src/features/adjustments/{whiteBalance,skinTone,types,render,AdjustmentsPanel}.ts(x)`、`src/stores/editorStore.ts`、`src/features/drafts/draft.ts`、i18n 四語、`spec.md §6.5` |
+| 驗證 | 新增 `whiteBalance.test.ts`、`skinTone.test.ts`、`types.test.ts`、`render.test.ts`、`draft.test.ts`、`editorStore.test.ts`、`AdjustmentsPanel.test.tsx`（共 270 單元測試 ✅）；`npm run test:coverage` ≥80%（見 S10 輸出）；E2E 新增「applies auto white balance and reverts with undo」✅（21 passed） |
+| 相容 | 草稿維持 v7（`normalizeAdjustments` 缺 tint/skinTone 補 0、非有限數補 0、超出範圍 clamp；舊 v7 可讀） |
 | 備註 | 本機未安裝 `xvfb-run`，E2E 以既有 `DISPLAY=:0` 執行通過 |
 
 ### 2026-12-23 — nanoharness（單模型模式）
