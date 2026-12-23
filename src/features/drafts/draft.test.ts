@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { Adjustments } from '@/features/adjustments/types'
 import { DEFAULT_ADJUSTMENTS } from '@/features/adjustments/types'
 import { DEFAULT_GALLERY_ID } from '@/features/background/gallery'
 import { DEFAULT_BACKGROUND, type BackgroundState } from '@/features/background/types'
@@ -12,6 +13,7 @@ import {
 } from '@/features/masks/types'
 import {
   DRAFT_VERSION,
+  normalizeAdjustments,
   normalizeDraft,
   serializeDraft,
   type DraftableState,
@@ -234,5 +236,56 @@ describe('normalizeDraft', () => {
     expect(normalizeIntensity(Number.NaN)).toBe(100)
     expect(normalizeIntensity(Number.POSITIVE_INFINITY)).toBe(100)
     expect(normalizeIntensity(42)).toBe(42)
+  })
+})
+
+describe('normalizeAdjustments', () => {
+  it('補齊缺欄位為 0 且皆為有限數', () => {
+    const adjustments = { brightness: 10 } as unknown as Adjustments
+    const normalized = normalizeAdjustments(adjustments)
+    expect(normalized.tint).toBe(0)
+    expect(normalized.skinTone).toBe(0)
+    expect(Number.isFinite(normalized.temperature)).toBe(true)
+    expect(Number.isFinite(normalized.brightness)).toBe(true)
+  })
+
+  it('非有限數（NaN/Infinity）補為 0', () => {
+    const adjustments = {
+      ...DEFAULT_ADJUSTMENTS,
+      tint: Number.NaN,
+      skinTone: Number.POSITIVE_INFINITY,
+      temperature: Number.NEGATIVE_INFINITY
+    } as unknown as Adjustments
+    const normalized = normalizeAdjustments(adjustments)
+    expect(normalized.tint).toBe(0)
+    expect(normalized.skinTone).toBe(0)
+    expect(normalized.temperature).toBe(0)
+    expect(Number.isFinite(normalized.tint)).toBe(true)
+    expect(Number.isFinite(normalized.skinTone)).toBe(true)
+  })
+
+  it('超出範圍 clamp 到允許區間', () => {
+    const adjustments = {
+      ...DEFAULT_ADJUSTMENTS,
+      tint: -150,
+      skinTone: 150,
+      temperature: 200
+    } as unknown as Adjustments
+    const normalized = normalizeAdjustments(adjustments)
+    expect(normalized.tint).toBe(-100)
+    expect(normalized.skinTone).toBe(100)
+    expect(normalized.temperature).toBe(100)
+  })
+
+  it('normalizeDraft 呼叫後舊 v7 草稿缺 tint/skinTone 變為 0，版本維持 7', () => {
+    const record = createRecord()
+    const legacy = {
+      ...record,
+      adjustments: { ...record.adjustments, tint: undefined as unknown as number }
+    } as unknown as DraftRecord
+    const normalized = normalizeDraft(legacy)
+    expect(normalized.adjustments.tint).toBe(0)
+    expect(normalized.adjustments.skinTone).toBe(0)
+    expect(DRAFT_VERSION).toBe(7)
   })
 })

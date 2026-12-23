@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEFAULT_BACKGROUND } from '@/features/background/types'
+import { DEFAULT_ADJUSTMENTS } from '@/features/adjustments/types'
 import { DEFAULT_CUTOUT } from '@/features/cutout/types'
 import { DEFAULT_CROP } from '@/features/editor/transform'
 import { DEFAULT_EXPORT_SETTINGS } from '@/features/export/presets'
 import { DEFAULT_MASK_BRUSH, DEFAULT_REDEYE_INTENSITY } from '@/features/masks/types'
-import { useEditorStore, beginHistoryTransaction, endHistoryTransaction } from './editorStore'
+import {
+  useEditorStore,
+  beginHistoryTransaction,
+  endHistoryTransaction
+} from './editorStore'
 
 beforeEach(() => {
   useEditorStore.setState({
@@ -210,5 +215,26 @@ describe('editorStore', () => {
     expect(readIntensity()).toBe(100)
     store.setRedeyeIntensity(created.id, -20)
     expect(readIntensity()).toBe(0)
+  })
+})
+
+describe('applyAutoWhiteBalance', () => {
+  beforeEach(() => {
+    useEditorStore.setState({ adjustments: DEFAULT_ADJUSTMENTS })
+    useEditorStore.temporal.getState().clear()
+  })
+
+  it('寫入 temperature 與 tint 且為單一 undo 步驟', () => {
+    const store = useEditorStore.getState()
+    store.applyAutoWhiteBalance(-20, 10)
+
+    const state = useEditorStore.getState()
+    expect(state.adjustments.temperature).toBe(-20)
+    expect(state.adjustments.tint).toBe(10)
+
+    // 可 undo（單一步驟回復）
+    useEditorStore.temporal.getState().undo()
+    expect(useEditorStore.getState().adjustments.temperature).toBe(0)
+    expect(useEditorStore.getState().adjustments.tint).toBe(0)
   })
 })

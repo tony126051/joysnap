@@ -8,6 +8,8 @@ export interface Adjustments {
   contrast: number
   saturation: number
   temperature: number
+  tint: number
+  skinTone: number
   sharpen: number
   smooth: number
   comic: number
@@ -43,6 +45,8 @@ export const DEFAULT_ADJUSTMENTS: Adjustments = {
   contrast: 0,
   saturation: 0,
   temperature: 0,
+  tint: 0,
+  skinTone: 0,
   sharpen: 0,
   smooth: 0,
   comic: 0,
@@ -132,6 +136,8 @@ export function resolveAdjustments(filterId: FilterId | null, manual: Adjustment
     contrast: clamp(base.contrast + manual.contrast, -100, 100),
     saturation: clamp(base.saturation + manual.saturation, -100, 100),
     temperature: clamp(base.temperature + manual.temperature, -100, 100),
+    tint: clamp(base.tint + manual.tint, -100, 100),
+    skinTone: clamp(base.skinTone + manual.skinTone, 0, 100),
     sharpen: clamp(base.sharpen + manual.sharpen, 0, 100),
     smooth: clamp(base.smooth + manual.smooth, 0, 100),
     comic: clamp(base.comic + manual.comic, 0, 100),

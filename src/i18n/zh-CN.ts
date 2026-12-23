@@ -176,6 +176,8 @@ const zhCN: TranslationResources = {
     contrast: '对比',
     saturation: '饱和度',
     temperature: '色温',
+    tint: '洋红↔绿',
+    skinTone: '肤色校正',
     exposure: '曝光',
     highlights: '高光',
     shadows: '阴影',
@@ -219,6 +221,7 @@ const zhCN: TranslationResources = {
     oilPaint: '油画',
     watercolor: '水彩',
     resetAll: '重置全部',
+    autoWhiteBalance: '自动白平衡',
     hint: '滤镜为基础，滑块为叠加。双击滑块可重置单项。'
   },
   export: {

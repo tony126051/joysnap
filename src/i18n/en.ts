@@ -177,6 +177,8 @@ const en: TranslationResources = {
     contrast: 'Contrast',
     saturation: 'Saturation',
     temperature: 'Temperature',
+    tint: 'Tint',
+    skinTone: 'Skin Tone',
     exposure: 'Exposure',
     highlights: 'Highlights',
     shadows: 'Shadows',
@@ -220,6 +222,7 @@ const en: TranslationResources = {
     oilPaint: 'Oil paint',
     watercolor: 'Watercolor',
     resetAll: 'Reset all',
+    autoWhiteBalance: 'Auto white balance',
     hint: 'Filters are the base; sliders add on top. Double-click a slider to reset it.'
   },
   export: {

@@ -1,5 +1,9 @@
 import { openDB, type IDBPDatabase } from 'idb'
-import type { Adjustments, FilterId } from '@/features/adjustments/types'
+import {
+  DEFAULT_ADJUSTMENTS,
+  type Adjustments,
+  type FilterId
+} from '@/features/adjustments/types'
 import { normalizeBackground, type BackgroundState } from '@/features/background/types'
 import type { BrushState, CutoutState, MaskSnapshot } from '@/features/cutout/types'
 import type { CropState } from '@/features/editor/transform'
@@ -174,8 +178,28 @@ export function normalizeDraft(record: DraftRecord): DraftRecord {
   return {
     ...record,
     background: normalizeBackground(record.background),
-    localMasks: record.localMasks.map(normalizeLocalMask)
+    localMasks: record.localMasks.map(normalizeLocalMask),
+    adjustments: normalizeAdjustments(record.adjustments)
   }
+}
+
+/** 舊 v7 草稿缺 tint/skinTone 時補 0，非有限數（NaN/Infinity）補 0，超出範圍 clamp；DRAFT_VERSION 維持 7 */
+export function normalizeAdjustments(adjustments: Adjustments): Adjustments {
+  const merged: Adjustments = { ...DEFAULT_ADJUSTMENTS, ...adjustments }
+
+  const sanitize = (key: 'temperature' | 'tint' | 'skinTone', min: number, max: number): void => {
+    let value = merged[key]
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      value = DEFAULT_ADJUSTMENTS[key]
+    }
+    merged[key] = clamp(value, min, max)
+  }
+
+  sanitize('temperature', -100, 100)
+  sanitize('tint', -100, 100)
+  sanitize('skinTone', 0, 100)
+
+  return merged
 }
 
 export async function saveDraft(draft: DraftRecord): Promise<void> {
