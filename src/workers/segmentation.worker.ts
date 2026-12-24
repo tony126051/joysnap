@@ -2,6 +2,7 @@ import {
   type SegmentationResponse,
   type SegmentationRunRequest
 } from '../features/cutout/segmentationMessages'
+import { SEGMENTATION_CONFIG } from '../features/cutout/segmentationConfig'
 
 // Web Worker 內的 self 型別與 DOM 的 Window 不同，這裡只宣告用到的部分
 interface WorkerScope {
@@ -24,8 +25,7 @@ async function handleRun(request: SegmentationRunRequest): Promise<void> {
     // 動態載入：模型與程式碼只在第一次去背時載入
     const { removeBackground } = await import('@imgly/background-removal')
     const cutout = await removeBackground(request.source, {
-      proxyToWorker: false,
-      output: { format: 'image/png' },
+      ...SEGMENTATION_CONFIG,
       progress: (label, current, total) => {
         scope.postMessage({
           type: 'progress',

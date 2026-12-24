@@ -1,7 +1,7 @@
 import { canvasToBlob, createCanvas } from '@/lib/canvas'
 
-/** 去背模型固定以 1024px 推論；先縮至 1536px 可降低記憶體與傳輸成本，同時保留足夠細節 */
-export const MAX_SEGMENTATION_INPUT = 1536
+/** 去背模型固定以 1024×1024 推論；先縮至 1024px 避免多餘解碼／縮放成本 */
+export const MAX_SEGMENTATION_INPUT = 1024
 
 export async function prepareSegmentationSource(source: Blob): Promise<Blob> {
   const bitmap = await createImageBitmap(source)
