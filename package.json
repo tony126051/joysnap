@@ -21,6 +21,7 @@
     "test:coverage": "vitest run --coverage",
     "verify": "npm run typecheck && npm run lint && npm run test:coverage && npm run build",
     "test:e2e": "playwright test",
+    "bench:puresignal": "node --expose-gc --no-warnings scripts/puresignal-benchmark.mjs",
     "icon": "node scripts/generate-icon.mjs",
     "dist": "npm run build && electron-builder --publish never",
     "dist:linux": "npm run build && electron-builder --linux --publish never",
