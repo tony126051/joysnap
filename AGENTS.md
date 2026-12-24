@@ -38,6 +38,27 @@ E2E 的 RAW fixture 以環境變數提供：`JOYSNAP_ARW_FIXTURE=/path/to/file.A
 - local-first：新增任何網路請求都要先改 spec 並通過隱私審查。
 - 草稿 schema 升版（目前 v7）必須附遷移與舊草稿相容說明。
 
+## 核心工程與驗證規範
+
+設計、重構、最佳化或修復本專案程式碼時，必須同時遵守以下四條規範：
+
+1. **100x 效能紀律（先量測再最佳化）**
+   - 先做 profiling 找出真正的瓶頸（主執行緒／Worker CPU、記憶體配置、canvas／像素迴圈耗時），不憑感覺微調。
+   - 透過演算法降階、查表（LUT）、位元運算、跳過無效工作（no-op／髒區跳過）或資料配置（TypedArray 重用）消除逐像素／逐樣本開銷，同時遵守架構約束（如 local-first、不新增未審查依賴、不破壞預覽／匯出一致）。
+   - 每次最佳化都必須附上前後基準數據（例如 `bench:puresignal`、E2E 計時或微基準）以及像素／數值等價性驗證（`imageRegression` 容差／bit-exact 比對）。
+
+2. **刪掉一半的程式 不能壞（Delete Half the Code Without Breakage）**
+   - 持續剪除死碼、多餘包裝、重複邏輯與臆測性抽象；優先使用簡潔、查表驅動、單一職責的實作。
+   - 任何刪除或簡化都必須保留 `spec.md` 的全部契約，並通過 `npm run verify`（動到 UI／IPC／canvas 時加跑 `npm run test:e2e`）。
+
+3. **Bug 轉為屬性測試（Bug-to-Property-Test）**
+   - 每個 bug 修復都必須補上能捕捉「被破壞的一般性不變量」之屬性測試，而不只是單一寫死的回歸範例。
+   - 使用確定性種子（seeded PRNG，純 TypeScript 不新增外部依賴）在隨機／邊界輸入上測試：位元／通道截斷與 clamp（`0..255`）、正負號與極端尺寸（`1×1`、奇偶寬高、NaN／0 強度）、狀態機／Undo-Redo 轉移，以及預覽 vs 匯出／不同路徑間的等價性。
+
+4. **隱含不變量發掘與證明／證偽（Implicit Invariant Discovery）**
+   - 明確列出本次修改程式碼的所有隱含不變量（例如像素通道 `0..255` 飽和不溢位、RGBA buffer 長度 `width * height * 4`、Undo/Redo 狀態對稱性、Worker 生命週期與取消安全、草稿向後相容、IPC 白名單／sandbox 邊界）。
+   - 對每條不變量，證明它在所有合法輸入與狀態下皆成立，或構造出具體反例加以證偽；修復缺口後，以屬性測試將其鎖定。
+
 ## Definition of Done
 
 每個任務都走 `Plan → Execute → Observe → Verify → Recover`（見 `harness/README.md`）：
