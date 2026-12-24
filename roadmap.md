@@ -294,7 +294,7 @@
   - [x] 相機權限拒絕 → 匯入替代（單元測試）
   - [ ] 去背失敗 → 重試（錯誤 UI 已實作，尚無自動化測試）
   - [x] HEIC 匯入（fixture 檔案）
-- [ ] 三平台手動測試清單（相機、HEIC、去背、匯出；Linux 已完成）
+- [x] 三平台手動測試清單（`docs/three-platform-manual-test.md`；Linux 已完成，Windows／macOS 實機仍待 Human）
 
 ### 發布
 
@@ -401,6 +401,15 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 | 優化 | `segmentationConfig.ts` 改 `model='isnet_quint8'`（INT8 量化，42.3 MB，下載減半）；`MAX_SEGMENTATION_INPUT` 1536 → 1024；維持 `proxyToWorker: false` 與 WASM threads |
 | 驗證 | 去背 E2E 由 20.8s 降至 15.3s（含兩次匯出）；新增 AC-5 計時斷言（模型快取後單次去背 ≤ 15,000ms）兩次通過；透明角／中心 alpha、筆刷與 Undo 像素檢查全過；3 項新設定測試 ✅、`npm run verify` 與全套 E2E 全綠 |
 | 取捨 | INT8 量化邊緣品質略低於 FP16，但未影響 E2E 遮罩像素檢查；硬體加速仍關閉以避免 GPU 行程大量 canvas 卡頓 |
+| 模式 | nanoharness（單模型三 pass 自檢） |
+
+### 2026-12-24 — 三平台實機驗證（T11，清單交付／實機受阻）
+
+| 項目 | 內容 |
+|------|------|
+| 交付 | `docs/three-platform-manual-test.md`：三平台安裝、相機／權限、HEIC／RAW、去背／背景、編輯／無障礙、匯出／草稿的手動測試清單與記錄欄位 |
+| 現況 | Linux（AppImage／deb）已安裝並跑通主流程＋實體相機 1280×720；Windows NSIS 與 macOS DMG 由 Release workflow 三平台矩陣建置成功，但無對應實機可執行 |
+| 狀態 | 清單完成、實機仍 `blocked: 需硬體`；待 Human 提供 Windows 10+／macOS 12+ 實機並回填結果後才可將 AC-7／T11 標為 done |
 | 模式 | nanoharness（單模型三 pass 自檢） |
 
 ### 2026-12-24 — AI 去噪模型評估（T8）
