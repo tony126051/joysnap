@@ -346,7 +346,7 @@
 - [x] 多尺度小波降噪（à trous）
 - [x] 高 ISO 預設
 - [ ] AI 去噪模型評估
-- [ ] 效能、記憶體與基準測試
+- [x] 效能、記憶體與基準測試（`src/features/denoise/benchmark.ts`、`npm run bench:puresignal -- --check`；T5）
 
 ---
 
@@ -382,6 +382,15 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-24 — PureSignal 效能／記憶體基準測試（T5）
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | 新增 `src/features/denoise/benchmark.ts`：決定性合成圖、warmup＋多次中位數量測、heap Δ／RSS 峰值與 2048² 效能／記憶體預算；`scripts/puresignal-benchmark.mjs`＋`scripts/ts-loader.mjs`（Node 直接執行 TS，無新依賴）、`npm run bench:puresignal`（`--check`／`--json`／尺寸參數） |
+| 涵蓋 | `estimateNoise`、`applyNoiseReduction`（色彩／亮度）、`waveletDenoise`、`guidedFilter`；256／512／1024／2048 四種尺寸 |
+| 驗證 | **5 項新基準測試** ✅；`npm run bench:puresignal -- --check`：5 項 2048² 預算全過（中位數：estimate 93ms、color 2535ms、luma 1534ms、wavelet 1177ms、guided 733ms；RSS 峰值 ≤ 532 MB） |
+| 模式 | nanoharness（單模型三 pass 自檢） |
 
 ### 2026-12-23 — 專屬影像回歸測試框架（T7）
 

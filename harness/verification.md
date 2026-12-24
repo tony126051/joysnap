@@ -76,6 +76,7 @@ CI 的 quality job 跑 `npm run verify`；e2e job 跑 `xvfb-run --auto-servernum
 | AC-13 | 原生存檔對話框；取消不報錯 | E2E | ✅ |
 
 > FR-MSK-07（v1 後）證據對應 AC-8/9/10/11 及 E2E 像素檢查。
+> T5 PureSignal 效能／記憶體：`npm run bench:puresignal -- --check`（`src/features/denoise/benchmark.ts`，2048² 五項預算）。
 
 ## 里程碑 Gate
 
