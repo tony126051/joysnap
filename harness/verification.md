@@ -66,8 +66,8 @@ CI 的 quality job 跑 `npm run verify`；e2e job 跑 `xvfb-run --auto-servernum
 | AC-3 | 全本機處理、無影像上傳 | 無後端；網路僅模型下載 | ✅ |
 | AC-4 | 拒絕相機權限 → 改用匯入 | 單元測試 | ✅ |
 | AC-5 | 去背 ≤ 15 秒（中階筆電）、進度可見、失敗可重試 | E2E 計時斷言（模型快取後） | ✅ ≤ 15 秒（T10；INT8 模型） |
-| AC-6 | Renderer ≤ 300KB gzip、等效效能檢查 | build 輸出 | 🔶 225KB（M5／M6 量測）；完整效能量測未做 |
-| AC-7 | 三平台安裝檔可安裝並完成主流程 | release.yml＋實機 | 🔶 建置 ✅、實機 ❌ |
+| AC-6 | Renderer ≤ 300KB gzip、等效效能檢查 | `npm run perf:check`＋冷啟動 E2E | ✅ 262.39 KB gzip（≤ 300 KB）、DCL/FCP ≤ 2s |
+| AC-7 | 三平台安裝檔可安裝並完成主流程 | release.yml＋實機 | 🔶 Linux ✅；Win／macOS 為無簽章實驗性建置 |
 | AC-8 | Undo／Redo ≥ 20 步 | store 測試 | ✅ |
 | AC-9 | zh-TW 與 en 文字完整 | E2E 切換 | ✅（現為四語） |
 | AC-10 | axe 無 critical／serious；核心流程可全鍵盤 | axe／E2E | ✅ axe＋鍵盤流程 E2E（`e2e/app.spec.ts`） |
@@ -90,9 +90,7 @@ CI 的 quality job 跑 `npm run verify`；e2e job 跑 `xvfb-run --auto-servernum
 
 ## 已知缺口
 
-- AC-6 完整效能量測。
-- AC-7 三平台實機驗證。
-- 去背失敗 → 重試的 E2E。
+- AC-7 Windows／macOS 實機驗證（目前列為無簽章實驗性建置）。
 - 遠端 GitHub Actions 的 CI 是否實際跑過。
 
 ## 更新規則

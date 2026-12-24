@@ -292,7 +292,7 @@
 - [x] E2E（Playwright Electron）：
   - [x] 匯入 → 裁切 → 匯出
   - [x] 相機權限拒絕 → 匯入替代（單元測試）
-  - [ ] 去背失敗 → 重試（錯誤 UI 已實作，尚無自動化測試）
+  - [x] 去背失敗 → 重試（E2E 模擬 Worker 錯誤並驗證重試後顯示遮罩，`e2e/app.spec.ts`）
   - [x] HEIC 匯入（fixture 檔案）
 - [x] 三平台手動測試清單（`docs/three-platform-manual-test.md`；Linux 已完成，Windows／macOS 實機仍待 Human）
 
@@ -302,10 +302,10 @@
 - [x] README 與安裝說明（Linux 已建置；Windows／macOS 由 CI 產出）
 - [ ] v1.0.0 tag（`CHANGELOG.md` 已建立，等待最終驗收）
 
-**Gate M6（= v1.0 驗收，對應 spec §13）**
-- [ ] AC-1 ~ AC-13 全部通過（未達：AC-6 效能量測、AC-7 三平台）
-- [x] 本機 CI 等價檢查綠燈（typecheck／lint／test／build／E2E）；遠端 GitHub Actions 尚未實際執行
-- [ ] Windows、macOS、Linux 安裝檔皆可下載安裝並通過主流程（Linux ✅）
+**Gate M6（= Linux-first v1.0 驗收，對應 spec §13）**
+- [ ] AC-1 ~ AC-13 全部通過（AC-6 ✅；未達：AC-7 Windows／macOS 實機，列為實驗性建置）
+- [x] 本機 CI 等價檢查綠燈（`npm run verify` 含 `perf:check`／E2E）；遠端 GitHub Actions 尚未實際執行
+- [ ] Windows、macOS、Linux 安裝檔皆可下載安裝並通過主流程（Linux ✅；Windows／macOS 為無簽章實驗性建置）
 
 ---
 
@@ -382,6 +382,14 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-24 — Linux-first v1.0.0 收尾（AC-6 ＋ 去背重試 E2E）
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | 新增 `scripts/check-perf.mjs`（`npm run perf:check`，並納入 `npm run verify`）驗證 `out/renderer/index.html` 入口 JS gzip 大小 ≤ 300 KB；`e2e/app.spec.ts` 新增冷啟動效能預算（DCL/FCP ≤ 2s、load ≤ 3s）與「去背失敗 → 重試」E2E；更新 `README.md`／`roadmap.md`／`harness/verification.md` 標明 Linux-first v1.0.0（Windows／macOS 為無簽章實驗性建置） |
+| 驗證 | `npm run perf:check` ✅（262.39 KB / 300 KB gzip）、`npm run verify` ✅、全套 `npm run test:e2e` ✅ |
+| 模式 | nanoharness（單模型三 pass 自檢） |
 
 ### 2026-12-24 — 臉部偵測輔助構圖（T9）
 

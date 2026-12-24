@@ -985,3 +985,101 @@ test('applies auto white balance and reverts with undo', async () => {
 
   await app.close()
 })
+
+test('shows error on cutout failure and succeeds on retry', async () => {
+  test.setTimeout(60_000)
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await expect(appWindow.getByRole('button', { name: /匯出/ })).toBeEnabled()
+
+  // 攔截 Worker：第一次回傳失敗訊息，第二次回傳有效 4×4 PNG 遮罩以驗證重試流程
+  await appWindow.evaluate(() => {
+    let attempt = 0
+    const OriginalWorker = window.Worker
+    class MockCutoutWorker extends EventTarget {
+      terminate(): void {}
+      postMessage(data: { type?: string; requestId?: string }): void {
+        if (data?.type !== 'run' || !data.requestId) return
+        attempt += 1
+        const requestId = data.requestId
+        if (attempt === 1) {
+          setTimeout(() => {
+            this.dispatchEvent(
+              new MessageEvent('message', {
+                data: { type: 'error', requestId, message: 'Mock segmentation failure' }
+              })
+            )
+          }, 20)
+          return
+        }
+        const canvas = document.createElement('canvas')
+        canvas.width = 4
+        canvas.height = 4
+        const ctx = canvas.getContext('2d')
+        if (ctx) {
+          ctx.fillStyle = '#ffffff'
+          ctx.fillRect(0, 0, 4, 4)
+        }
+        canvas.toBlob((blob) => {
+          this.dispatchEvent(
+            new MessageEvent('message', {
+              data: { type: 'progress', requestId, progress: 0.5, label: 'segmenting' }
+            })
+          )
+          this.dispatchEvent(
+            new MessageEvent('message', {
+              data: { type: 'done', requestId, cutout: blob }
+            })
+          )
+        }, 'image/png')
+      }
+    }
+    window.Worker = function (url: string | URL, options?: WorkerOptions) {
+      if (String(url).includes('segmentation')) {
+        return new MockCutoutWorker() as unknown as Worker
+      }
+      return new OriginalWorker(url, options)
+    } as unknown as typeof Worker
+  })
+
+  await appWindow.getByRole('tab', { name: '去背' }).click()
+  await appWindow.getByRole('button', { name: '一鍵去背' }).click()
+
+  await expect(appWindow.getByText('去背失敗，請再試一次。')).toBeVisible()
+  await expect(appWindow.getByRole('button', { name: '一鍵去背' })).toBeEnabled()
+
+  // 重試後應恢復正常並顯示遮罩尺寸
+  await appWindow.getByRole('button', { name: '一鍵去背' }).click()
+  await expect(appWindow.getByText('遮罩 4 × 4')).toBeVisible()
+  await expect(appWindow.getByText('去背失敗，請再試一次。')).toBeHidden()
+
+  await app.close()
+})
+
+test('meets AC-6 cold launch paint and load performance budgets', async () => {
+  test.setTimeout(60_000)
+  const { app, appWindow } = await launchApp()
+  await expect(appWindow.getByLabel('從檔案匯入照片')).toBeVisible()
+
+  const metrics = await appWindow.evaluate(() => {
+    const nav = performance.getEntriesByType('navigation')[0] as
+      | PerformanceNavigationTiming
+      | undefined
+    const fcp = performance
+      .getEntriesByType('paint')
+      .find((entry) => entry.name === 'first-contentful-paint')
+    return {
+      domContentLoadedMs: nav?.domContentLoadedEventEnd ?? 0,
+      loadMs: nav?.loadEventEnd ?? 0,
+      fcpMs: fcp?.startTime ?? 0
+    }
+  })
+
+  expect(metrics.domContentLoadedMs).toBeGreaterThan(0)
+  expect(metrics.domContentLoadedMs).toBeLessThanOrEqual(2_000)
+  expect(metrics.loadMs).toBeLessThanOrEqual(3_000)
+  expect(metrics.fcpMs).toBeLessThanOrEqual(2_000)
+
+  await app.close()
+})

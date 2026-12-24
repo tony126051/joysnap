@@ -26,9 +26,9 @@ JoySnap 是以 **TypeScript** 開發的桌面大頭貼製作工具，支援 **Wi
 
 目前版本 **0.1.0**（M0–M5 完成，M6 打包管線就緒）。
 
-- Linux 安裝檔已可建置：`release/` 下的 AppImage 與 deb（不進版控）
-- Windows／macOS 安裝檔由 GitHub Actions Release workflow 產出
-- 尚未設定程式碼簽章與自動更新
+- Linux 安裝檔（AppImage 與 deb）已完成實機安裝與主流程驗證，作為 **Linux-first v1.0.0** 正式目標
+- Windows／macOS 安裝檔由 GitHub Actions Release workflow 產出，目前為**無簽章實驗性建置**（尚未於實機驗證）
+- 尚未設定程式碼簽章與自動更新（見 [docs/signing-auto-update-plan.md](./docs/signing-auto-update-plan.md)）
 
 ### 環境需求
 
