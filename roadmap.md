@@ -403,6 +403,14 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 | 取捨 | INT8 量化邊緣品質略低於 FP16，但未影響 E2E 遮罩像素檢查；硬體加速仍關閉以避免 GPU 行程大量 canvas 卡頓 |
 | 模式 | nanoharness（單模型三 pass 自檢） |
 
+### 2026-12-24 — 程式碼簽章與自動更新（T12，計畫交付／Human gate）
+
+| 項目 | 內容 |
+|------|------|
+| 交付 | `docs/signing-auto-update-plan.md`：現況盤點、Windows／macOS 憑證與公證需求、更新來源方案（GitHub Releases vs 自管）、S1–S5 實作步驟、風險與回滾 |
+| 狀態 | 仍 `blocked: 需憑證／伺服器`；改 spec／PRIVACY、加 `electron-updater`、改 Release workflow、推送 `v1.0.0` tag 與簽章發布皆為 Human gate，未執行 |
+| 模式 | nanoharness（單模型三 pass 自檢） |
+
 ### 2026-12-24 — 三平台實機驗證（T11，清單交付／實機受阻）
 
 | 項目 | 內容 |

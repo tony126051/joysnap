@@ -80,6 +80,7 @@ CI 的 quality job 跑 `npm run verify`；e2e job 跑 `xvfb-run --auto-servernum
 > T8 AI 去噪模型評估：`docs/ai-denoise-evaluation.md`；PureSignal 品質基線 `npm run eval:denoise`（MAE／PSNR／SSIM）。
 > T9 臉部構圖輔助：FR-CROP-08，`src/features/editor/faceComposition.ts`＋E2E `shows a local face composition guide`。
 > T11 三平台實機清單：`docs/three-platform-manual-test.md`（實機仍待 Human，AC-7 未關）。
+> T12 簽章與自動更新計畫：`docs/signing-auto-update-plan.md`（憑證／伺服器／tag 為 Human gate）。
 
 ## 里程碑 Gate
 
