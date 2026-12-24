@@ -51,6 +51,7 @@ interface EditorState {
   backgroundImage: ImageBitmap | null
   brush: BrushState
   maskBrush: MaskBrushState
+  compositionGuide: boolean
   adjustments: Adjustments
   filterId: FilterId | null
   exportSettings: ExportSettings
@@ -75,6 +76,7 @@ interface EditorState {
   setRedeyeIntensity: (id: string, value: number) => void
   setMaskAdjustment: (id: string, key: LocalMaskAdjustmentKey, value: number) => void
   setMaskBrush: (partial: Partial<MaskBrushState>) => void
+  setCompositionGuide: (enabled: boolean) => void
   setCutout: (partial: Partial<CutoutState>) => void
   setBackground: (partial: Partial<BackgroundState>) => void
   setBackgroundImage: (image: ImageBitmap | null) => void
@@ -112,6 +114,7 @@ export const useEditorStore = create<EditorState>()(
       backgroundImage: null,
       brush: DEFAULT_BRUSH,
       maskBrush: DEFAULT_MASK_BRUSH,
+      compositionGuide: false,
       adjustments: DEFAULT_ADJUSTMENTS,
       filterId: null,
       exportSettings: DEFAULT_EXPORT_SETTINGS,
@@ -131,6 +134,7 @@ export const useEditorStore = create<EditorState>()(
           backgroundImage: null,
           brush: DEFAULT_BRUSH,
           maskBrush: DEFAULT_MASK_BRUSH,
+          compositionGuide: false,
           adjustments: DEFAULT_ADJUSTMENTS,
           filterId: null
         })
@@ -249,6 +253,8 @@ export const useEditorStore = create<EditorState>()(
             maskBrush: { ...next, size: clamp(next.size, 5, MAX_MASK_BRUSH_SIZE) }
           }
         }),
+
+      setCompositionGuide: (enabled) => set({ compositionGuide: enabled }),
 
       setCutout: (partial) => set((state) => ({ cutout: { ...state.cutout, ...partial } })),
 

@@ -91,7 +91,20 @@ const zhTW = {
     loadingPreview: '載入預覽…',
     noPhoto: '尚未載入照片',
     photoPreview: '照片預覽：{{name}}',
-    brushCanvas: '筆刷畫布'
+    brushCanvas: '筆刷畫布',
+    compositionGuide: '臉部構圖提示'
+  },
+  composition: {
+    noFace: '未偵測到臉部',
+    hints: {
+      wellCentered: '構圖良好：臉部位於中央',
+      tooSmall: '臉部偏小，建議放大',
+      tooLarge: '臉部偏大，建議縮小',
+      offCenterLeft: '臉部偏左，建議向右移動',
+      offCenterRight: '臉部偏右，建議向左移動',
+      offCenterUp: '臉部偏高，建議向下移動',
+      offCenterDown: '臉部偏低，建議向上移動'
+    }
   },
   cutout: {
     title: 'AI 去背',

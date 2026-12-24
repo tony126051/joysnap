@@ -57,6 +57,8 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
   const flipV = useEditorStore((state) => state.flipV)
   const resetCrop = useEditorStore((state) => state.resetCrop)
   const setMaskShape = useEditorStore((state) => state.setMaskShape)
+  const compositionGuide = useEditorStore((state) => state.compositionGuide)
+  const setCompositionGuide = useEditorStore((state) => state.setCompositionGuide)
   const canUndo = useTemporalState((state) => state.pastStates.length > 0)
   const canRedo = useTemporalState((state) => state.futureStates.length > 0)
   const [compare, setCompare] = useState(false)
@@ -312,6 +314,15 @@ export function EditorView({ onBack, onImport, onExport }: EditorViewProps) {
                   </Button>
                 </div>
               </div>
+
+              <label className="flex items-center gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  checked={compositionGuide}
+                  onChange={(event) => setCompositionGuide(event.target.checked)}
+                />
+                {t('editor.compositionGuide')}
+              </label>
             </TabsContent>
 
             <TabsContent value="cutout" className="pt-4">

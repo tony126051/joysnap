@@ -314,7 +314,7 @@
 依價值與成本排序，尚未排程：
 
 ### 高價值
-- [ ] 臉部偵測輔助構圖（MediaPipe Face Detection：臉部比例、置中提示）
+- [x] 臉部偵測輔助構圖（純本機 YCbCr 膚色連通區啟發式：臉部候選框、比例與置中提示，可開關、僅預覽；MediaPipe 模型列為未來 Human gate；T9）
 - [x] 連拍多張挑選
 - [x] 多語系擴充（ja、zh-CN）
 - [x] 批次匯出多種尺寸（社群 + 履歷一次完成）
@@ -382,6 +382,16 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-24 — 臉部偵測輔助構圖（T9）
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | `src/features/editor/faceComposition.ts`：純本機 YCbCr 膚色＋連通區啟發式，估計最大合理膚色區塊，回傳正規化候選框、中心偏移、臉部占比與 7 種構圖提示；CropStage 預覽顯示綠色虛線框與 `aria-live` 提示文字，僅預覽不影響匯出 |
+| 控制 | 裁切分頁「臉部構圖提示」開關（預設關閉，不進 undo 歷史）；四語 i18n 完整 |
+| 驗證 | 4 項新版面分析測試 ✅；E2E「shows a local face composition guide without affecting export」✅（portrait.jpg 回報「臉部偏高，建議向下移動」）、`npm run verify` 與全套 E2E 全綠 |
+| 取捨 | 為解除「需模型」阻塞，先以無模型啟發式實作；候選框以縮放／位移前的來源估算，縮放或拖曳後可能偏移；MediaPipe Face Detection 仍列為未來 Human gate |
+| 模式 | nanoharness（單模型三 pass 自檢） |
 
 ### 2026-12-24 — AI 去噪模型評估（T8）
 

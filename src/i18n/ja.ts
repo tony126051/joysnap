@@ -93,7 +93,20 @@ const ja: TranslationResources = {
     loadingPreview: 'プレビューを読み込み中…',
     noPhoto: '写真が読み込まれていません',
     photoPreview: '写真プレビュー：{{name}}',
-    brushCanvas: 'ブラシキャンバス'
+    brushCanvas: 'ブラシキャンバス',
+    compositionGuide: '顔の構図ガイド'
+  },
+  composition: {
+    noFace: '顔が検出されませんでした',
+    hints: {
+      wellCentered: '良い構図：顔が中央にあります',
+      tooSmall: '顔が小さめです。拡大してください',
+      tooLarge: '顔が大きめです。縮小してください',
+      offCenterLeft: '顔が左に寄っています。右へ移動してください',
+      offCenterRight: '顔が右に寄っています。左へ移動してください',
+      offCenterUp: '顔が上に寄っています。下へ移動してください',
+      offCenterDown: '顔が下に寄っています。上へ移動してください'
+    }
   },
   cutout: {
     title: 'AI 背景除去',
