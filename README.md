@@ -24,7 +24,7 @@ JoySnap 是以 **TypeScript** 開發的桌面大頭貼製作工具，支援 **Wi
 
 ### 狀態
 
-目前版本 **0.1.0**（M0–M5 完成，M6 打包管線就緒）。
+目前版本 **1.0.0**（Linux-first 正式版，M0–M6 完成）。
 
 - Linux 安裝檔（AppImage 與 deb）已完成實機安裝與主流程驗證，作為 **Linux-first v1.0.0** 正式目標
 - Windows／macOS 安裝檔由 GitHub Actions Release workflow 產出，目前為**無簽章實驗性建置**（尚未於實機驗證）
@@ -94,7 +94,7 @@ JoySnap is a desktop avatar editor written in **TypeScript** for **Windows, macO
 
 ### Status
 
-Current version **0.1.0** (M0–M5 complete, M6 packaging pipeline ready).
+Current version **1.0.0** (Linux-first release, M0–M6 complete).
 
 - Linux packages can be built locally (AppImage and deb in `release/`, not committed)
 - Windows/macOS packages are produced by the GitHub Actions release workflow

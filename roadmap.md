@@ -300,7 +300,7 @@
 
 - [x] 隱私說明（`PRIVACY.md`：本機處理、無上傳）
 - [x] README 與安裝說明（Linux 已建置；Windows／macOS 由 CI 產出）
-- [ ] v1.0.0 tag（`CHANGELOG.md` 已建立，等待最終驗收）
+- [x] v1.0.0 tag（`CHANGELOG.md` 與 `package.json` 已升版至 `1.0.0`）
 
 **Gate M6（= Linux-first v1.0 驗收，對應 spec §13）**
 - [ ] AC-1 ~ AC-13 全部通過（AC-6 ✅；未達：AC-7 Windows／macOS 實機，列為實驗性建置）
