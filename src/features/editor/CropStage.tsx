@@ -28,6 +28,7 @@ import {
   endHistoryTransaction
 } from '@/stores/editorStore'
 import { BrushOverlay } from './BrushOverlay'
+import { analyzeFaceComposition } from './faceComposition'
 import { computeFrameSize, computePlacement, DEFAULT_CROP } from './transform'
 import { useElementSize } from './useElementSize'
 
@@ -63,6 +64,7 @@ export function CropStage({ compare }: CropStageProps) {
   const backgroundImage = useEditorStore((state) => state.backgroundImage)
   const brush = useEditorStore((state) => state.brush)
   const maskBrush = useEditorStore((state) => state.maskBrush)
+  const compositionGuide = useEditorStore((state) => state.compositionGuide)
   const adjustments = useEditorStore((state) => state.adjustments)
   const filterId = useEditorStore((state) => state.filterId)
   const setOffset = useEditorStore((state) => state.setOffset)
@@ -120,6 +122,23 @@ export function CropStage({ compare }: CropStageProps) {
     () => createCanvas(frameWidth, frameHeight),
     [frameWidth, frameHeight]
   )
+
+  // 以 ≤192px 縮圖在畫布外做純本機臉部構圖分析（不影響匯出管線）
+  const composition = useMemo(() => {
+    if (!compositionGuide || compare || !source) {
+      return null
+    }
+    const scale = Math.min(1, 192 / Math.max(source.bitmap.width, source.bitmap.height, 1))
+    const width = Math.max(1, Math.round(source.bitmap.width * scale))
+    const height = Math.max(1, Math.round(source.bitmap.height * scale))
+    const canvas = createCanvas(width, height)
+    const context = canvas.getContext('2d')
+    if (!context) {
+      return null
+    }
+    context.drawImage(source.bitmap, 0, 0, width, height)
+    return analyzeFaceComposition(context.getImageData(0, 0, width, height))
+  }, [compositionGuide, compare, source])
 
   const drawForegroundNow = useCallback(() => {
     if (!source) {
@@ -273,6 +292,19 @@ export function CropStage({ compare }: CropStageProps) {
                 stroke="rgba(255,255,255,0.18)"
               />
             </Layer>
+            {composition?.found && composition.box ? (
+              <Layer listening={false}>
+                <Rect
+                  x={composition.box.x * frame.width}
+                  y={composition.box.y * frame.height}
+                  width={composition.box.width * frame.width}
+                  height={composition.box.height * frame.height}
+                  stroke="#22c55e"
+                  strokeWidth={2}
+                  dash={[6, 4]}
+                />
+              </Layer>
+            ) : null}
             {selectedMask ? (
               <Layer>
                 {selectedMask.type === 'linear' ? (
@@ -389,6 +421,19 @@ export function CropStage({ compare }: CropStageProps) {
               onCommit={(data) => setMaskData(selectedMask.id, data)}
               onSizeChange={(delta) => setMaskBrush({ size: maskBrush.size + delta })}
             />
+          ) : null}
+
+          {composition ? (
+            <div
+              role="status"
+              aria-label={t('editor.compositionGuide')}
+              aria-live="polite"
+              className="pointer-events-none absolute top-2 left-2 rounded bg-background/85 px-2 py-1 text-[11px] text-foreground shadow"
+            >
+              {composition.found && composition.hints[0]
+                ? t(`composition.hints.${composition.hints[0]}`)
+                : t('composition.noFace')}
+            </div>
           ) : null}
 
           {crop.maskShape === 'circle' ? (

@@ -759,6 +759,28 @@ test('completes import → crop → cutout → export using only the keyboard', 
   await app.close()
 })
 
+test('shows a local face composition guide without affecting export', async () => {
+  const { app, appWindow } = await launchApp()
+
+  await appWindow.getByLabel('從檔案匯入照片').setInputFiles('e2e/fixtures/portrait.jpg')
+  await expect(appWindow.getByRole('button', { name: /匯出/ })).toBeEnabled()
+
+  await appWindow.getByRole('checkbox', { name: '臉部構圖提示' }).check()
+  const status = appWindow.getByRole('status', { name: '臉部構圖提示' })
+  await expect(status).toBeVisible()
+  await expect(status).toHaveText(/構圖良好|臉部偏|未偵測到臉部/)
+
+  // 提示為預覽 overlay，不改變匯出結果
+  const savePath = outputPath(`joysnap-composition-${Date.now()}.png`)
+  await mockSaveDialog(app, savePath)
+  await exportOnce(appWindow)
+  const data = readFileSync(savePath)
+  expect(data.subarray(1, 4).toString()).toBe('PNG')
+  expect(data.readUInt32BE(16)).toBe(800)
+
+  await app.close()
+})
+
 test('applies a PureSignal preset and exports', async () => {
   const { app, appWindow } = await launchApp()
 

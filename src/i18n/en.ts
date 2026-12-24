@@ -94,7 +94,20 @@ const en: TranslationResources = {
     loadingPreview: 'Loading preview…',
     noPhoto: 'No photo loaded',
     photoPreview: 'Photo preview: {{name}}',
-    brushCanvas: 'Brush canvas'
+    brushCanvas: 'Brush canvas',
+    compositionGuide: 'Face composition guide'
+  },
+  composition: {
+    noFace: 'No face detected',
+    hints: {
+      wellCentered: 'Good composition: face is centered',
+      tooSmall: 'Face is too small — zoom in',
+      tooLarge: 'Face is too large — zoom out',
+      offCenterLeft: 'Face is left of center — move right',
+      offCenterRight: 'Face is right of center — move left',
+      offCenterUp: 'Face is high — move down',
+      offCenterDown: 'Face is low — move up'
+    }
   },
   cutout: {
     title: 'AI cutout',

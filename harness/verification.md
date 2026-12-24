@@ -78,6 +78,7 @@ CI 的 quality job 跑 `npm run verify`；e2e job 跑 `xvfb-run --auto-servernum
 > FR-MSK-07（v1 後）證據對應 AC-8/9/10/11 及 E2E 像素檢查。
 > T5 PureSignal 效能／記憶體：`npm run bench:puresignal -- --check`（`src/features/denoise/benchmark.ts`，2048² 五項預算）。
 > T8 AI 去噪模型評估：`docs/ai-denoise-evaluation.md`；PureSignal 品質基線 `npm run eval:denoise`（MAE／PSNR／SSIM）。
+> T9 臉部構圖輔助：FR-CROP-08，`src/features/editor/faceComposition.ts`＋E2E `shows a local face composition guide`。
 
 ## 里程碑 Gate
 

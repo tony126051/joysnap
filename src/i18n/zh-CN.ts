@@ -93,7 +93,20 @@ const zhCN: TranslationResources = {
     loadingPreview: '加载预览…',
     noPhoto: '尚未加载照片',
     photoPreview: '照片预览：{{name}}',
-    brushCanvas: '画笔画布'
+    brushCanvas: '画笔画布',
+    compositionGuide: '脸部构图提示'
+  },
+  composition: {
+    noFace: '未检测到脸部',
+    hints: {
+      wellCentered: '构图良好：脸部位于中央',
+      tooSmall: '脸部偏小，建议放大',
+      tooLarge: '脸部偏大，建议缩小',
+      offCenterLeft: '脸部偏左，建议向右移动',
+      offCenterRight: '脸部偏右，建议向左移动',
+      offCenterUp: '脸部偏高，建议向下移动',
+      offCenterDown: '脸部偏低，建议向上移动'
+    }
   },
   cutout: {
     title: 'AI 抠图',
