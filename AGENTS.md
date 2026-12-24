@@ -47,7 +47,7 @@ E2E 的 RAW fixture 以環境變數提供：`JOYSNAP_ARW_FIXTURE=/path/to/file.A
    - 透過演算法降階、查表（LUT）、位元運算、跳過無效工作（no-op／髒區跳過）或資料配置（TypedArray 重用）消除逐像素／逐樣本開銷，同時遵守架構約束（如 local-first、不新增未審查依賴、不破壞預覽／匯出一致）。
    - 每次最佳化都必須附上前後基準數據（例如 `bench:puresignal`、E2E 計時或微基準）以及像素／數值等價性驗證（`imageRegression` 容差／bit-exact 比對）。
 
-2. **刪掉一半的程式 不能壞**
+2. **刪掉一半的程式 不能壞（Delete Half the Code Without Breakage）**
    - 持續剪除死碼、多餘包裝、重複邏輯與臆測性抽象；優先使用簡潔、查表驅動、單一職責的實作。
    - 任何刪除或簡化都必須保留 `spec.md` 的全部契約，並通過 `npm run verify`（動到 UI／IPC／canvas 時加跑 `npm run test:e2e`）。
 
