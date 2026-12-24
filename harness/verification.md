@@ -65,7 +65,7 @@ CI 的 quality job 跑 `npm run verify`；e2e job 跑 `xvfb-run --auto-servernum
 | AC-2 | 圓形預覽與方形／圓形輸出 | E2E 像素檢查 | ✅ |
 | AC-3 | 全本機處理、無影像上傳 | 無後端；網路僅模型下載 | ✅ |
 | AC-4 | 拒絕相機權限 → 改用匯入 | 單元測試 | ✅ |
-| AC-5 | 去背 ≤ 15 秒（中階筆電）、進度可見、失敗可重試 | 人工計時 | ❌ 約 19.5 秒 |
+| AC-5 | 去背 ≤ 15 秒（中階筆電）、進度可見、失敗可重試 | E2E 計時斷言（模型快取後） | ✅ ≤ 15 秒（T10；INT8 模型） |
 | AC-6 | Renderer ≤ 300KB gzip、等效效能檢查 | build 輸出 | 🔶 225KB（M5／M6 量測）；完整效能量測未做 |
 | AC-7 | 三平台安裝檔可安裝並完成主流程 | release.yml＋實機 | 🔶 建置 ✅、實機 ❌ |
 | AC-8 | Undo／Redo ≥ 20 步 | store 測試 | ✅ |
@@ -88,7 +88,6 @@ CI 的 quality job 跑 `npm run verify`；e2e job 跑 `xvfb-run --auto-servernum
 
 ## 已知缺口
 
-- AC-5 去背效能（約 19.5 秒）。
 - AC-6 完整效能量測。
 - AC-7 三平台實機驗證。
 - 去背失敗 → 重試的 E2E。

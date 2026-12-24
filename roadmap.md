@@ -177,7 +177,7 @@
 - [x] 匯入人像 → 一鍵去背 → 換成純色／透明背景 → 匯出透明 PNG（E2E 驗證 alpha）
 - [x] 筆刷可修正頭髮／肩線邊緣，且可 undo（E2E：筆刷移除後中心 alpha=0，Undo 後 > 0）
 - [x] 重新啟動 App 後（含模型）第二次去背不需重新下載模型（Cache API 已寫入 ~120MB）
-- [ ] 一鍵去背 ≤ 15 秒（中階筆電）：本機實測約 25.8 秒，未達標 → 列入 M6 效能優化
+- [x] 一鍵去背 ≤ 15 秒（中階筆電）：INT8 量化模型＋1024px 輸入，本機 E2E 計時斷言 ≤ 15 秒（T10）
 - [ ] Windows / macOS / Linux 各至少驗證一次去背結果（Linux ✅；Windows / macOS 待實機）
 
 ---
@@ -282,7 +282,7 @@
 - [x] 冷啟動時間量測（Linux：約 1.07 秒到首頁；Windows／macOS 待量測）
 - [x] 大圖（4096px）記憶體壓力測試（4096×4096 匯入 → 2048×2048 匯出成功）
 - [x] 收緊 CSP（生產環境移除 `script-src 'unsafe-inline'` 與 `ws:`，保留 WASM 所需 `wasm-unsafe-eval`；HEIC／去背 E2E 通過）
-- [ ] 去背效能優化至 ≤ 15 秒（已從 25.8s 降至約 19.5s：cross-origin isolation + WASM threads + `proxyToWorker: false`；仍未達標）
+- [x] 去背效能優化至 ≤ 15 秒（25.8s → 19.5s：cross-origin isolation + WASM threads + `proxyToWorker: false`；→ ≤ 15s：`isnet_quint8` INT8 量化模型 84.1→42.3 MB＋1024px 輸入；E2E 計時斷言驗證，T10）
 
 ### 測試
 
@@ -303,7 +303,7 @@
 - [ ] v1.0.0 tag（`CHANGELOG.md` 已建立，等待最終驗收）
 
 **Gate M6（= v1.0 驗收，對應 spec §13）**
-- [ ] AC-1 ~ AC-13 全部通過（未達：AC-5 去背效能、AC-6 效能量測、AC-7 三平台）
+- [ ] AC-1 ~ AC-13 全部通過（未達：AC-6 效能量測、AC-7 三平台）
 - [x] 本機 CI 等價檢查綠燈（typecheck／lint／test／build／E2E）；遠端 GitHub Actions 尚未實際執行
 - [ ] Windows、macOS、Linux 安裝檔皆可下載安裝並通過主流程（Linux ✅）
 
@@ -391,6 +391,16 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 | 控制 | 裁切分頁「臉部構圖提示」開關（預設關閉，不進 undo 歷史）；四語 i18n 完整 |
 | 驗證 | 4 項新版面分析測試 ✅；E2E「shows a local face composition guide without affecting export」✅（portrait.jpg 回報「臉部偏高，建議向下移動」）、`npm run verify` 與全套 E2E 全綠 |
 | 取捨 | 為解除「需模型」阻塞，先以無模型啟發式實作；候選框以縮放／位移前的來源估算，縮放或拖曳後可能偏移；MediaPipe Face Detection 仍列為未來 Human gate |
+| 模式 | nanoharness（單模型三 pass 自檢） |
+
+### 2026-12-24 — 去背效能 ≤ 15 秒（T10）
+
+| 項目 | 內容 |
+|------|------|
+| 瓶頸 | `@imgly/background-removal` 預設 `model='medium'`（isnet_fp16，84.1 MB）；`prepareSegmentationSource` 縮至 1536px，但模型 `runInference` 固定 1024×1024，多一次大圖解碼／縮放 |
+| 優化 | `segmentationConfig.ts` 改 `model='isnet_quint8'`（INT8 量化，42.3 MB，下載減半）；`MAX_SEGMENTATION_INPUT` 1536 → 1024；維持 `proxyToWorker: false` 與 WASM threads |
+| 驗證 | 去背 E2E 由 20.8s 降至 15.3s（含兩次匯出）；新增 AC-5 計時斷言（模型快取後單次去背 ≤ 15,000ms）兩次通過；透明角／中心 alpha、筆刷與 Undo 像素檢查全過；3 項新設定測試 ✅、`npm run verify` 與全套 E2E 全綠 |
+| 取捨 | INT8 量化邊緣品質略低於 FP16，但未影響 E2E 遮罩像素檢查；硬體加速仍關閉以避免 GPU 行程大量 canvas 卡頓 |
 | 模式 | nanoharness（單模型三 pass 自檢） |
 
 ### 2026-12-24 — AI 去噪模型評估（T8）
@@ -703,7 +713,7 @@ Phase A 規劃項目至此全部完成（色調、存在感、降噪、銳化遮
 
 - **HEIC 方向 fixture**：需要含 irot／imir 的 HEIC 樣本，環境沒有產生工具；風險已記錄於 spec §15。
 - **三平台實機**：安裝檔已在 CI 產出，但沒有 Windows／macOS 機器可實際執行。
-- **去背 15 秒**：目前約 19.5 秒（多執行緒後）。
+- **去背 15 秒**：已達標（INT8 量化模型＋1024px 輸入，E2E 計時斷言；見 2026-12-24 T10 進度）。
 - **簽章／自動更新**：需要 Windows／macOS 憑證與更新伺服器。
 
 ### 2026-12-19 — Code review 第二輪：修正

@@ -313,6 +313,14 @@ test('removes the background and exports transparent and solid variants', async 
   // 首次執行需下載並快取模型
   await expect(appWindow.getByText(/遮罩 \d+ × \d+/)).toBeVisible({ timeout: 180_000 })
 
+  // AC-5：模型已快取後，單次去背須 ≤ 15 秒（不含匯出）
+  const started = Date.now()
+  await appWindow.getByRole('button', { name: '重新去背' }).click()
+  await expect(appWindow.getByRole('button', { name: '取消' })).toBeVisible()
+  await expect(appWindow.getByRole('button', { name: '重新去背' })).toBeVisible({ timeout: 20_000 })
+  const cutoutMs = Date.now() - started
+  expect(cutoutMs).toBeLessThanOrEqual(15_000)
+
   const readAlpha = async (filePath: string) =>
     app.evaluate(({ nativeImage }, path) => {
       const image = nativeImage.createFromPath(path)
