@@ -56,7 +56,7 @@ E2E 的 RAW fixture 以環境變數提供：`JOYSNAP_ARW_FIXTURE=/path/to/file.A
    - 使用確定性種子（seeded PRNG，純 TypeScript 不新增外部依賴）在隨機／邊界輸入上測試：位元／通道截斷與 clamp（`0..255`）、正負號與極端尺寸（`1×1`、奇偶寬高、NaN／0 強度）、狀態機／Undo-Redo 轉移，以及預覽 vs 匯出／不同路徑間的等價性。
 
 4. **顯性化邊界與狀態契約（Explicit Boundary & State Contracts）**
-   - 明確列出本次修改程式碼的所有邊界與狀態契約（例如像素通道 `0..255` 飽和不溢位、RGBA buffer 長度 `width * height * 4`、Undo/Redo 狀態對稱性、Worker 生命週期與取消安全、草稿向後相容、IPC 白名單／sandbox 邊界）。
+   - 明確列出本次修改程式碼的所有邊界與狀態契約（例如像素通道 `0..255` 飽和不溢位、RGBA buffer 長度 `width * height * 4`、Undo/Redo 狀態對稱性、Worker 生命週期與取消安全、草稿向後相容、IPC 白名單／sandbox 邊界、非同步／外部依賴失敗不靜默吞沒並提供明確錯誤狀態與可重試／降級路徑）。
    - 對每條契約，檢查是否在所有合法輸入與狀態下皆成立，或主動構造具體反例找出缺口；修復後以測試將其鎖定。
 
 ## Definition of Done
