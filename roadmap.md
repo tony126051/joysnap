@@ -345,7 +345,7 @@
 - [x] RAW 域降噪（去馬賽克前）：LibRaw FBDD（關／輕／強）
 - [x] 多尺度小波降噪（à trous）
 - [x] 高 ISO 預設
-- [ ] AI 去噪模型評估
+- [x] AI 去噪模型評估（`docs/ai-denoise-evaluation.md`；T8，結論：暫不整合，見 Human gate）
 - [x] 效能、記憶體與基準測試（`src/features/denoise/benchmark.ts`、`npm run bench:puresignal -- --check`；T5）
 
 ---
@@ -382,6 +382,17 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 ---
 
 ## 進度記錄
+
+### 2026-12-24 — AI 去噪模型評估（T8）
+
+| 項目 | 內容 |
+|------|------|
+| 結論 | 暫不整合 AI 去噪模型；授權（MIT／Apache-2.0）非阻礙，成本在模型大小（38–117 MB）、Safari 無 WebGPU、與 local-first 下的 opt-in 下載／spec／PRIVACY 變更 |
+| 候選 | NAFNet-SIDD-width32（MIT，FP16 59 MB）、Restormer real denoising（MIT，約 100 MB 需轉 ONNX）、SwinIR-M colorDN σ25（Apache-2.0，54.9 MB 固定 128²）、SCUNet color_real_psnr（Apache-2.0，FP16 37.7 MB，盲真實噪聲；首選） |
+| 基線 | 新增 `src/features/denoise/evaluation.ts`＋`scripts/denoise-evaluation.mjs`（`npm run eval:denoise`）：決定性 128² 合成圖＋σ=18 高斯噪聲，PureSignal medium PSNR 25.46 dB／SSIM 0.8076，較 off（23.03 dB／0.4775）明顯改善 |
+| 檔案 | `docs/ai-denoise-evaluation.md`、`src/features/denoise/evaluation.{ts,test.ts}`、`scripts/denoise-evaluation.mjs`、`package.json`、roadmap／harness |
+| 驗證 | 3 項新品質評估測試 ✅；`npm run verify` 與 E2E 全綠；無新依賴、無網路請求、無產品管線改動 |
+| 模式 | nanoharness（單模型三 pass 自檢）；實際整合仍待 Human gate |
 
 ### 2026-12-24 — PureSignal 效能／記憶體基準測試（T5）
 
@@ -568,7 +579,7 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 **已知事項**
 
 - `rawOriginal` 只保留在本次工作階段；草稿還原後需重新匯入 RAW 才能再次解碼降噪。
-- AI 去噪模型仍未實作。
+- AI 去噪模型評估已完成（T8／`docs/ai-denoise-evaluation.md`）；實際整合仍待 Human gate（模型分发、WebGPU 降級、spec／PRIVACY 更新）。
 
 ### 2026-12-21 — RAW 匯入（Sony ARW 等）
 
