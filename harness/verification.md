@@ -25,6 +25,7 @@
 |---|---|---|---|
 | `npm run test` | 唯讀 | 2 分 | 不需 |
 | `npm run test:coverage` | 唯讀，產 `coverage/` | 5 分 | 不需 |
+| `npm run eval:mutations` | 暫時注入變異並自動還原（勿與 `dev`／`test:watch` 同時執行） | 每變異 1 分 | 不需 |
 | `npm run build` | 寫 `out/` | 5 分 | 1 次 |
 | `npm run test:e2e` | 需先 build；headless 用 `xvfb-run --auto-servernum` | 每測試 30 秒、全套約 10 分 | CI 1 次 |
 | `JOYSNAP_ARW_FIXTURE=… npm run test:e2e` | 需外部 RAW 檔 | 同上 | 同上 |
@@ -52,6 +53,7 @@ CI 的 quality job 跑 `npm run verify`；e2e job 跑 `xvfb-run --auto-servernum
 - [ ] 新測試在沒有實作時會失敗（或說明為何不可）
 - [ ] `typecheck`／`lint`／`test:coverage` 綠燈
 - [ ] 動到 UI／IPC／canvas 時 E2E 綠燈
+- [ ] 若有核心邏輯／測試重構，執行 `npm run eval:mutations`（確認測試集真的能抓到注入的錯誤）
 - [ ] 沒有弱化測試、跳過 Gate、或重跑到過
 - [ ] `roadmap.md` 進度記錄更新
 

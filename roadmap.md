@@ -383,6 +383,14 @@ M0 ──▶ M1 ──▶ M2 ──▶ M3 ──▶ M4 ──▶ M5 ──▶ M6
 
 ## 進度記錄
 
+### 2026-12-25 — Test Oracle / Mutation Eval 納入工作流
+
+| 項目 | 內容 |
+|------|------|
+| 功能 | 新增可測試模組 `src/testing/mutationEval.ts`（附單元測試 `src/testing/mutationEval.test.ts`）與薄 CLI `scripts/eval-mutations.mjs`（`npm run eval:mutations`）；支援 baseline 先驗、CRLF 保留與唯一匹配檢查、async `spawn` 直接呼叫本機 `vitest.mjs`（跨平台且離線）、`SIGINT`（130）／`SIGTERM`（143）即時終止子程序並還原檔案，以及 fail-loud 錯誤分類 |
+| 整合 | 同步更新 `harness/verification.md`（指令表與 V2 檢查清單）與 `default-harness/harness/verification.md` |
+| 驗證 | `npm run eval:mutations` ✅（4/4 = 100.0%）、`npm run verify` ✅ |
+
 ### 2026-12-24 — Linux-first v1.0.0 收尾（AC-6 ＋ 去背重試 E2E）
 
 | 項目 | 內容 |
